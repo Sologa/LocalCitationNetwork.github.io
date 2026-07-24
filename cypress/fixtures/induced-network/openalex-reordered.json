@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "id": "https://openalex.org/W2",
+      "doi": "https://doi.org/10.1000/b",
+      "title": "B",
+      "publication_year": 2021,
+      "authorships": [],
+      "primary_location": { "source": { "display_name": "Journal" } },
+      "type": "article",
+      "publication_date": "2021-01-01",
+      "referenced_works": [],
+      "referenced_works_count": 0
+    },
+    {
+      "id": "https://openalex.org/W1",
+      "doi": "https://doi.org/10.1000/a",
+      "title": "A",
+      "publication_year": null,
+      "authorships": [],
+      "primary_location": { "source": { "display_name": "Journal" } },
+      "type": "article",
+      "publication_date": null,
+      "referenced_works": ["https://openalex.org/W2"],
+      "referenced_works_count": 1
+    }
+  ]
+}

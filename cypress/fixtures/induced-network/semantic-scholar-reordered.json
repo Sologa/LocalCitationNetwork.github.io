@@ -1,0 +1,21 @@
+[
+  {
+    "paperId": "PB",
+    "externalIds": { "DOI": "10.1000/b" },
+    "title": "B",
+    "year": 2020,
+    "authors": [{ "authorId": "author-b", "name": "Beta, Bea" }],
+    "referenceCount": 0,
+    "references": []
+  },
+  {
+    "paperId": "PA",
+    "externalIds": { "DOI": "10.1000/a" },
+    "title": "A",
+    "year": null,
+    "authors": [{ "authorId": "author-a", "name": "Alpha, Ada" }],
+    "referenceCount": 3,
+    "references": [{ "paperId": "PB" }, { "paperId": "EXTERNAL" }, { "paperId": null }]
+  },
+  null
+]

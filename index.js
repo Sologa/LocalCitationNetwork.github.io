@@ -2,14 +2,22 @@
 /* by Tim Woelfle */
 /* https://LocalCitationNetwork.github.io */
 
-/* global fetch, localStorage, Blob, vis, Vue, Buefy */
+/* global fetch, localStorage, Blob, vis, Vue, Buefy, InducedNetwork */
 
 'use strict'
 
 const localCitationNetworkVersion = 1.32
+// Rollback switch for new source-free DOI lists. Saved schema v2 graphs still load.
+const ENABLE_INPUT_INDUCED = true
 
 const arrSum = arr => arr.reduce((a, b) => a + b, 0)
 const arrAvg = arr => arrSum(arr) / arr.length
+
+function inputFileDois (text, scopeMode) {
+  if (scopeMode === 'input-induced') return InducedNetwork.extractDoiOccurrences(text)
+  // Preserve legacy-expanded scanning and de-duplication unchanged for rollback compatibility.
+  return Array.from(new Set(text.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+[-_()/:A-Z0-9]+/gi) || [])).map(doi => doi.toUpperCase())
+}
 
 // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze#examples
 function deepSeal (object) {
@@ -492,6 +500,298 @@ function crossrefResponseToArticleArray (data) {
   })
 }
 
+/* Input-induced provider adapters. Legacy wrappers above remain untouched. */
+
+function inducedHttpError (response, code) {
+  const error = new Error(code)
+  error.status = response?.status ?? null
+  error.retryAfter = response?.headers?.get?.('Retry-After') ?? null
+  error.code = code
+  error.retryable = !(error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status))
+  return error
+}
+
+function inducedProtocolError (code, httpStatus = 200) {
+  const error = new Error(code)
+  error.status = httpStatus
+  error.code = code
+  error.retryable = false
+  return error
+}
+
+function inducedTitle (value) {
+  if (Array.isArray(value)) value = value[0]
+  return String(value || '').replace(/\s+|<br>/g, ' ').trim()
+}
+
+function inducedCrossrefDate (issued) {
+  const parts = issued?.['date-parts']?.[0]
+  if (!Array.isArray(parts) || !parts[0]) return { year: null, date: null }
+  const year = Number(parts[0]) || null
+  if (!year || !parts[1] || !parts[2]) return { year, date: null }
+  return { year, date: String(year) + '-' + String(parts[1]).padStart(2, '0') + '-' + String(parts[2]).padStart(2, '0') }
+}
+
+function inducedS2Record (article) {
+  if (!article || !article.externalIds?.DOI) return null
+  return {
+    doi: InducedNetwork.normalizeDoi(article.externalIds.DOI),
+    provider: 'Semantic Scholar',
+    providerId: article.paperId || null,
+    title: inducedTitle(article.title),
+    authors: article.authors || [],
+    year: article.year ?? null,
+    date: null,
+    journal: '',
+    type: null,
+    citationsCount: null,
+    referenceIdentityKind: 'provider-id',
+    referenceFieldPresent: Array.isArray(article.references),
+    outboundReferences: Array.isArray(article.references) ? article.references : [],
+    referenceCounts: { providerReported: Number.isFinite(article.referenceCount) ? article.referenceCount : null },
+    providerMetadata: { providerId: article.paperId || null }
+  }
+}
+
+function inducedOpenAlexRecord (article) {
+  if (!article || !article.doi) return null
+  const location = article.primary_location || {}
+  const source = location.source || {}
+  return {
+    doi: InducedNetwork.normalizeDoi(article.doi),
+    provider: 'OpenAlex',
+    providerId: article.id ? String(article.id).replace(/^https:\/\/openalex\.org\//i, '') : null,
+    title: inducedTitle(article.title),
+    authors: article.authorships || [],
+    year: Number.isFinite(article.publication_year) ? article.publication_year : null,
+    date: article.publication_date || null,
+    journal: source.display_name || '',
+    type: article.type || null,
+    citationsCount: null,
+    referenceIdentityKind: 'provider-id',
+    referenceFieldPresent: Array.isArray(article.referenced_works),
+    outboundReferences: Array.isArray(article.referenced_works) ? article.referenced_works.map(workId => String(workId).replace(/^https:\/\/openalex\.org\//i, '')) : [],
+    referenceCounts: { providerReported: Number.isFinite(article.referenced_works_count) ? article.referenced_works_count : null },
+    providerMetadata: { providerId: article.id ? String(article.id).replace(/^https:\/\/openalex\.org\//i, '') : null }
+  }
+}
+
+function inducedCrossrefRecord (article) {
+  if (!article || !article.DOI) return null
+  const issued = inducedCrossrefDate(article.issued)
+  return {
+    doi: InducedNetwork.normalizeDoi(article.DOI),
+    provider: 'Crossref',
+    providerId: InducedNetwork.normalizeDoi(article.DOI),
+    title: inducedTitle(article.title),
+    authors: article.author || [],
+    year: issued.year,
+    date: issued.date,
+    journal: inducedTitle(article['container-title']),
+    type: article.type || null,
+    citationsCount: Number.isFinite(article['is-referenced-by-count']) ? article['is-referenced-by-count'] : null,
+    referenceIdentityKind: 'doi',
+    referenceFieldPresent: Array.isArray(article.reference),
+    outboundReferences: Array.isArray(article.reference) ? article.reference : [],
+    referenceCounts: { providerReported: Array.isArray(article.reference) ? article.reference.length : null },
+    providerMetadata: { providerId: InducedNetwork.normalizeDoi(article.DOI) }
+  }
+}
+
+function inducedChunkDescriptor (prefix, nodes, index, requestDescriptor, extra) {
+  return Object.assign({
+    chunkId: prefix + '-' + (index + 1),
+    items: nodes.map(node => node.doi),
+    inputPositions: nodes.map(node => node.inputOrder),
+    inputStart: nodes[0]?.inputOrder ?? null,
+    inputEnd: nodes[nodes.length - 1]?.inputOrder ?? null,
+    requestDescriptor
+  }, extra || {})
+}
+
+function semanticScholarInducedAdapter (runtime) {
+  const fields = ['paperId', 'externalIds', 'title', 'year', 'authors', 'referenceCount', 'references.paperId']
+  return {
+    name: 'Semantic Scholar',
+    maxChunkSize: 500,
+    adapterVersion: 'input-induced-v1',
+    buildChunks: function (nodes) {
+      return InducedNetwork.chunkByLimit(nodes, 500).map((chunk, index) => {
+        const url = new URL('https://api.semanticscholar.org/graph/v1/paper/batch')
+        url.searchParams.set('fields', fields.join(','))
+        return inducedChunkDescriptor('s2', chunk, index, {
+          host: url.host,
+          path: url.pathname,
+          method: 'POST',
+          fieldNames: fields,
+          itemCount: chunk.length
+        }, { url: url.href })
+      })
+    },
+    execute: async function (chunk) {
+      const headers = { 'Content-Type': 'application/json' }
+      if (runtime.semanticScholarAPIKey) headers['x-api-key'] = runtime.semanticScholarAPIKey
+      const response = await runtime.fetchImpl(chunk.url, { method: 'POST', headers, body: JSON.stringify({ ids: chunk.items.map(doi => 'DOI:' + doi) }), signal: runtime.signal })
+      if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
+      const data = await response.json()
+      if (!Array.isArray(data)) throw inducedProtocolError('semantic_scholar_batch_not_array', response.status)
+      const records = data.map(inducedS2Record).filter(Boolean)
+      return { httpStatus: response.status, records, resolvedCount: records.length, notFoundCount: data.filter(entry => entry === null).length }
+    }
+  }
+}
+
+function openAlexInducedUrl (dois) {
+  const fields = ['id', 'doi', 'title', 'publication_year', 'authorships', 'primary_location', 'type', 'publication_date', 'referenced_works', 'referenced_works_count']
+  const url = new URL('https://api.openalex.org/works')
+  url.searchParams.set('select', fields.join(','))
+  url.searchParams.set('filter', 'doi:' + dois.join('|'))
+  url.searchParams.set('per-page', '100')
+  return { url, fields }
+}
+
+function openAlexInducedAdapter (runtime) {
+  return {
+    name: 'OpenAlex',
+    maxChunkSize: 100,
+    adapterVersion: 'input-induced-v1',
+    buildChunks: function (nodes) {
+      const chunks = []
+      InducedNetwork.chunkByLimit(nodes, 100).forEach(function (nominalChunk) {
+        const splitChunks = InducedNetwork.splitByEncodedUrlLength(nominalChunk, function (items) {
+          return openAlexInducedUrl(items.map(item => item.doi)).url.href
+        }, 7500)
+        splitChunks.forEach(function (part) {
+          const built = openAlexInducedUrl(part.items.map(item => item.doi))
+          chunks.push(inducedChunkDescriptor('oa', part.items, chunks.length, {
+            host: built.url.host,
+            path: built.url.pathname,
+            method: 'GET',
+            fieldNames: built.fields,
+            itemCount: part.items.length
+          }, {
+            url: built.url.href,
+            splitReason: part.splitReason,
+            finalRequestUrlLength: part.finalRequestUrlLength,
+            blocked: part.blocked,
+            warningCodes: part.blocked ? ['request_url_too_long'] : []
+          }))
+        })
+      })
+      return chunks
+    },
+    execute: async function (chunk) {
+      const response = await runtime.fetchImpl(chunk.url, { signal: runtime.signal })
+      if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
+      const data = await response.json()
+      if (!Array.isArray(data?.results)) throw inducedProtocolError('openalex_results_not_array', response.status)
+      const records = data.results.map(inducedOpenAlexRecord).filter(Boolean)
+      return { httpStatus: response.status, records, resolvedCount: records.length, notFoundCount: 0 }
+    }
+  }
+}
+
+function crossrefInducedAdapter (runtime) {
+  const fields = ['DOI', 'title', 'author', 'issued', 'container-title', 'reference', 'is-referenced-by-count', 'type']
+  return {
+    name: 'Crossref',
+    maxChunkSize: 1,
+    minIntervalMs: 1000,
+    adapterVersion: 'input-induced-v1',
+    buildChunks: function (nodes) {
+      return nodes.map((node, index) => inducedChunkDescriptor('crossref', [node], index, {
+        host: 'api.crossref.org',
+        path: '/works',
+        method: 'GET',
+        fieldNames: fields,
+        itemCount: 1
+      }))
+    },
+    execute: async function (chunk) {
+      const requestedDoi = chunk.items[0]
+      const url = new URL('https://api.crossref.org/works')
+      url.searchParams.set('filter', 'doi:' + requestedDoi)
+      url.searchParams.set('select', fields.join(','))
+      // crossrefMailto is session-only runtime state and intentionally never copied into the receipt.
+      url.searchParams.set('mailto', runtime.crossrefMailto)
+      const response = await runtime.fetchImpl(url.href, { signal: runtime.signal })
+      if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
+      const data = await response.json()
+      if (!data?.message || !Array.isArray(data.message.items)) throw inducedProtocolError('crossref_protocol_malformed_items', response.status)
+      if (data.message.items.length === 0) return { httpStatus: response.status, records: [{ doi: requestedDoi, notFound: true }], resolvedCount: 0, notFoundCount: 1 }
+      if (data.message.items.length !== 1) {
+        return { httpStatus: response.status, partial: true, records: [{ doi: requestedDoi, terminalStatus: 'identity_collision', lookupFailureReason: 'crossref_multiple_items' }], resolvedCount: 0, notFoundCount: 0 }
+      }
+      const record = inducedCrossrefRecord(data.message.items[0])
+      if (!record || record.doi !== InducedNetwork.normalizeDoi(requestedDoi)) {
+        return { httpStatus: response.status, partial: true, records: [{ doi: requestedDoi, terminalStatus: 'identity_collision', lookupFailureReason: 'crossref_doi_mismatch' }], resolvedCount: 0, notFoundCount: 0 }
+      }
+      return { httpStatus: response.status, records: [record], resolvedCount: 1, notFoundCount: 0 }
+    }
+  }
+}
+
+function getInputInducedAdapter (API, runtime) {
+  if (API === 'Semantic Scholar') return semanticScholarInducedAdapter(runtime)
+  if (API === 'OpenAlex') return openAlexInducedAdapter(runtime)
+  if (API === 'Crossref') return crossrefInducedAdapter(runtime)
+  throw new Error('Input-induced mode supports Semantic Scholar, OpenAlex, or Crossref only.')
+}
+
+async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undefined, resumeContext = undefined) {
+  const nodes = onlyDois ? model.nodes.filter(node => onlyDois.includes(node.doi)) : model.nodes
+  const chunks = adapter.buildChunks(nodes)
+  if (resumeContext) {
+    chunks.forEach(function (chunk) {
+      chunk.chunkId = chunk.chunkId + '-' + resumeContext.receiptSuffix
+      chunk.resumedFromChunkIds = resumeContext.resumedFromChunkIds.slice()
+    })
+  }
+  const scheduler = await InducedNetwork.runBoundedScheduler(chunks, adapter.execute, {
+    maxAttempts: 5,
+    baseDelayMs: 1000,
+    maxComputedBackoffMs: 60000,
+    jitterRatio: 0.20,
+    minIntervalMs: adapter.minIntervalMs || 0,
+    signal: runtime.signal
+  })
+  const records = []
+  scheduler.results.forEach(function (result) {
+    if (result.result?.records) {
+      records.push(...result.result.records)
+      return
+    }
+    const reason = result.error?.code || (result.receipt.status === 'cancelled' ? 'cancelled' : 'request_failed')
+    ;(result.item?.items || []).forEach(function (doi) {
+      records.push({ doi, terminalStatus: 'retry_exhausted', lookupFailureReason: reason })
+    })
+  })
+  return {
+    records,
+    providerRun: {
+      provider: adapter.name,
+      adapterVersion: adapter.adapterVersion,
+      chunkSize: adapter.maxChunkSize,
+      chunks: scheduler.receipts,
+      failedChunkIds: scheduler.failedChunkIds,
+      cancelledChunkIds: scheduler.cancelledChunkIds,
+      requestCount: scheduler.receipts.reduce((sum, receipt) => sum + receipt.attemptCount, 0),
+      status: scheduler.status
+    }
+  }
+}
+
+function inducedStatusSummary (built, providerRun) {
+  const chunks = providerRun?.chunks || []
+  return Object.assign({}, built.statusSummary, {
+    chunkSucceeded: chunks.filter(chunk => chunk.status === 'succeeded').length,
+    chunkPartial: chunks.filter(chunk => chunk.status === 'partial').length,
+    chunkFailed: chunks.filter(chunk => ['failed_terminal', 'retry_exhausted', 'cancelled'].includes(chunk.status)).length,
+    requestAttempts: providerRun?.requestCount || 0,
+    requestCount: providerRun?.requestCount || 0
+  })
+}
+
 /* OpenCitations API */
 // https://opencitations.net/index/api/v1#/metadata/{dois} // seems discontinued - even example does not work?!
 
@@ -564,6 +864,67 @@ function htmlTitle (html) {
   return container
 }
 
+function initInputInducedCitationNetwork (app) {
+  const container = document.getElementById('citationNetwork')
+  const articles = app.seedArticles.slice().sort((left, right) => left.inputOrder - right.inputOrder)
+  const knownYears = Array.from(new Set(articles.map(article => article.year).filter(year => Number.isFinite(year)))).sort((left, right) => left - right)
+  const unknownYearLevel = knownYears.length
+  const nodes = articles.map(article => ({
+    id: article.id,
+    title: htmlTitle(app.authorStringShort(article.authors) + '. <a><em>' + article.title + '</em></a>. ' + article.journal + '. ' + (article.year ?? 'Unknown year') + '.<br>DOI: ' + article.doi + '<br>Lookup: ' + article.lookupStatus + '; references: ' + article.referencesStatus),
+    level: Number.isFinite(article.year) ? knownYears.indexOf(article.year) : unknownYearLevel,
+    group: article.lookupStatus,
+    value: Math.max(1, article.referenceCounts?.internal ?? 0),
+    shape: 'dot',
+    label: (article.authors[0]?.LN || article.doi) + '\n' + (article.year ?? 'Unknown year')
+  }))
+  const edges = (app.currentGraph.edges || articles.flatMap(article => article.references.map(target => ({ source: article.id, target })))).map(edge => ({ from: edge.source, to: edge.target }))
+  const options = {
+    layout: { hierarchical: { direction: app.currentGraph.citationNetworkTurned ? 'LR' : 'DU', levelSeparation: 40, nodeSpacing: 10 } },
+    nodes: { font: { strokeWidth: 3, strokeColor: '#eeeeee' }, scaling: { min: 3, max: 20, label: { enabled: true, min: 10, max: 20, maxVisible: 804, drawThreshold: 10 } } },
+    edges: { color: { color: 'rgba(0,0,0,0.12)', highlight: 'rgba(0,0,0,0.8)' }, arrows: { to: { enabled: true, scaleFactor: 0.4 } }, width: 0.8, smooth: false },
+    interaction: { hideEdgesOnDrag: true, hideEdgesOnZoom: true, keyboard: { enabled: true, bindToWindow: false, autoFocus: false } },
+    physics: { enabled: true, hierarchicalRepulsion: { nodeDistance: 80 } },
+    configure: { enabled: true, filter: 'layout,physics,nodes,edges', container: document.getElementById('citationNetworkConfigure'), showButton: false }
+  }
+  citationNetwork = new vis.Network(container, { nodes, edges }, options)
+  citationNetwork.setOptions(app.currentGraph.customConfigCitationNetwork)
+  citationNetwork.on('click', function (params) {
+    if (params.nodes.length) app.selectId(params.nodes[0])
+    else {
+      app.selectedArticle = undefined
+      citationNetwork.setSelection({ nodes: [], edges: [] })
+    }
+  })
+  citationNetwork.on('doubleClick', function (params) {
+    if (params.nodes.length) {
+      const article = app.seedArticles.find(candidate => candidate.id === params.nodes[0])
+      const link = article && app.articleLink(article)
+      if (link) window.open(link, '_blank')
+    } else citationNetwork.fit()
+  })
+  citationNetwork.on('beforeDrawing', function (ctx) {
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+    ctx.restore()
+  })
+  citationNetwork.on('configChange', function (config) {
+    vm.currentGraph.customConfigCitationNetwork = deepSeal(deepMerge(vm.currentGraph.customConfigCitationNetwork ?? {}, config))
+  })
+  if (!nodes.length) {
+    app.citationNetworkIsLoading = false
+    return
+  }
+  citationNetwork.stabilize(Math.min(nodes.length * 20, 20000))
+  citationNetwork.on('stabilizationIterationsDone', function () {
+    app.citationNetworkIsLoading = false
+    citationNetwork.setOptions({ physics: false })
+    citationNetwork.fit()
+  })
+}
+
 function initCitationNetwork (app, minDegreeCitedArticles = 1, minDegreeCitingArticles = 1) {
   // This line is necessary because of v-if="currentTabIndex !== undefined" in the main columns div, which apparently is evaluated after watch:currentTabIndex is called
   if (!document.getElementById('citationNetwork')) return setTimeout(function () { app.init() }, 1)
@@ -572,6 +933,8 @@ function initCitationNetwork (app, minDegreeCitedArticles = 1, minDegreeCitingAr
   if (document.getElementById('citationNetwork').innerHTML !== '') return false
 
   app.citationNetworkIsLoading = true
+
+  if (app.currentGraph.scopeMode === 'input-induced') return initInputInducedCitationNetwork(app)
 
   // Filter articles according to settings
   // Articles must have year for hierarchical layout
@@ -982,9 +1345,8 @@ function initAuthorNetwork (app, minPublications = undefined) {
 Vue.use(Buefy)
 
 Vue.config.errorHandler = function (error, vm, info) {
-  console.log(error)
-  console.log(vm)
-  console.log(info)
+  // Do not log Vue instances or error payloads: they may contain session-only identity fields.
+  console.error('Vue rendering error')
 }
 
 const vm = new Vue({
@@ -995,6 +1357,13 @@ const vm = new Vue({
     semanticScholarAPIKey: '',
     retrieveCitedArticles: 10,
     retrieveCitingArticles: 10,
+    enableInputInduced: ENABLE_INPUT_INDUCED,
+    customListScopeMode: InducedNetwork.defaultScopeMode(ENABLE_INPUT_INDUCED),
+    // These Crossref values are deliberately session-only: never save/export/log them.
+    crossrefMailto: '',
+    crossrefIdentityApproved: false,
+    crossrefApprovedMailto: '',
+    inputInducedAbortController: undefined,
     maxTabs: 5,
     autosaveResults: false,
 
@@ -1010,7 +1379,7 @@ const vm = new Vue({
     // UI
     fullscreenTable: false,
     fullscreenNetwork: false,
-    showColumns: ['numberInSourceReferences', 'title', 'author', 'year', 'totalCitedCount', 'totalCitingCount', 'citedCount', 'citingCount', 'coCitedCount', 'coCitingCount', 'rank'],
+    showColumns: ['numberInSourceReferences', 'title', 'author', 'year', 'totalCitedCount', 'totalCitingCount', 'citedCount', 'citingCount', 'coCitedCount', 'coCitingCount', 'rank', 'lookupStatus', 'referencesStatus'],
     uiFilterType: '',
     uiFilterId: '',
     filterTitleAbstract: '',
@@ -1123,8 +1492,22 @@ const vm = new Vue({
       return { referenced, citing }
     },
     linkToShareAppendix: function () {
+      if (this.currentGraph.scopeMode === 'input-induced') {
+        const params = new URLSearchParams()
+        params.set('API', this.currentGraph.API)
+        params.set('name', this.currentGraph.tabLabel)
+        params.set('scopeMode', 'input-induced')
+        if (this.currentGraph.source.id) params.set('source', this.currentGraph.source.doi ? this.currentGraph.source.doi : this.currentGraph.source.id)
+        if (this.currentGraph.bookmarkletURL) params.set('bookmarkletURL', this.currentGraph.bookmarkletURL)
+        const listOfIds = this.currentGraph.source.customListOfReferences ? this.currentGraph.source.customListOfReferences : this.currentGraph.source.references
+        params.set('listOfIds', listOfIds.join(','))
+        const appendix = '?' + params.toString()
+        const base = (window.location?.origin && window.location?.pathname) ? window.location.origin + window.location.pathname : ''
+        return (base.length + appendix.length <= 7500) ? appendix : ''
+      }
       let appendix = '?API=' + encodeURIComponent(this.currentGraph.API)
       appendix += '&name=' + encodeURIComponent(this.currentGraph.tabLabel)
+      if (this.currentGraph.scopeMode === 'input-induced') appendix += '&scopeMode=input-induced'
       if (this.currentGraph.source.id) {
         appendix += '&source=' + (this.currentGraph.source.doi ? this.currentGraph.source.doi : this.currentGraph.source.id)
       }
@@ -1132,7 +1515,11 @@ const vm = new Vue({
         appendix += '&bookmarkletURL=' + this.currentGraph.bookmarkletURL
       }
       appendix += '&listOfIds=' + (this.currentGraph.source.customListOfReferences ? this.currentGraph.source.customListOfReferences : this.currentGraph.source.references).join(',')
-      return appendix
+      // Browser URLs are not the canonical carrier for an 804 DOI run. Use JSON when unsafe.
+      return (appendix.length <= 7500) ? appendix : ''
+    },
+    isInputInducedGraph: function () {
+      return this.currentGraph.scopeMode === 'input-induced'
     },
     showNumberInSourceReferences: function () {
       return this.currentGraph.API === 'Crossref' || (this.currentGraph.source.customListOfReferences !== undefined) || !this.currentGraph.source.id
@@ -1141,8 +1528,8 @@ const vm = new Vue({
       return this.exportArticles.map(x => this[x + ((this.exportArticlesFiltered) ? 'Filtered' : '')]).flat()
     },
     yearRangeDefault: function () {
-      const years = this.seedArticles.concat(this.citedArticles).concat(this.citingArticles).map(article => article.year).filter(year => year)
-      return [Math.min(...years), Math.max(...years)]
+      const years = this.seedArticles.concat(this.citedArticles).concat(this.citingArticles).map(article => article.year).filter(year => Number.isFinite(year))
+      return years.length ? [Math.min(...years), Math.max(...years)] : [0, 0]
     },
     filterYearRange: {
       get: function () {
@@ -1335,9 +1722,8 @@ const vm = new Vue({
             return true
           }
         }
-        // ... or a plain text file to be searched for DOIs
-        // Using the set [-_;()/:A-Z0-9] twice (fullstop . and semicolon ; only in first set) makes sure that the trailing character is not a fullstop or semicolon
-        const DOIs = Array.from(new Set(text.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+[-_()/:A-Z0-9]+/gi))).map(x => x.toUpperCase())
+        // Input-induced DOI lists retain every nonblank DOI line and unusual valid characters.
+        const DOIs = inputFileDois(text, this.customListScopeMode)
         if (!DOIs.length) throw new Error('No DOIs found in file.')
         this.listOfIds = DOIs
         this.listName = this.file.name
@@ -1356,6 +1742,17 @@ const vm = new Vue({
     },
     showAuthorNetwork: function () {
       this.initCurrentNetwork()
+    },
+    crossrefMailto: function () {
+      this.crossrefIdentityApproved = false
+      this.crossrefApprovedMailto = ''
+    },
+    enableInputInduced: function (enabled) {
+      if (!enabled) this.customListScopeMode = 'legacy-expanded'
+    },
+    customListScopeMode: function (scopeMode) {
+      if (!['input-induced', 'legacy-expanded'].includes(scopeMode)) this.customListScopeMode = 'legacy-expanded'
+      else if (this.autosaveResults) localStorage.customListScopeMode = scopeMode
     }
   },
   methods: {
@@ -1445,6 +1842,199 @@ const vm = new Vue({
 
       // Get seed articles
       this.callAPI(source.references, data => this.retrievedSeedArticles(data, source, this.API, this.retrieveCitedArticles, this.retrieveCitingArticles), this.API, 'input', this.retrieveCitedArticles, this.retrieveCitingArticles)
+    },
+    crossrefPreflightReason: function () {
+      const mailto = this.crossrefMailto.trim()
+      if (!mailto) return 'crossref_mailto_missing'
+      const input = document.getElementById('crossrefMailto')
+      const browserValid = input ? input.checkValidity() : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mailto)
+      if (!browserValid) return 'crossref_mailto_invalid'
+      if (!this.crossrefIdentityApproved || this.crossrefApprovedMailto !== mailto) return 'crossref_identity_declined'
+      return null
+    },
+    approveCrossrefIdentity: function () {
+      const reason = this.crossrefPreflightReason()
+      if (reason === 'crossref_mailto_missing' || reason === 'crossref_mailto_invalid') {
+        this.errorMessage('Enter a valid Crossref email before granting session-only approval.')
+        return false
+      }
+      this.crossrefApprovedMailto = this.crossrefMailto.trim()
+      this.crossrefIdentityApproved = true
+      return true
+    },
+    applyInputInducedBuild: function (graph, built, providerRun) {
+      this.$set(graph, 'seedArticles', built.seedArticles)
+      this.$set(graph, 'edges', built.edges)
+      this.$set(graph, 'statusSummary', inducedStatusSummary(built, providerRun))
+      this.$set(graph, 'citedArticles', [])
+      this.$set(graph, 'citingArticles', [])
+      this.$set(graph, 'providerRun', providerRun)
+      if (this.currentGraph === graph) this.init()
+    },
+    createInputInducedNetwork: async function (listOfDois, API = this.API) {
+      const model = InducedNetwork.buildInputLedger(listOfDois)
+      if (!model.nodes.length) return this.errorMessage('Input-induced mode requires at least one valid DOI.')
+      if (!['Semantic Scholar', 'OpenAlex', 'Crossref'].includes(API)) return this.errorMessage('Input-induced mode supports Semantic Scholar, OpenAlex, or Crossref only.')
+
+      const runId = (globalThis.crypto?.randomUUID) ? globalThis.crypto.randomUUID() : 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
+      const initial = InducedNetwork.buildInputInducedGraph(model, [])
+      initial.seedArticles.forEach(article => {
+        article.lookupStatus = 'pending'
+        article.referencesStatus = 'pending'
+      })
+      initial.statusSummary.notFound = 0
+      initial.statusSummary.referencesUnavailable = 0
+      const providerRun = {
+        runId,
+        provider: API,
+        scopeMode: 'input-induced',
+        status: 'running',
+        requestCount: 0,
+        startedAt: new Date().toISOString(),
+        finishedAt: null,
+        adapterVersion: 'input-induced-v1',
+        chunkSize: null,
+        chunks: [],
+        failedChunkIds: [],
+        cancelledChunkIds: [],
+        crossrefIdentityApproval: API === 'Crossref' ? false : null
+      }
+      const graph = {
+        schemaVersion: 2,
+        scopeMode: 'input-induced',
+        source: { id: null, references: model.includedDois, citations: [] },
+        inputLedger: model.inputLedger,
+        providerRun,
+        statusSummary: inducedStatusSummary(initial, providerRun),
+        API,
+        seedArticles: initial.seedArticles,
+        citedArticles: [],
+        citingArticles: [],
+        edges: [],
+        tabLabel: this.listName || 'Input-induced DOI network',
+        tabTitle: this.listName || 'Input-induced DOI network',
+        timestamp: Date.now(),
+        localCitationNetworkVersion
+      }
+      this.pushGraph(graph)
+      this.listName = undefined
+      this.bookmarkletURL = undefined
+      this.isLoading = true
+      this.isLoadingIndex = 0
+      this.isLoadingTotal = 0
+
+      const blockedReason = API === 'Crossref' ? this.crossrefPreflightReason() : null
+      if (blockedReason) {
+        const blocked = InducedNetwork.buildInputInducedGraph(model, [], { blockedAuthorizationReason: blockedReason })
+        providerRun.status = 'blocked_authorization'
+        providerRun.finishedAt = new Date().toISOString()
+        providerRun.crossrefIdentityApproval = false
+        this.applyInputInducedBuild(graph, blocked, providerRun)
+        this.isLoading = false
+        this.isLoadingTotal = 0
+        this.saveState(true, false)
+        return false
+      }
+
+      const abortController = new AbortController()
+      this.inputInducedAbortController = abortController
+      try {
+        const runtime = {
+          fetchImpl: fetch,
+          semanticScholarAPIKey: this.semanticScholarAPIKey,
+          crossrefMailto: API === 'Crossref' ? this.crossrefMailto.trim() : null,
+          signal: abortController.signal
+        }
+        const adapter = getInputInducedAdapter(API, runtime)
+        const adapterRun = await runInputInducedAdapter(adapter, model, runtime)
+        const built = InducedNetwork.buildInputInducedGraph(model, adapterRun.records)
+        Object.assign(providerRun, adapterRun.providerRun, {
+          runId,
+          scopeMode: 'input-induced',
+          startedAt: providerRun.startedAt,
+          finishedAt: new Date().toISOString(),
+          crossrefIdentityApproval: API === 'Crossref' ? true : null
+        })
+        // Keep only normalized session data in memory for retry; it is non-enumerable and never exported.
+        Object.defineProperty(graph, '_inducedRecords', { value: adapterRun.records, configurable: true, writable: true, enumerable: false })
+        this.applyInputInducedBuild(graph, built, providerRun)
+        this.saveState(true, false)
+      } catch (error) {
+        const failures = model.includedDois.map(doi => ({ doi, terminalStatus: 'retry_exhausted', lookupFailureReason: 'input_induced_runtime_error' }))
+        const failed = InducedNetwork.buildInputInducedGraph(model, failures)
+        providerRun.status = 'failed'
+        providerRun.finishedAt = new Date().toISOString()
+        this.applyInputInducedBuild(graph, failed, providerRun)
+        this.errorMessage('Input-induced run ended before provider results could be processed.')
+      } finally {
+        this.inputInducedAbortController = undefined
+        this.isLoading = false
+        this.isLoadingTotal = 0
+      }
+      return true
+    },
+    cancelInputInducedRun: function () {
+      if (this.inputInducedAbortController) this.inputInducedAbortController.abort()
+    },
+    retryFailedInputInducedChunks: async function () {
+      const graph = this.currentGraph
+      if (graph.scopeMode !== 'input-induced' || graph.providerRun?.status === 'blocked_authorization') return false
+      const retryableChunkIds = new Set([...(graph.providerRun?.failedChunkIds || []), ...(graph.providerRun?.cancelledChunkIds || [])])
+      const latestRetryableChunks = new Map()
+      ;(graph.providerRun?.chunks || []).forEach(chunk => {
+        if (retryableChunkIds.has(chunk.chunkId)) latestRetryableChunks.set(chunk.chunkId, chunk)
+      })
+      const retryableChunks = Array.from(latestRetryableChunks.values())
+      if (!retryableChunks.length) return false
+      if (!graph._inducedRecords) {
+        this.errorMessage('This saved run can be inspected and exported, but retry requires an in-session run receipt. Start a new run to retry.')
+        return false
+      }
+      if (graph.API === 'Crossref' && this.crossrefPreflightReason()) {
+        this.errorMessage('A new valid Crossref session approval is required before retrying failed chunks.')
+        return false
+      }
+      const model = InducedNetwork.buildInputLedger(graph.inputLedger)
+      const retryPositions = new Set(retryableChunks.flatMap(chunk => {
+        if (Array.isArray(chunk.inputPositions) && chunk.inputPositions.length) return chunk.inputPositions
+        const start = Math.max(0, (chunk.inputStart || 1) - 1)
+        const end = chunk.inputEnd || start + chunk.itemCount
+        return model.nodes.slice(start, end).map(node => node.inputOrder)
+      }))
+      const retryDois = model.nodes.filter(node => retryPositions.has(node.inputOrder)).map(node => node.doi)
+      const abortController = new AbortController()
+      this.inputInducedAbortController = abortController
+      this.isLoading = true
+      try {
+        const runtime = { fetchImpl: fetch, semanticScholarAPIKey: this.semanticScholarAPIKey, crossrefMailto: graph.API === 'Crossref' ? this.crossrefMailto.trim() : null, signal: abortController.signal }
+        const adapter = getInputInducedAdapter(graph.API, runtime)
+        const resumeAttemptCount = (graph.providerRun.resumeAttemptCount || 0) + 1
+        const retry = await runInputInducedAdapter(adapter, model, runtime, retryDois, {
+          receiptSuffix: 'retry-' + resumeAttemptCount,
+          resumedFromChunkIds: retryableChunks.map(chunk => chunk.chunkId)
+        })
+        const retained = graph._inducedRecords.filter(record => !retryDois.includes(InducedNetwork.normalizeDoi(record.doi)))
+        const records = retained.concat(retry.records)
+        const built = InducedNetwork.buildInputInducedGraph(model, records)
+        graph._inducedRecords = records
+        const priorChunks = graph.providerRun.chunks.slice()
+        const providerRun = Object.assign({}, graph.providerRun, retry.providerRun, {
+          requestCount: graph.providerRun.requestCount + retry.providerRun.requestCount,
+          chunks: priorChunks.concat(retry.providerRun.chunks),
+          failedChunkIds: retry.providerRun.failedChunkIds,
+          cancelledChunkIds: retry.providerRun.cancelledChunkIds,
+          resumeAttemptCount,
+          finishedAt: new Date().toISOString(),
+          crossrefIdentityApproval: graph.API === 'Crossref' ? true : null
+        })
+        this.applyInputInducedBuild(graph, built, providerRun)
+        this.saveState(true, false)
+      } finally {
+        this.inputInducedAbortController = undefined
+        this.isLoading = false
+        this.isLoadingTotal = 0
+      }
+      return true
     },
     retrievedSeedArticles: function (data, source, API, retrieveCitedArticles, retrieveCitingArticles) {
       let seedArticles = this.responseToArray(data, API)
@@ -1547,13 +2137,16 @@ const vm = new Vue({
     },
     pushGraph: function (newGraph) {
       // Freeze these large objects for performance (happens on the first call of init, is ignored afterwards)
-      deepSeal(newGraph.source)
-      deepSeal(newGraph.seedArticles)
-      deepSeal(newGraph.citedArticles)
-      deepSeal(newGraph.citingArticles)
-      deepSeal(newGraph.coCitedArticles)
-      deepSeal(newGraph.coCitingArticles)
-      deepSeal(newGraph.customConfigCitationNetwork)
+      // An induced run keeps its bounded scheduler receipt mutable until terminal state.
+      if (newGraph.scopeMode !== 'input-induced') {
+        deepSeal(newGraph.source)
+        deepSeal(newGraph.seedArticles)
+        deepSeal(newGraph.citedArticles)
+        deepSeal(newGraph.citingArticles)
+        deepSeal(newGraph.coCitedArticles)
+        deepSeal(newGraph.coCitingArticles)
+        deepSeal(newGraph.customConfigCitationNetwork)
+      }
       this.graphs.push(newGraph)
 
       // Don't keep more articles in tab-bar than maxTabs
@@ -1891,9 +2484,11 @@ const vm = new Vue({
           localStorage.retrieveCitedArticles = this.retrieveCitedArticles
           localStorage.retrieveCitingArticles = this.retrieveCitingArticles
           localStorage.semanticScholarAPIKey = this.semanticScholarAPIKey
+          localStorage.customListScopeMode = this.customListScopeMode
         }
       } else {
-        localStorage.clear()
+        // Do not clear unrelated application storage because this app's cache was disabled.
+        ['graphs', 'autosaveResults', 'API', 'retrieveCitedArticles', 'retrieveCitingArticles', 'semanticScholarAPIKey', 'customListScopeMode'].forEach(key => localStorage.removeItem(key))
       }
     },
     filterArticles: function (articles) {
@@ -1952,7 +2547,7 @@ const vm = new Vue({
       return articles.filter(article => article.references?.includes(seedArticleId))
     },
     authorString: function (authors) {
-      return (authors?.length) ? authors.map(x => ((x.FN) ? (x.FN) + ' ' : '') + x.LN).join(', ') : ''
+      return (authors?.length) ? authors.map(x => ((x.FN) ? (x.FN) + ' ' : '') + x.LN).join(', ') : ((this.currentGraph.scopeMode === 'input-induced') ? 'Unknown author' : '')
     },
     authorStringShort: function (authors) {
       return (authors?.length > 5) ? this.authorString(authors.slice(0, 5).concat({ LN: '(' + (authors.length - 5) + ' more)' })) : this.authorString(authors)
@@ -1968,7 +2563,13 @@ const vm = new Vue({
     },
     addGraphs: function (graphs) {
       const graphTabLabels = this.graphs.map(x => x.tabLabel)
-      for (const graph of graphs) {
+      for (let graph of graphs) {
+        try {
+          graph = InducedNetwork.migrateGraph(graph)
+        } catch (error) {
+          this.errorMessage('Could not load graph: ' + error.message)
+          continue
+        }
         if (!graphTabLabels.includes(graph.tabLabel)) {
           // Prior to v1.23 referenced and citing were cached in the graph object
           delete graph.referenced
@@ -2040,6 +2641,16 @@ const vm = new Vue({
       return text
     },
     importList: function () {
+      const inputInduced = !this.newSourceId && this.enableInputInduced && this.customListScopeMode === 'input-induced'
+      if (inputInduced) {
+        const ledger = InducedNetwork.buildInputLedger(this.listOfIds || [])
+        const invalid = ledger.inputLedger.filter(entry => entry.syntaxStatus === 'invalid')
+        if (invalid.length) return this.errorMessage('Input-induced mode accepts DOI values only. Remove invalid rows before importing.')
+        const listOfDois = JSON.parse(JSON.stringify(this.listOfIds || []))
+        this.listOfIds = undefined
+        this.editListOfIds = false
+        return this.createInputInducedNetwork(listOfDois, this.API)
+      }
       if (['OpenCitations', 'Crossref', 'Co*Citation Network via OpenAlex'].includes(this.API)) {
         if (!this.listOfIds.filter(Boolean).every(x => x.match(/10\.\d{4,9}\/\S+/))) return this.errorMessage('For ' + this.API + ', all IDs must be valid DOIs, try other API.')
         this.listOfIds = this.listOfIds.map(x => x ? x.match(/10\.\d{4,9}\/\S+/)[0] : undefined)
@@ -2064,25 +2675,27 @@ const vm = new Vue({
       }
     },
     articleLink: function (article) {
-      if (article.doi) return 'https://doi.org/' + article.doi
+      if (article.doi) return 'https://doi.org/' + ((this.currentGraph.scopeMode === 'input-induced') ? encodeURIComponent(article.doi) : article.doi)
       else if (['OpenAlex', 'Co*Citation Network via OpenAlex'].includes(this.currentGraph.API) && article.id) return 'https://openalex.org/' + article.id
       else if (this.currentGraph.API === 'Semantic Scholar' && article.id) return 'https://semanticscholar.org/paper/' + article.id
       else return false
     },
     referencesLink: function (article) {
+      if (this.currentGraph.scopeMode === 'input-induced') return false
       if (['OpenAlex', 'Co*Citation Network via OpenAlex'].includes(this.currentGraph.API) && article.id) return 'https://openalex.org/works?page=1&filter=cited_by:' + article.id
       else if (this.currentGraph.API === 'Semantic Scholar' && article.id) return 'https://semanticscholar.org/paper/' + article.id + '#cited-papers'
       else return false
     },
     citationsLink: function (article) {
+      if (this.currentGraph.scopeMode === 'input-induced') return false
       if (['OpenAlex', 'Co*Citation Network via OpenAlex'].includes(this.currentGraph.API) && article.id) return 'https://openalex.org/works?page=1&filter=cites:' + article.id
       else if (this.currentGraph.API === 'Semantic Scholar' && article.id) return 'https://semanticscholar.org/paper/' + article.id + '#citing-papers'
       else return false
     },
     authorLink: function (author) {
       if (author.orcid) return 'https://orcid.org/' + author.orcid
-      else if (Number(author.id.substr(1)) && this.currentGraph.API === 'OpenAlex') return 'https://openalex.org/' + author.id
-      else if (Number(author.id) && this.currentGraph.API === 'Semantic Scholar') return 'https://semanticscholar.org/author/' + author.id
+      else if (author.id && Number(author.id.substr(1)) && this.currentGraph.API === 'OpenAlex') return 'https://openalex.org/' + author.id
+      else if (author.id && Number(author.id) && this.currentGraph.API === 'Semantic Scholar') return 'https://semanticscholar.org/author/' + author.id
       else return 'https://scholar.google.com/scholar?q=' + author.name
     },
     changeCurrentNetworkSettings: function () {
@@ -2101,12 +2714,15 @@ const vm = new Vue({
         return text.replaceAll('"', '""')
       }
 
+      const inputInduced = this.currentGraph.scopeMode === 'input-induced'
       let csv = 'sep=;\n'
       csv += '"# https://LocalCitationNetwork.github.io/' + this.linkToShareAppendix + '"\n'
       csv += '"# Data retrieved through ' + this.currentGraph.API + ' (' + this.abbreviateAPI(this.currentGraph.API) + ') on ' + new Date(this.currentGraph.timestamp).toLocaleString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + '"\n'
       csv += '"id";"doi";"#";"type";"title";"authors";"journal";"year";"date";"volume";"issue";"firstPage";"lastPage";"abstract";"globalCitationsCount";"referencesCount";"citedCount";"citingCount";"coCitedCount";"coCitingCount";"referencesIds";"citedIds";"citingIds";"coCitedIds";"coCitingIds"\n'
+      if (inputInduced) csv = csv.replace('"coCitingIds"\n', '"coCitingIds";"lookupStatus";"referencesStatus";"providerId";"providerReported";"usable";"internal";"externalDropped"\n')
       csv += articlesArray.map(row => {
-        let arr = [row.id, row.doi, row.numberInSourceReferences, row.type, row.title, this.authorString(row.authors), row.journal, row.year, row.date, row.volume, row.issue, row.firstPage, row.lastPage, row.abstract, row.citationsCount, row.referencesCount || row.references?.length, this.citedCount(row.id), this.citingCount(row.id), this.coCitedCount(row.id), this.coCitingCount(row.id), row.references, this.referencedCiting.referenced[row.id], this.referencedCiting.citing[row.id], this.coCited, this.coCiting]
+        let arr = [row.id, row.doi, row.numberInSourceReferences, row.type, row.title, this.authorString(row.authors), row.journal, row.year, row.date, row.volume, row.issue, row.firstPage, row.lastPage, row.abstract, row.citationsCount, inputInduced ? row.referencesCount : (row.referencesCount || row.references?.length), this.citedCount(row.id), this.citingCount(row.id), this.coCitedCount(row.id), this.coCitingCount(row.id), row.references, this.referencedCiting.referenced[row.id], this.referencedCiting.citing[row.id], this.coCited, this.coCiting]
+        if (inputInduced) arr = arr.concat([row.lookupStatus, row.referencesStatus, row.providerId, row.referenceCounts?.providerReported, row.referenceCounts?.usable, row.referenceCounts?.internal, row.referenceCounts?.externalDropped])
         arr = arr.filter(x => x !== false).map(x => prepareCell(x))
         return '"' + arr.join('";"') + '"'
       }).join('\n')
@@ -2164,6 +2780,7 @@ const vm = new Vue({
   mounted: function () {
     const urlParams = new URLSearchParams(window.location.search)
     const possibleAPIs = ['OpenAlex', 'Semantic Scholar', 'OpenCitations', 'Crossref', 'Co*Citation Network via OpenAlex']
+    const requestedScopeMode = urlParams.has('scopeMode') ? urlParams.get('scopeMode') : 'legacy-expanded'
 
     // Load locally saved networks / settings from localStorage
     try {
@@ -2172,10 +2789,11 @@ const vm = new Vue({
       if (!isNaN(Number(localStorage.retrieveCitedArticles))) this.retrieveCitedArticles = Number(localStorage.retrieveCitedArticles)
       if (!isNaN(Number(localStorage.retrieveCitingArticles))) this.retrieveCitingArticles = Number(localStorage.retrieveCitingArticles)
       if (localStorage.semanticScholarAPIKey) this.semanticScholarAPIKey = localStorage.semanticScholarAPIKey
+      if (this.enableInputInduced && ['input-induced', 'legacy-expanded'].includes(localStorage.customListScopeMode)) this.customListScopeMode = localStorage.customListScopeMode
 
       if (localStorage.graphs) this.addGraphs(JSON.parse(localStorage.graphs))
     } catch (e) {
-      localStorage.clear()
+      ['graphs', 'autosaveResults', 'API', 'retrieveCitedArticles', 'retrieveCitingArticles', 'semanticScholarAPIKey', 'customListScopeMode'].forEach(key => localStorage.removeItem(key))
       this.errorMessage('Could not load locally saved networks / settings: ' + e)
     }
 
@@ -2184,17 +2802,31 @@ const vm = new Vue({
       this.API = urlParams.get('API')
     }
 
+    if (!['input-induced', 'legacy-expanded'].includes(requestedScopeMode)) {
+      this.errorMessage('Invalid scopeMode in URL.')
+      return
+    }
+
     // Open editListOfIds modal from link / bookmarklet
     if (urlParams.has('listOfIds')) {
-      // Safety measure to allow max. 500 Ids
+      if (requestedScopeMode === 'input-induced' && urlParams.has('source') && urlParams.get('source').trim()) {
+        this.errorMessage('Input-induced URL import accepts a DOI set without a source article.')
+        return
+      }
+      if (requestedScopeMode === 'input-induced' && (!this.enableInputInduced || window.location.href.length > 7500)) {
+        this.errorMessage('This input-induced URL cannot be created safely here. Use JSON or a DOI file instead.')
+        return
+      }
+      const inputLimit = requestedScopeMode === 'input-induced' ? 1000 : 500
       const DOIs = urlParams.get('listOfIds').split(',')
-        .slice(0, 500)
+        .slice(0, inputLimit)
         .map(id => (id.match(/10\.\d{4,9}\/\S+/)) ? id.match(/10\.\d{4,9}\/\S+/)[0].toUpperCase() : id)
 
       this.listOfIds = DOIs
       this.listName = urlParams.has('name') ? urlParams.get('name') : 'Custom'
       this.bookmarkletURL = urlParams.has('bookmarkletURL') ? urlParams.get('bookmarkletURL') : undefined
-      if (urlParams.has('source')) this.newSourceId = urlParams.get('source')
+      this.customListScopeMode = requestedScopeMode
+      if (requestedScopeMode !== 'input-induced' && urlParams.has('source')) this.newSourceId = urlParams.get('source')
       this.editListOfIds = true
     // Load new source from link
     } else if (urlParams.has('source')) {

@@ -232,17 +232,24 @@
               </p>
               <p>
                 Data retrieved through <a @click="indexFAQ = 'switch-api'; showFAQ = true;" href="#switch-api">{{ currentGraph.API + ((abbreviateAPI(currentGraph.API)) ? ' (' + abbreviateAPI(currentGraph.API) + ')' : '') }}</a> on {{ new Date(currentGraph.timestamp).toLocaleString(undefined, {"day": "numeric", "month": "long", "year": "numeric"}) }}
-                <b-tooltip dashed multilined type="is-dark" position="is-bottom" :label="completenessLabel" v-if="currentGraph.API !== 'Co*Citation Network via OpenAlex'">
+                <b-tooltip dashed multilined type="is-dark" position="is-bottom" :label="completenessLabel" v-if="!isInputInducedGraph && currentGraph.API !== 'Co*Citation Network via OpenAlex'">
                   <a @click="indexFAQ = 'completeness'; showFAQ = true;" href="#completeness"
                     :style="'color: ' + ((completenessPercent > 40) ? '' : '#ff3860')">
                     (estimated completeness: {{ completenessPercent }}%)
                   </a>
                 </b-tooltip>.
-                <b-tooltip dashed multilined position="is-bottom" type="is-dark"
+                <b-tooltip dashed multilined position="is-bottom" type="is-dark" v-if="linkToShareAppendix"
                   label="Copy this link's address and share - network data will be retrieved from scratch (Right-click → 'Copy Link')">
                   <a :href="linkToShareAppendix" @click="e => e.preventDefault()">Recreate network.</a>
                 </b-tooltip>
+                <template v-else> Download JSON to share this long DOI list safely.</template>
               </p>
+              <div class="notification is-light" v-if="isInputInducedGraph">
+                <b>Input-induced DOI network.</b> Provider: {{ currentGraph.providerRun.provider }}; status: {{ currentGraph.providerRun.status }}; input rows: {{ currentGraph.statusSummary.inputRows }}; unique DOI nodes: {{ currentGraph.statusSummary.uniqueIncludedDoi }}; excluded: {{ currentGraph.statusSummary.excludedNoDoi }}; resolved: {{ currentGraph.statusSummary.resolved }}; not found: {{ currentGraph.statusSummary.notFound }}; retry exhausted: {{ currentGraph.statusSummary.retryExhausted }}; collisions: {{ currentGraph.statusSummary.identityCollision }}; authorization blocked: {{ currentGraph.statusSummary.authorizationBlocked }}; references available/empty/partial/missing/unavailable: {{ currentGraph.statusSummary.referencesAvailable }}/{{ currentGraph.statusSummary.referencesEmpty }}/{{ currentGraph.statusSummary.referencesPartial }}/{{ currentGraph.statusSummary.referencesMissing }}/{{ currentGraph.statusSummary.referencesUnavailable }}; internal edges: {{ currentGraph.statusSummary.internalEdges }}; external dropped: {{ currentGraph.statusSummary.externalDropped }}; unusable: {{ currentGraph.statusSummary.nullOrUnusableDropped }}; self-loops: {{ currentGraph.statusSummary.selfLoopDropped }}.
+                <span v-if="currentGraph.statusSummary.internalEdges === 0"> No internal citation edges were found by {{ currentGraph.providerRun.provider }}.</span>
+                <b-button size="is-small" v-if="isLoading && currentGraph.providerRun.status === 'running'" @click="cancelInputInducedRun">Cancel</b-button>
+                <b-button size="is-small" v-if="currentGraph.providerRun.failedChunkIds.length || (currentGraph.providerRun.cancelledChunkIds || []).length" @click="retryFailedInputInducedChunks" :disabled="isLoading">Resume failed/cancelled chunks</b-button>
+              </div>
             </div>
             <b-field>
               <b-dropdown append-to-body :trigger-tabindex="-1" animation="" @active-change="active => active && setTimeout(() => document.getElementById('filterTitleAbstract').focus(), 1)">
@@ -321,6 +328,13 @@
                       <b-dropdown-item value="coCitedCount" v-if="currentGraph.API === 'Co*Citation Network via OpenAlex'">Co-Cited</b-dropdown-item>
                       <b-dropdown-item value="coCitingCount" v-if="currentGraph.API === 'Co*Citation Network via OpenAlex'">Co-Citing</b-dropdown-item>
                       <b-dropdown-item value="rank" v-if="currentGraph.API === 'Co*Citation Network via OpenAlex'">Rank</b-dropdown-item>
+                      <b-dropdown-item value="lookupStatus" v-if="isInputInducedGraph">Lookup status</b-dropdown-item>
+                      <b-dropdown-item value="referencesStatus" v-if="isInputInducedGraph">References status</b-dropdown-item>
+                      <b-dropdown-item value="providerId" v-if="isInputInducedGraph">Provider ID</b-dropdown-item>
+                      <b-dropdown-item value="providerReported" v-if="isInputInducedGraph">Provider reported</b-dropdown-item>
+                      <b-dropdown-item value="usable" v-if="isInputInducedGraph">Usable references</b-dropdown-item>
+                      <b-dropdown-item value="internal" v-if="isInputInducedGraph">Internal references</b-dropdown-item>
+                      <b-dropdown-item value="externalDropped" v-if="isInputInducedGraph">External dropped</b-dropdown-item>
                     </b-dropdown>
                     <b-dropdown v-model="articlesPerPage" :trigger-tabindex="-1" animation="">
                       <template #trigger>
@@ -340,7 +354,7 @@
               </template>
               <template slot="detail" slot-scope="props">
                 <p class="content">
-                  <b-button v-if="(props.row.referencesCount || props.row.references?.length) && !props.row.isSource" 
+                  <b-button v-if="!isInputInducedGraph && (props.row.referencesCount || props.row.references?.length) && !props.row.isSource"
                     @click.stop="clickOpenReferences(props.row)"
                     :disabled="isLoading">
                     Add network for references
@@ -413,7 +427,7 @@
               <b-table-column label="Authors" v-slot="props" :visible="showColumns.includes('author')"
                 sortable :custom-sort="sortAuthorsWrapper">
                 <b-tooltip dashed multilined :label="authorString(props.row.authors)" position="is-left" type="is-dark">
-                  {{ props.row.authors[0]?.LN }}
+                  {{ props.row.authors[0]?.LN || (isInputInducedGraph ? 'Unknown author' : '') }}
                 </b-tooltip>
               </b-table-column>
               <b-table-column label="Year" meta="Hover year to see journal" :visible="showColumns.includes('year')"
@@ -425,7 +439,7 @@
                 </template>
                 <template v-slot="props">
                   <b-tooltip dashed :label="props.row.journal" position="is-left" type="is-dark">
-                    {{ props.row.year }}
+                    {{ props.row.year ?? (isInputInducedGraph ? 'Unknown year' : '') }}
                   </b-tooltip>
                 </template>
               </b-table-column>
@@ -434,6 +448,27 @@
                 <template v-slot="props">
                   {{ props.row.journal }}
                 </template>
+              </b-table-column>
+              <b-table-column label="Lookup" :visible="isInputInducedGraph && showColumns.includes('lookupStatus')" sortable field="lookupStatus">
+                <template v-slot="props">{{ props.row.lookupStatus }}</template>
+              </b-table-column>
+              <b-table-column label="References" :visible="isInputInducedGraph && showColumns.includes('referencesStatus')" sortable field="referencesStatus">
+                <template v-slot="props">{{ props.row.referencesStatus }}</template>
+              </b-table-column>
+              <b-table-column label="Provider ID" :visible="isInputInducedGraph && showColumns.includes('providerId')" sortable field="providerId">
+                <template v-slot="props">{{ props.row.providerId }}</template>
+              </b-table-column>
+              <b-table-column label="Reported" :visible="isInputInducedGraph && showColumns.includes('providerReported')" sortable :custom-sort="sortReferencesWrapper">
+                <template v-slot="props">{{ props.row.referenceCounts.providerReported }}</template>
+              </b-table-column>
+              <b-table-column label="Usable" :visible="isInputInducedGraph && showColumns.includes('usable')" sortable :custom-sort="sortReferencesWrapper">
+                <template v-slot="props">{{ props.row.referenceCounts.usable }}</template>
+              </b-table-column>
+              <b-table-column label="Internal" :visible="isInputInducedGraph && showColumns.includes('internal')" sortable :custom-sort="sortReferencesWrapper">
+                <template v-slot="props">{{ props.row.referenceCounts.internal }}</template>
+              </b-table-column>
+              <b-table-column label="External dropped" :visible="isInputInducedGraph && showColumns.includes('externalDropped')" sortable :custom-sort="sortReferencesWrapper">
+                <template v-slot="props">{{ props.row.referenceCounts.externalDropped }}</template>
               </b-table-column>
               <b-table-column label="In." meta="Number of global incoming citations (cited by how many articles in total)" :visible="currentGraph.API !== 'Zotero Cita' && showColumns.includes('totalCitedCount')" 
                 sortable field="citationsCount">
@@ -463,10 +498,10 @@
                 <template v-slot="props">
                   <b-tooltip label="Number of global outgoing citations (citing how many articles in total)" dashed position="is-left" type="is-dark">
                     <a :href="referencesLink(props.row)" target="_blank" v-if="referencesLink(props.row)">
-                      {{ props.row.referencesCount || props.row.references?.length }}
+                      {{ isInputInducedGraph ? props.row.referencesCount : (props.row.referencesCount || props.row.references?.length) }}
                     </a>
                     <template v-else>
-                      {{ props.row.referencesCount || props.row.references?.length }}
+                      {{ isInputInducedGraph ? props.row.referencesCount : (props.row.referencesCount || props.row.references?.length) }}
                     </template>
                   </b-tooltip>
                 </template>
@@ -1925,8 +1960,9 @@
             <content>
               <h3 class="modal-card-title">Import custom list of IDs</h3>
               <template v-if="API !== 'Co*Citation Network via OpenAlex'">
-                <p>One ID per row, usually DOI. Use OpenAlex / Semantic Scholar for PMIDs (with prefix "pmid:"). Empty rows are placeholders in order to help preserve original numbering.</p>
-                <a @click="editListOfIds = false; clickAddNewSource()">Enter source DOI instead and use its references as seed articles.</a>
+                <p v-if="enableInputInduced && !newSourceId && customListScopeMode === 'input-induced'">One DOI per row. This mode retains the closed DOI input set and only creates outbound edges whose endpoints are both in that set.</p>
+                <p v-else>One ID per row, usually DOI. Use OpenAlex / Semantic Scholar for PMIDs (with prefix "pmid:"). Empty rows are placeholders in order to help preserve original numbering.</p>
+                <a @click="editListOfIds = false; clickAddNewSource()" v-if="!(enableInputInduced && !newSourceId && customListScopeMode === 'input-induced')">Enter source DOI instead and use its references as seed articles.</a>
               </template>
               <p v-else>
                 One DOI per row.
@@ -1937,10 +1973,26 @@
             <textarea id="rownumber" disabled style="overflow-y: scroll; height: 100%; width: 5rem; text-align: right; position: absolute; padding: 0 1.2rem 0 0; color: grey; resize: none; background-color: white; border: solid 1px white" onscroll="this.scrollTop = document.getElementById('DOIs').scrollTop" v-model="(listOfIds || []).map((x,i)=>i+1).join('\n')"></textarea>
             <textarea id="DOIs" style="height: 100%; width: calc(100% - 4rem); position: absolute; left: 4rem; padding: 0 0.2rem; resize: none; border: solid 1px lightgray" spellcheck="false" onscroll="document.getElementById('rownumber').scrollTop = this.scrollTop" v-model="editedListOfIds"></textarea>
           </section>
+          <section class="modal-card-body" v-if="enableInputInduced && !newSourceId && API !== 'Co*Citation Network via OpenAlex'">
+            <b-field label="Scope">
+              <b-select v-model="customListScopeMode" expanded>
+                <option value="input-induced">Input-induced DOI network (outbound internal edges only)</option>
+                <option value="legacy-expanded">Legacy expanded network</option>
+              </b-select>
+            </b-field>
+            <template v-if="API === 'Crossref' && customListScopeMode === 'input-induced'">
+              <b-field label="Crossref session email (not saved or exported)">
+                <b-input id="crossrefMailto" v-model="crossrefMailto" type="email" maxlength="254" placeholder="name@example.org"></b-input>
+              </b-field>
+              <p class="content">After approval, this normalized session email is sent only as Crossref <code>mailto</code>; the browser also passively sends its normal User-Agent. The app does not set a custom User-Agent. Changing the email or reloading clears approval.</p>
+              <b-button size="is-small" @click="approveCrossrefIdentity">Approve session identity transmission</b-button>
+              <span v-if="crossrefIdentityApproved"> Approved for this exact session email.</span>
+            </template>
+          </section>
           <footer class="modal-card-foot">
             <b-button @click="showOptionsAPI = !showOptionsAPI" style="width: 100%" v-if="API !== 'Co*Citation Network via OpenAlex'">API: {{ API }} ({{ abbreviateAPI(API) }})</b-button>
             <b-button @click="clickAddNewSource" style="width: 100%" v-if="API !== 'Co*Citation Network via OpenAlex'">{{ newSourceId ? 'Source: ' + newSourceId.substr(0, 20) : 'No source' }}</b-button>
-            <b-button class="is-primary" @click="importList" :disabled="!(listOfIds || []).filter(Boolean).length" style="width: 100%">{{ newSourceId ? 'Import': 'Import with list name: '}}</b-button>
+            <b-button class="is-primary" @click="importList" :disabled="!(listOfIds || []).filter(Boolean).length" style="width: 100%">{{ newSourceId ? 'Import': ((enableInputInduced && customListScopeMode === 'input-induced') ? 'Create input-induced network: ' : 'Import with list name: ')}}</b-button>
             <b-input v-if="!newSourceId" v-model.lazy="listName" maxlength="100" :has-counter="false" style="width: 100%" placeholder="Name"></b-input>
             <b-input v-if="API === 'Co*Citation Network via OpenAlex'" v-model.lazy="ricsRankCutoff" maxlength="2" :has-counter="false" style="width: 200px; margin-left: 0.5em" placeholder="Cutoff" type="number" min="0" max="99"></b-input>
           </footer>
@@ -2371,6 +2423,7 @@
         window.alert('Unfortunately, this web app does not support Microsoft Internet Explorer. Please use current Firefox, Safari, Edge (>2020), or Chrome.')
       }
     </script>
+    <script src="induced-network.js"></script>
     <script src="index.js"></script>
   </body>
 </html>

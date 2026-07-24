@@ -4,6 +4,12 @@ This web app aims to help scientists with their literature review using data fro
 
 Local Citation Network visualizes subsets of the global citation network, defined by the cited and citing articles relating to a given set of seed articles. The locally most relevant articles missing in the set of seed articles are suggested for further review as 'Top Cited' and 'Top Citing'. Furthermore, 'All Cited' and 'All Citing' can be retrieved for [direct citation searching for systematic reviews](https://doi.org/10.1136/bmj-2023-078384).
 
+## Input-induced DOI networks
+
+Custom DOI lists have two explicit scopes. `legacy-expanded` retains the existing source/Top/All Cited/Citing workflow. `input-induced` fixes the node universe to the ordered DOI input list and uses only outbound references whose source and target DOI are both in that list. It does not discover external papers, mix providers, or run cited/citing expansion.
+
+The induced mode keeps unresolved, missing-year, and isolated DOI nodes, including zero-edge graphs. Semantic Scholar uses bounded 500-item batches; OpenAlex uses DOI OR batches with a final encoded URL guard; Crossref uses a paced singleton list-filter lane. Crossref requests require a valid, session-only email and explicit approval before any request; the email is not saved in local storage, URLs, exports, or run receipts. Provider edge absence means that provider run did not supply an internal reference identity; it is not proof that no citation exists.
+
 ## Open source contributions
 
 This project is open source (GPL-3). I don't have much more time to work on this project, so I'm actively looking for help and contributors! Bugfixes are always welcome but please contact me before any large pull-requests so we can coordinate.

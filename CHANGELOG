@@ -1,3 +1,7 @@
+Unreleased
++ Add schema v2 `input-induced` DOI network scope with closed-set outbound edge induction, bounded provider adapters, terminal retry receipts, and JSON/state migration.
++ Keep `legacy-expanded` as the rollback-compatible default path when the feature flag is off.
+
 08.05.2026 v1.32
 + Implement internal API for experimental Co*Citation Network (compare https://doi.org/10.17605/OSF.IO/NPM2E).
 * Change default behavior of "+" buttons: Now "Import custom list of IDs".

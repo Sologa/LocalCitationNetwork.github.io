@@ -1,0 +1,1080 @@
+/* Input-induced DOI citation network helpers. Browser + CommonJS, no dependencies. */
+(function (root, factory) {
+  const api = factory()
+  if (typeof module !== 'undefined' && module.exports) module.exports = api
+  root.InducedNetwork = api
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict'
+
+  const DOI_RE = /^10\.\d{4,9}\/\S+$/i
+  const TERMINAL_CHUNK_STATUSES = new Set(['succeeded', 'partial', 'failed_terminal', 'retry_exhausted', 'cancelled'])
+  const CHUNK_STATUSES = new Set(['pending', 'in_flight', 'succeeded', 'partial', 'failed_terminal', 'retry_exhausted', 'cancelled'])
+  const LOOKUP_STATUSES = new Set(['pending', 'resolved', 'not_found', 'retry_exhausted', 'identity_collision', 'blocked_authorization'])
+  const REFERENCE_STATUSES = new Set(['pending', 'available', 'empty', 'partial', 'missing', 'unavailable'])
+  const PROVIDER_RUN_STATUSES = new Set(['idle', 'running', 'partial', 'complete', 'cancelled', 'failed', 'blocked_authorization'])
+  const PROVIDER_RUN_KEYS = new Set(['runId', 'provider', 'scopeMode', 'status', 'requestCount', 'startedAt', 'finishedAt', 'adapterVersion', 'chunkSize', 'chunks', 'failedChunkIds', 'cancelledChunkIds', 'crossrefIdentityApproval', 'resumeAttemptCount'])
+  const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor'])
+  const REQUEST_DESCRIPTOR_KEYS = new Set(['host', 'path', 'method', 'fieldNames', 'itemCount'])
+  const EMAIL_VALUE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+  function own (object, key) {
+    return Object.prototype.hasOwnProperty.call(object || {}, key)
+  }
+
+  function asNullableString (value) {
+    if (value === undefined || value === null || value === '') return null
+    return String(value)
+  }
+
+  function normalizeDoi (value) {
+    if (value === undefined || value === null) return null
+    let doi = String(value).trim()
+    doi = doi.replace(/^doi:\s*/i, '')
+    doi = doi.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+    doi = doi.trim().toLowerCase()
+    return doi || null
+  }
+
+  function isValidDoi (doi) {
+    return typeof doi === 'string' && DOI_RE.test(doi)
+  }
+
+  function defaultScopeMode (enabled) {
+    return enabled ? 'input-induced' : 'legacy-expanded'
+  }
+
+  function parseDoiList (value) {
+    if (Array.isArray(value)) return value.map(function (item, index) {
+      if (item && typeof item === 'object') return Object.assign({ inputPosition: index + 1 }, item)
+      return { inputPosition: index + 1, rawDoi: item === undefined || item === null ? '' : String(item) }
+    })
+    return String(value === undefined || value === null ? '' : value).split(/\r?\n/).map(function (rawDoi, index) {
+      return { inputPosition: index + 1, rawDoi }
+    })
+  }
+
+  function extractDoiOccurrences (value) {
+    const text = String(value === undefined || value === null ? '' : value)
+    const nonBlankLines = text.split(/\r?\n/).map(function (line) { return line.trim() }).filter(Boolean)
+    // DOI-list files are the provenance-bearing route. Parse each nonblank line before
+    // applying a broad fallback scanner so legacy SICI angle brackets stay intact.
+    if (nonBlankLines.length && nonBlankLines.every(function (line) { return isValidDoi(normalizeDoi(line)) })) {
+      return nonBlankLines.map(normalizeDoi)
+    }
+    const matches = text.match(/(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/(?:(?!["'`{}\[\]])\S)+/gi) || []
+    return matches.map(function (match) { return normalizeDoi(trimDoiDelimiters(match)) }).filter(isValidDoi)
+  }
+
+  function trimDoiDelimiters (value) {
+    let doi = String(value || '').replace(/<\/[a-z][^>]*>$/i, '')
+    doi = doi.replace(/[.,!?]+$/, '')
+    while (doi.endsWith(')') && countCharacter(doi, ')') > countCharacter(doi, '(')) doi = doi.slice(0, -1)
+    while (doi.endsWith('>') && countCharacter(doi, '>') > countCharacter(doi, '<')) doi = doi.slice(0, -1)
+    return doi
+  }
+
+  function countCharacter (value, character) {
+    return String(value).split(character).length - 1
+  }
+
+  function buildInputLedger (input) {
+    const parsed = parseDoiList(input)
+    const firstPositionByDoi = new Map()
+    const nodeByDoi = new Map()
+    const inputLedger = parsed.map(function (entry, arrayIndex) {
+      const rawDoi = entry.rawDoi === undefined || entry.rawDoi === null ? '' : String(entry.rawDoi)
+      const normalizedDoi = normalizeDoi(rawDoi)
+      const inputPosition = Number.isInteger(entry.inputPosition) && entry.inputPosition > 0 ? entry.inputPosition : arrayIndex + 1
+      const sourceRow = Number.isInteger(entry.sourceRow) ? entry.sourceRow : null
+      const workId = entry.workId === undefined || entry.workId === null ? null : String(entry.workId)
+      let syntaxStatus = 'valid_standard'
+      let include = true
+      let exclusionReason = null
+      let duplicateOfPosition = null
+
+      if (!normalizedDoi) {
+        syntaxStatus = 'missing'
+        include = false
+        exclusionReason = 'missing_doi'
+      } else if (!isValidDoi(normalizedDoi)) {
+        syntaxStatus = 'invalid'
+        include = false
+        exclusionReason = 'invalid_doi'
+      } else if (normalizedDoi.includes('<') || normalizedDoi.includes('>')) {
+        syntaxStatus = 'review_legacy_sici'
+      }
+
+      const ledgerEntry = {
+        inputPosition,
+        sourceRow,
+        workId,
+        rawDoi,
+        normalizedDoi,
+        canonicalNodeId: include ? 'doi:' + normalizedDoi : null,
+        syntaxStatus,
+        include,
+        duplicateOfPosition,
+        exclusionReason
+      }
+
+      if (include) {
+        if (firstPositionByDoi.has(normalizedDoi)) {
+          ledgerEntry.duplicateOfPosition = firstPositionByDoi.get(normalizedDoi)
+        } else {
+          firstPositionByDoi.set(normalizedDoi, inputPosition)
+          nodeByDoi.set(normalizedDoi, {
+            doi: normalizedDoi,
+            id: ledgerEntry.canonicalNodeId,
+            inputOrder: nodeByDoi.size + 1,
+            inputPositions: [],
+            sourceRows: []
+          })
+        }
+        const node = nodeByDoi.get(normalizedDoi)
+        node.inputPositions.push(inputPosition)
+        if (sourceRow !== null) node.sourceRows.push(sourceRow)
+      }
+      return ledgerEntry
+    })
+
+    const nodes = Array.from(nodeByDoi.values())
+    return {
+      inputLedger,
+      nodes,
+      includedDois: nodes.map(function (node) { return node.doi }),
+      inputRows: inputLedger.length,
+      uniqueIncludedDoiCount: nodes.length,
+      excludedCount: inputLedger.filter(function (entry) { return !entry.include }).length
+    }
+  }
+
+  function chunkByLimit (items, limit) {
+    if (!Number.isInteger(limit) || limit < 1) throw new Error('chunk limit must be a positive integer')
+    const chunks = []
+    for (let start = 0; start < items.length; start += limit) chunks.push(items.slice(start, start + limit))
+    return chunks
+  }
+
+  function splitByEncodedUrlLength (items, buildUrl, maxRequestUrlLength) {
+    const maximum = maxRequestUrlLength === undefined ? 7500 : maxRequestUrlLength
+    const output = []
+    function add (chunk, splitContext) {
+      const url = String(buildUrl(chunk))
+      if (url.length <= maximum) {
+        output.push({
+          items: chunk,
+          splitReason: splitContext ? 'encoded_url_length' : null,
+          preSplitUrlLength: splitContext ? splitContext.preSplitUrlLength : null,
+          finalRequestUrlLength: url.length,
+          blocked: false
+        })
+        return
+      }
+      if (chunk.length === 1) {
+        output.push({
+          items: chunk,
+          splitReason: 'encoded_url_length',
+          preSplitUrlLength: url.length,
+          finalRequestUrlLength: url.length,
+          blocked: true
+        })
+        return
+      }
+      const middle = Math.floor(chunk.length / 2)
+      const context = { preSplitUrlLength: url.length }
+      add(chunk.slice(0, middle), context)
+      add(chunk.slice(middle), context)
+    }
+    if (items.length) add(items.slice(), null)
+    return output
+  }
+
+  function splitName (value) {
+    const displayName = String(value || '').trim()
+    if (!displayName) return { FN: '', LN: '' }
+    const comma = displayName.indexOf(',')
+    if (comma >= 0) return { LN: displayName.slice(0, comma).trim(), FN: displayName.slice(comma + 1).trim() }
+    const space = displayName.lastIndexOf(' ')
+    if (space > 0) return { FN: displayName.slice(0, space).trim(), LN: displayName.slice(space + 1).trim() }
+    return { FN: '', LN: displayName }
+  }
+
+  function normalizeAuthor (rawAuthor, provider) {
+    const raw = rawAuthor || {}
+    if (!provider && (own(raw, 'FN') || own(raw, 'LN'))) {
+      return {
+        id: asNullableString(raw.id),
+        FN: String(raw.FN || ''),
+        LN: String(raw.LN || ''),
+        orcid: asNullableString(raw.orcid || raw.ORCID),
+        url: asNullableString(raw.url),
+        affil: asNullableString(raw.affil || raw.affiliation)
+      }
+    }
+    let name = ''
+    let id = null
+    let orcid = null
+    let url = null
+    let affil = null
+    if (provider === 'Semantic Scholar') {
+      name = raw.name || ''
+      id = asNullableString(raw.authorId)
+      orcid = asNullableString(raw.externalIds && raw.externalIds.ORCID)
+      url = asNullableString(raw.url)
+      affil = Array.isArray(raw.affiliations) ? raw.affiliations.filter(Boolean).join(', ') || null : asNullableString(raw.affiliations)
+    } else if (provider === 'OpenAlex') {
+      const author = raw.author || raw
+      name = author.display_name || raw.display_name || ''
+      id = asNullableString(author.id || raw.id)
+      if (id) id = id.replace(/^https:\/\/openalex\.org\//i, '')
+      orcid = asNullableString(author.orcid || raw.orcid)
+      if (orcid) orcid = orcid.replace(/^https:\/\/orcid\.org\//i, '')
+      const institutions = raw.institutions || author.institutions || []
+      affil = Array.isArray(institutions)
+        ? institutions.map(function (institution) {
+          if (!institution) return null
+          const label = institution.display_name || institution.name || ''
+          return label ? label + (institution.country_code ? ' (' + institution.country_code + ')' : '') : null
+        }).filter(Boolean).join(', ') || null
+        : asNullableString(institutions)
+    } else if (provider === 'Crossref') {
+      name = raw.name || [raw.family, raw.given].filter(Boolean).join(', ')
+      orcid = asNullableString(raw.ORCID || raw.orcid)
+      if (orcid) orcid = orcid.replace(/^https:\/\/orcid\.org\//i, '')
+      const affiliations = raw.affiliation
+      affil = Array.isArray(affiliations)
+        ? affiliations.map(function (entry) { return typeof entry === 'string' ? entry : entry && entry.name }).filter(Boolean).join(', ') || null
+        : asNullableString(affiliations)
+    } else {
+      name = raw.name || raw.display_name || [raw.family, raw.given].filter(Boolean).join(', ')
+      id = asNullableString(raw.id)
+      orcid = asNullableString(raw.orcid || raw.ORCID)
+      url = asNullableString(raw.url)
+      affil = asNullableString(raw.affil || raw.affiliation)
+    }
+    const nameParts = (provider === 'Crossref' && (raw.family || raw.given))
+      ? { FN: String(raw.given || ''), LN: String(raw.family || raw.name || '') }
+      : splitName(name)
+    return { id, FN: nameParts.FN, LN: nameParts.LN, orcid, url, affil }
+  }
+
+  function normalizeAuthors (authors, provider) {
+    return Array.isArray(authors) ? authors.map(function (author) { return normalizeAuthor(author, provider) }) : []
+  }
+
+  function emptyReferenceCounts () {
+    return {
+      providerReported: null,
+      entriesReturned: null,
+      usable: null,
+      internal: null,
+      externalDropped: null,
+      nullOrUnusableDropped: null,
+      duplicateDropped: 0,
+      selfLoopDropped: 0
+    }
+  }
+
+  function numberOrNull (value) {
+    return Number.isFinite(value) ? Number(value) : null
+  }
+
+  function compatibilityAliases (node) {
+    const counts = node.referenceCounts || emptyReferenceCounts()
+    node.referencesCount = counts.providerReported !== null ? counts.providerReported : counts.entriesReturned
+    node.citationsCount = node.citationsCount === undefined ? null : node.citationsCount
+    return node
+  }
+
+  function getLedgerModel (ledgerOrModel) {
+    if (ledgerOrModel && Array.isArray(ledgerOrModel.inputLedger) && Array.isArray(ledgerOrModel.nodes)) return ledgerOrModel
+    if (Array.isArray(ledgerOrModel)) return buildInputLedger(ledgerOrModel)
+    if (ledgerOrModel && Array.isArray(ledgerOrModel.inputLedger)) return buildInputLedger(ledgerOrModel.inputLedger)
+    return buildInputLedger([])
+  }
+
+  function reconcileProviderRecords (ledgerOrModel, providerRecords) {
+    const model = getLedgerModel(ledgerOrModel)
+    const inputDoiSet = new Set(model.includedDois)
+    const claims = new Map()
+    const lookupByDoi = {}
+    const failureReasons = {}
+    const warnings = []
+    const records = Array.isArray(providerRecords) ? providerRecords : []
+    model.includedDois.forEach(function (doi) { lookupByDoi[doi] = 'not_found' })
+
+    records.filter(Boolean).forEach(function (record) {
+      const doi = normalizeDoi(record.doi)
+      if (!doi || !inputDoiSet.has(doi)) {
+        warnings.push('unmatched_returned_doi')
+        return
+      }
+      if (record.terminalStatus && record.terminalStatus !== 'resolved') {
+        lookupByDoi[doi] = record.terminalStatus
+        failureReasons[doi] = record.lookupFailureReason || null
+        return
+      }
+      if (record.lookupStatus && record.lookupStatus !== 'resolved') {
+        lookupByDoi[doi] = record.lookupStatus
+        failureReasons[doi] = record.lookupFailureReason || null
+        return
+      }
+      if (record.notFound) {
+        lookupByDoi[doi] = 'not_found'
+        return
+      }
+      if (!claims.has(doi)) claims.set(doi, [])
+      claims.get(doi).push(Object.assign({}, record, { doi }))
+    })
+
+    const recordsByDoi = {}
+    claims.forEach(function (claimRecords, doi) {
+      if (claimRecords.length !== 1) {
+        lookupByDoi[doi] = 'identity_collision'
+        failureReasons[doi] = 'duplicate_returned_doi'
+      } else {
+        lookupByDoi[doi] = 'resolved'
+        recordsByDoi[doi] = claimRecords[0]
+      }
+    })
+
+    const doIsByProviderId = new Map()
+    Object.keys(recordsByDoi).forEach(function (doi) {
+      const providerId = asNullableString(recordsByDoi[doi].providerId)
+      if (!providerId) return
+      if (!doIsByProviderId.has(providerId)) doIsByProviderId.set(providerId, [])
+      doIsByProviderId.get(providerId).push(doi)
+    })
+    doIsByProviderId.forEach(function (dois, providerId) {
+      if (dois.length < 2) return
+      dois.forEach(function (doi) {
+        lookupByDoi[doi] = 'identity_collision'
+        failureReasons[doi] = 'provider_id_collision'
+        delete recordsByDoi[doi]
+      })
+      warnings.push('provider_id_collision:' + providerId)
+    })
+
+    return { model, recordsByDoi, lookupByDoi, failureReasons, warnings }
+  }
+
+  function buildProviderIdMap (reconciled) {
+    const providerIdToNodeId = new Map()
+    const collisions = []
+    Object.keys(reconciled.recordsByDoi || {}).forEach(function (doi) {
+      if (reconciled.lookupByDoi[doi] !== 'resolved') return
+      const providerId = asNullableString(reconciled.recordsByDoi[doi].providerId)
+      if (!providerId) return
+      const node = reconciled.model.nodes.find(function (candidate) { return candidate.doi === doi })
+      if (providerIdToNodeId.has(providerId) && providerIdToNodeId.get(providerId) !== node.id) {
+        collisions.push(providerId)
+        providerIdToNodeId.delete(providerId)
+      } else if (!collisions.includes(providerId)) {
+        providerIdToNodeId.set(providerId, node.id)
+      }
+    })
+    return { providerIdToNodeId, collisions }
+  }
+
+  function makePlaceholderNode (nodeDescriptor) {
+    return compatibilityAliases({
+      id: nodeDescriptor.id,
+      doi: nodeDescriptor.doi,
+      providerId: null,
+      inputOrder: nodeDescriptor.inputOrder,
+      numberInSourceReferences: nodeDescriptor.inputOrder,
+      inputPositions: nodeDescriptor.inputPositions.slice(),
+      sourceRows: nodeDescriptor.sourceRows.slice(),
+      title: '[Unresolved] ' + nodeDescriptor.doi,
+      authors: [],
+      type: null,
+      year: null,
+      date: null,
+      journal: '',
+      volume: null,
+      issue: null,
+      firstPage: null,
+      lastPage: null,
+      lookupStatus: 'pending',
+      lookupFailureReason: null,
+      referencesStatus: 'pending',
+      referenceCounts: emptyReferenceCounts(),
+      referencesCount: null,
+      citationsCount: null,
+      references: [],
+      providerMetadata: {}
+    })
+  }
+
+  function applyProviderRecord (node, record) {
+    node.providerId = asNullableString(record.providerId)
+    node.title = asNullableString(record.title) || node.title
+    node.authors = normalizeAuthors(record.authors, record.provider)
+    node.type = record.type === undefined ? null : record.type
+    node.year = numberOrNull(record.year)
+    node.date = asNullableString(record.date)
+    node.journal = asNullableString(record.journal) || ''
+    node.volume = asNullableString(record.volume)
+    node.issue = asNullableString(record.issue)
+    node.firstPage = asNullableString(record.firstPage)
+    node.lastPage = asNullableString(record.lastPage)
+    node.citationsCount = numberOrNull(record.citationsCount)
+    node.providerMetadata = record.providerMetadata && typeof record.providerMetadata === 'object' ? JSON.parse(JSON.stringify(record.providerMetadata)) : {}
+    return node
+  }
+
+  function rawReferenceValue (reference) {
+    if (reference === undefined || reference === null) return null
+    if (typeof reference === 'string' || typeof reference === 'number') return String(reference)
+    return asNullableString(reference.doi || reference.DOI || reference.paperId || reference.id || reference.workId)
+  }
+
+  function classifyReferencesStatus (node) {
+    if (node.lookupStatus !== 'resolved') return 'unavailable'
+    const counts = node.referenceCounts
+    if (counts.entriesReturned === null) return 'missing'
+    if (counts.entriesReturned === 0) return 'empty'
+    if ((counts.nullOrUnusableDropped || 0) > 0) return 'partial'
+    if (counts.providerReported !== null && counts.usable !== null && counts.providerReported !== counts.usable) return 'partial'
+    return 'available'
+  }
+
+  function summarizeGraph (inputLedger, nodes, edges) {
+    const summary = {
+      inputRows: inputLedger.length,
+      uniqueIncludedDoi: nodes.length,
+      excludedNoDoi: inputLedger.filter(function (entry) { return !entry.include }).length,
+      resolved: 0,
+      notFound: 0,
+      retryExhausted: 0,
+      identityCollision: 0,
+      authorizationBlocked: 0,
+      referencesAvailable: 0,
+      referencesEmpty: 0,
+      referencesPartial: 0,
+      referencesMissing: 0,
+      referencesUnavailable: 0,
+      internalEdges: edges.length,
+      externalDropped: 0,
+      nullOrUnusableDropped: 0,
+      duplicateDropped: 0,
+      selfLoopDropped: 0
+    }
+    nodes.forEach(function (node) {
+      if (node.lookupStatus === 'resolved') summary.resolved++
+      if (node.lookupStatus === 'not_found') summary.notFound++
+      if (node.lookupStatus === 'retry_exhausted') summary.retryExhausted++
+      if (node.lookupStatus === 'identity_collision') summary.identityCollision++
+      if (node.lookupStatus === 'blocked_authorization') summary.authorizationBlocked++
+      if (node.referencesStatus === 'available') summary.referencesAvailable++
+      if (node.referencesStatus === 'empty') summary.referencesEmpty++
+      if (node.referencesStatus === 'partial') summary.referencesPartial++
+      if (node.referencesStatus === 'missing') summary.referencesMissing++
+      if (node.referencesStatus === 'unavailable') summary.referencesUnavailable++
+      const counts = node.referenceCounts || {}
+      summary.externalDropped += counts.externalDropped || 0
+      summary.nullOrUnusableDropped += counts.nullOrUnusableDropped || 0
+      summary.duplicateDropped += counts.duplicateDropped || 0
+      summary.selfLoopDropped += counts.selfLoopDropped || 0
+    })
+    return summary
+  }
+
+  function buildInputInducedGraph (ledgerOrModel, providerRecords, options) {
+    const settings = options || {}
+    const model = getLedgerModel(ledgerOrModel)
+    const reconciled = reconcileProviderRecords(model, providerRecords)
+    const providerMap = buildProviderIdMap(reconciled).providerIdToNodeId
+    const nodes = model.nodes.map(makePlaceholderNode)
+    const nodeByDoi = new Map(nodes.map(function (node) { return [node.doi, node] }))
+    const inputOrderById = new Map(nodes.map(function (node) { return [node.id, node.inputOrder] }))
+    const edgeSet = new Set()
+    const edges = []
+
+    if (settings.blockedAuthorizationReason) {
+      nodes.forEach(function (node) {
+        node.lookupStatus = 'blocked_authorization'
+        node.lookupFailureReason = settings.blockedAuthorizationReason
+        node.referencesStatus = 'unavailable'
+        node.referenceCounts = emptyReferenceCounts()
+        compatibilityAliases(node)
+      })
+      return {
+        inputLedger: model.inputLedger,
+        nodes,
+        seedArticles: nodes,
+        edges,
+        statusSummary: summarizeGraph(model.inputLedger, nodes, edges),
+        reconciliationWarnings: reconciled.warnings
+      }
+    }
+
+    nodes.forEach(function (node) {
+      const status = reconciled.lookupByDoi[node.doi] || 'not_found'
+      node.lookupStatus = LOOKUP_STATUSES.has(status) ? status : 'retry_exhausted'
+      node.lookupFailureReason = reconciled.failureReasons[node.doi] || null
+      const record = reconciled.recordsByDoi[node.doi]
+      if (node.lookupStatus !== 'resolved' || !record) {
+        node.referencesStatus = 'unavailable'
+        node.referenceCounts = emptyReferenceCounts()
+        compatibilityAliases(node)
+        return
+      }
+
+      applyProviderRecord(node, record)
+      const referenceFieldPresent = record.referenceFieldPresent === true || Array.isArray(record.outboundReferences)
+      if (!referenceFieldPresent) {
+        const missingCounts = emptyReferenceCounts()
+        missingCounts.providerReported = numberOrNull(record.referenceCounts && record.referenceCounts.providerReported)
+        node.referenceCounts = missingCounts
+        node.referencesStatus = 'missing'
+        compatibilityAliases(node)
+        return
+      }
+
+      const outboundReferences = Array.isArray(record.outboundReferences) ? record.outboundReferences : []
+      const counts = emptyReferenceCounts()
+      counts.providerReported = numberOrNull(record.referenceCounts && record.referenceCounts.providerReported)
+      counts.entriesReturned = outboundReferences.length
+      counts.usable = 0
+      counts.internal = 0
+      counts.externalDropped = 0
+      counts.nullOrUnusableDropped = 0
+      const seenInternalTargets = new Set()
+      const referenceKind = record.referenceIdentityKind || settings.referenceIdentityKind || 'provider-id'
+      outboundReferences.forEach(function (rawReference) {
+        const value = rawReferenceValue(rawReference)
+        if (!value) {
+          counts.nullOrUnusableDropped++
+          return
+        }
+        counts.usable++
+        let targetId = null
+        if (referenceKind === 'doi') {
+          const targetDoi = normalizeDoi(value)
+          targetId = targetDoi && nodeByDoi.has(targetDoi) ? nodeByDoi.get(targetDoi).id : null
+        } else {
+          targetId = providerMap.get(value) || null
+        }
+        if (!targetId) {
+          counts.externalDropped++
+          return
+        }
+        if (targetId === node.id) {
+          counts.selfLoopDropped++
+          return
+        }
+        if (seenInternalTargets.has(targetId)) {
+          counts.duplicateDropped++
+          return
+        }
+        seenInternalTargets.add(targetId)
+        counts.internal++
+        node.references.push(targetId)
+      })
+      node.references.sort(function (left, right) { return inputOrderById.get(left) - inputOrderById.get(right) })
+      node.referenceCounts = counts
+      node.referencesStatus = classifyReferencesStatus(node)
+      compatibilityAliases(node)
+      node.references.forEach(function (target) {
+        const edgeKey = node.id + '->' + target
+        if (!edgeSet.has(edgeKey)) {
+          edgeSet.add(edgeKey)
+          edges.push({ source: node.id, target })
+        }
+      })
+    })
+
+    edges.sort(function (left, right) {
+      return inputOrderById.get(left.source) - inputOrderById.get(right.source) || inputOrderById.get(left.target) - inputOrderById.get(right.target)
+    })
+    return {
+      inputLedger: model.inputLedger,
+      nodes,
+      seedArticles: nodes,
+      edges,
+      statusSummary: summarizeGraph(model.inputLedger, nodes, edges),
+      reconciliationWarnings: reconciled.warnings
+    }
+  }
+
+  function parseRetryAfter (value, now) {
+    if (value === undefined || value === null || value === '') return null
+    const seconds = Number(value)
+    if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000)
+    const date = Date.parse(value)
+    if (!Number.isNaN(date)) return Math.max(0, date - now)
+    return null
+  }
+
+  function computeRetryDelay (attempt, options) {
+    const settings = options || {}
+    const now = settings.now === undefined ? Date.now() : settings.now
+    const retryAfterMs = parseRetryAfter(settings.retryAfter, now)
+    const baseDelayMs = settings.baseDelayMs === undefined ? 1000 : settings.baseDelayMs
+    const maxComputedBackoffMs = settings.maxComputedBackoffMs === undefined ? 60000 : settings.maxComputedBackoffMs
+    const jitterRatio = settings.jitterRatio === undefined ? 0.20 : settings.jitterRatio
+    const random = settings.random || Math.random
+    const computed = Math.min(maxComputedBackoffMs, baseDelayMs * Math.pow(2, Math.max(0, attempt - 1)))
+    const required = retryAfterMs === null ? computed : retryAfterMs
+    const jitterMs = Math.max(0, Math.floor(required * jitterRatio * random()))
+    return {
+      delayMs: required + jitterMs,
+      retryAfterMs,
+      nextEligibleAt: new Date(now + required + jitterMs).toISOString()
+    }
+  }
+
+  function retryableError (error) {
+    if (error && error.retryable === false) return false
+    const status = Number(error && (error.status || error.httpStatus))
+    return !status || status === 408 || status === 425 || status === 429 || (status >= 500 && status <= 599)
+  }
+
+  function newChunkReceipt (item, index) {
+    const descriptor = item && typeof item === 'object' ? item : { items: [item] }
+    const itemCount = Array.isArray(descriptor.items) ? descriptor.items.length : 1
+    return {
+      chunkId: descriptor.chunkId || 'chunk-' + (index + 1),
+      inputStart: descriptor.inputStart === undefined ? null : descriptor.inputStart,
+      inputEnd: descriptor.inputEnd === undefined ? null : descriptor.inputEnd,
+      inputPositions: Array.isArray(descriptor.inputPositions) ? descriptor.inputPositions.slice() : [],
+      itemCount,
+      attemptCount: 0,
+      status: 'pending',
+      httpStatus: null,
+      retryAfterMs: null,
+      nextEligibleAt: null,
+      splitReason: descriptor.splitReason || null,
+      finalRequestUrlLength: descriptor.finalRequestUrlLength === undefined ? null : descriptor.finalRequestUrlLength,
+      resumedFromChunkIds: Array.isArray(descriptor.resumedFromChunkIds) ? descriptor.resumedFromChunkIds.slice() : [],
+      resolvedCount: 0,
+      notFoundCount: 0,
+      warningCodes: Array.isArray(descriptor.warningCodes) ? descriptor.warningCodes.slice() : [],
+      requestDescriptor: descriptor.requestDescriptor || null
+    }
+  }
+
+  async function runBoundedScheduler (items, execute, options) {
+    const settings = options || {}
+    const maxAttempts = settings.maxAttempts === undefined ? 5 : settings.maxAttempts
+    const sleep = settings.sleep || function (milliseconds) { return new Promise(function (resolve) { setTimeout(resolve, milliseconds) }) }
+    const now = settings.now || Date.now
+    const signal = settings.signal || null
+    const minIntervalMs = settings.minIntervalMs || 0
+    const receipts = []
+    const results = []
+    let lastStartedAt = null
+
+    function waitWithAbort (milliseconds) {
+      if (!signal) return sleep(milliseconds).then(function () { return true })
+      if (signal.aborted) return Promise.resolve(false)
+      return new Promise(function (resolve, reject) {
+        let settled = false
+        const finish = function (completed) {
+          if (settled) return
+          settled = true
+          signal.removeEventListener('abort', onAbort)
+          resolve(completed)
+        }
+        const onAbort = function () { finish(false) }
+        signal.addEventListener('abort', onAbort, { once: true })
+        Promise.resolve(sleep(milliseconds)).then(function () { finish(true) }, function (error) {
+          if (settled) return
+          settled = true
+          signal.removeEventListener('abort', onAbort)
+          reject(error)
+        })
+      })
+    }
+
+    for (let index = 0; index < items.length; index++) {
+      const item = items[index]
+      const receipt = newChunkReceipt(item, index)
+      receipts.push(receipt)
+      if (item && item.blocked) {
+        receipt.status = 'failed_terminal'
+        receipt.warningCodes.push('request_url_too_long')
+        results.push({ item, receipt, error: { status: null, code: 'request_url_too_long' } })
+        continue
+      }
+      while (!TERMINAL_CHUNK_STATUSES.has(receipt.status)) {
+        if (signal && signal.aborted) {
+          receipt.status = 'cancelled'
+          results.push({ item, receipt, error: { code: 'cancelled' } })
+          break
+        }
+        const startedAt = now()
+        if (lastStartedAt !== null && startedAt - lastStartedAt < minIntervalMs) {
+          const completed = await waitWithAbort(minIntervalMs - (startedAt - lastStartedAt))
+          if (!completed || (signal && signal.aborted)) {
+            receipt.status = 'cancelled'
+            results.push({ item, receipt, error: { code: 'cancelled' } })
+            break
+          }
+        }
+        receipt.status = 'in_flight'
+        receipt.attemptCount++
+        lastStartedAt = now()
+        try {
+          const result = await execute(item, receipt, signal)
+          receipt.httpStatus = numberOrNull(result && (result.httpStatus === undefined ? result.status : result.httpStatus))
+          receipt.resolvedCount = numberOrNull(result && result.resolvedCount) || 0
+          receipt.notFoundCount = numberOrNull(result && result.notFoundCount) || 0
+          if (result && result.partial) receipt.status = 'partial'
+          else receipt.status = 'succeeded'
+          results.push({ item, receipt, result })
+        } catch (error) {
+          receipt.httpStatus = numberOrNull(error && (error.status || error.httpStatus))
+          if (signal && signal.aborted) {
+            receipt.status = 'cancelled'
+            results.push({ item, receipt, error })
+            break
+          }
+          if (retryableError(error) && receipt.attemptCount < maxAttempts) {
+            const delay = computeRetryDelay(receipt.attemptCount, {
+              now: now(),
+              retryAfter: error && error.retryAfter,
+              baseDelayMs: settings.baseDelayMs,
+              maxComputedBackoffMs: settings.maxComputedBackoffMs,
+              jitterRatio: settings.jitterRatio,
+              random: settings.random
+            })
+            receipt.retryAfterMs = delay.retryAfterMs
+            receipt.nextEligibleAt = delay.nextEligibleAt
+            const completed = await waitWithAbort(delay.delayMs)
+            if (!completed || (signal && signal.aborted)) {
+              receipt.status = 'cancelled'
+              results.push({ item, receipt, error: { code: 'cancelled' } })
+            }
+          } else {
+            receipt.status = retryableError(error) ? 'retry_exhausted' : 'failed_terminal'
+            results.push({ item, receipt, error })
+          }
+        }
+      }
+    }
+    const terminal = receipts.every(function (receipt) { return TERMINAL_CHUNK_STATUSES.has(receipt.status) })
+    const succeeded = receipts.filter(function (receipt) { return receipt.status === 'succeeded' || receipt.status === 'partial' }).length
+    const failedChunkIds = receipts.filter(function (receipt) { return ['failed_terminal', 'retry_exhausted'].includes(receipt.status) }).map(function (receipt) { return receipt.chunkId })
+    const cancelledChunkIds = receipts.filter(function (receipt) { return receipt.status === 'cancelled' }).map(function (receipt) { return receipt.chunkId })
+    return {
+      receipts,
+      results,
+      failedChunkIds,
+      cancelledChunkIds,
+      terminal,
+      status: receipts.some(function (receipt) { return receipt.status === 'cancelled' }) ? 'cancelled' : (failedChunkIds.length ? (succeeded ? 'partial' : 'failed') : 'complete')
+    }
+  }
+
+  function sanitizeGraphValue (value) {
+    if (Array.isArray(value)) return value.map(sanitizeGraphValue)
+    if (value && typeof value === 'object') {
+      const clean = {}
+      Object.keys(value).forEach(function (key) {
+        if (value[key] !== undefined) clean[key] = sanitizeGraphValue(value[key])
+      })
+      return clean
+    }
+    return value
+  }
+
+  function sanitizeRequestDescriptor (descriptor) {
+    if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) return descriptor
+    const clean = {}
+    Object.keys(descriptor).forEach(function (key) {
+      if (REQUEST_DESCRIPTOR_KEYS.has(key) && descriptor[key] !== undefined) clean[key] = sanitizeGraphValue(descriptor[key])
+    })
+    return clean
+  }
+
+  function sanitizeChunkReceipt (receipt) {
+    if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) return receipt
+    const clean = {}
+    Object.keys(receipt).forEach(function (key) {
+      if (!CHUNK_RECEIPT_KEYS.has(key) || receipt[key] === undefined) return
+      clean[key] = key === 'requestDescriptor' ? sanitizeRequestDescriptor(receipt[key]) : sanitizeGraphValue(receipt[key])
+    })
+    return clean
+  }
+
+  function sanitizeProviderRun (providerRun) {
+    if (!providerRun || typeof providerRun !== 'object' || Array.isArray(providerRun)) return providerRun
+    const clean = {}
+    Object.keys(providerRun).forEach(function (key) {
+      if (!PROVIDER_RUN_KEYS.has(key) || providerRun[key] === undefined) return
+      clean[key] = key === 'chunks' && Array.isArray(providerRun[key])
+        ? providerRun[key].map(sanitizeChunkReceipt)
+        : sanitizeGraphValue(providerRun[key])
+    })
+    return clean
+  }
+
+  function sanitizeInputInducedGraph (graph) {
+    function stripSensitiveIdentityFields (value) {
+      if (Array.isArray(value)) return value.map(stripSensitiveIdentityFields)
+      if (value && typeof value === 'object') {
+        const clean = {}
+        Object.keys(value).forEach(function (key) {
+          if (isSensitiveIdentityKey(key) || value[key] === undefined) return
+          clean[key] = stripSensitiveIdentityFields(value[key])
+        })
+        return clean
+      }
+      return value
+    }
+    const clean = stripSensitiveIdentityFields(graph)
+    if (clean && typeof clean === 'object') clean.providerRun = sanitizeProviderRun(clean.providerRun)
+    return clean
+  }
+
+  function hasOnlyAllowedKeys (value, allowedKeys) {
+    return !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).every(function (key) { return allowedKeys.has(key) })
+  }
+
+  function isSensitiveIdentityKey (key) {
+    const normalized = String(key).replace(/[_-]/g, '').toLowerCase()
+    return normalized === 'authorization' || normalized === 'useragent' || normalized === 'email' || normalized.endsWith('email') || normalized === 'mailto' || normalized.endsWith('mailto') || normalized === 'apikey' || normalized.endsWith('apikey')
+  }
+
+  function hasSensitiveIdentityField (value) {
+    if (Array.isArray(value)) return value.some(hasSensitiveIdentityField)
+    if (value && typeof value === 'object') {
+      return Object.keys(value).some(function (key) {
+        return isSensitiveIdentityKey(key) || hasSensitiveIdentityField(value[key])
+      })
+    }
+    return false
+  }
+
+  function hasSensitiveReceiptData (value) {
+    if (typeof value === 'string') return EMAIL_VALUE_RE.test(value) || /(?:^|[?&])mailto=/i.test(value)
+    if (Array.isArray(value)) return value.some(hasSensitiveReceiptData)
+    if (value && typeof value === 'object') {
+      return Object.keys(value).some(function (key) {
+        return isSensitiveIdentityKey(key) || hasSensitiveReceiptData(value[key])
+      })
+    }
+    return false
+  }
+
+  function activeChunkIdsForStatuses (chunks, statuses) {
+    const superseded = new Set()
+    chunks.forEach(function (chunk) {
+      if (Array.isArray(chunk && chunk.resumedFromChunkIds)) chunk.resumedFromChunkIds.forEach(function (chunkId) { superseded.add(chunkId) })
+    })
+    return chunks.filter(function (chunk) {
+      return chunk && statuses.has(chunk.status) && !superseded.has(chunk.chunkId)
+    }).map(function (chunk) { return chunk.chunkId })
+  }
+
+  function validateProviderRun (providerRun, model, errors) {
+    if (!providerRun || typeof providerRun !== 'object' || Array.isArray(providerRun)) return
+    if (!hasOnlyAllowedKeys(providerRun, PROVIDER_RUN_KEYS)) errors.push('providerRun contains unsupported or sensitive fields')
+    if (hasSensitiveReceiptData(providerRun)) errors.push('providerRun must not contain identity or API key data')
+    if (!['Semantic Scholar', 'OpenAlex', 'Crossref'].includes(providerRun.provider)) errors.push('providerRun provider is invalid')
+    if (providerRun.scopeMode !== 'input-induced') errors.push('providerRun scopeMode must be input-induced')
+    if (!PROVIDER_RUN_STATUSES.has(providerRun.status)) errors.push('providerRun status is invalid')
+    if (!Array.isArray(providerRun.chunks)) errors.push('providerRun chunks must be an array')
+    if (!Array.isArray(providerRun.failedChunkIds)) errors.push('providerRun failedChunkIds must be an array')
+    if (!Array.isArray(providerRun.cancelledChunkIds)) errors.push('providerRun cancelledChunkIds must be an array')
+    if (!Number.isInteger(providerRun.requestCount) || providerRun.requestCount < 0) errors.push('providerRun requestCount must be a non-negative integer')
+    if (providerRun.crossrefIdentityApproval !== undefined && providerRun.crossrefIdentityApproval !== null && typeof providerRun.crossrefIdentityApproval !== 'boolean') errors.push('providerRun crossrefIdentityApproval must be boolean or null')
+
+    const chunks = Array.isArray(providerRun.chunks) ? providerRun.chunks : []
+    const terminalRun = PROVIDER_RUN_STATUSES.has(providerRun.status) && !['idle', 'running'].includes(providerRun.status)
+    const allowedPositions = new Set((model && model.nodes ? model.nodes : []).map(function (node) { return node.inputOrder }))
+    const chunkIds = new Set()
+    let allAttemptCountsValid = true
+
+    chunks.forEach(function (receipt) {
+      if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+        errors.push('chunk receipt must be an object')
+        return
+      }
+      if (!hasOnlyAllowedKeys(receipt, CHUNK_RECEIPT_KEYS)) errors.push('chunk receipt contains unsupported or sensitive fields')
+      const priorChunkIds = new Set(chunkIds)
+      if (typeof receipt.chunkId !== 'string' || !receipt.chunkId) errors.push('chunk receipt chunkId must be a non-empty string')
+      else if (chunkIds.has(receipt.chunkId)) errors.push('chunk receipt chunkId must be unique')
+      else chunkIds.add(receipt.chunkId)
+      if (!CHUNK_STATUSES.has(receipt.status)) errors.push('chunk receipt status is invalid')
+      if (terminalRun && !TERMINAL_CHUNK_STATUSES.has(receipt.status)) errors.push('terminal providerRun cannot contain pending or in-flight chunks')
+      if (!Number.isInteger(receipt.attemptCount) || receipt.attemptCount < 0) {
+        allAttemptCountsValid = false
+        errors.push('chunk receipt attemptCount must be a non-negative integer')
+      }
+
+      const inputPositions = receipt.inputPositions
+      let positionsValid = Array.isArray(inputPositions)
+      if (!positionsValid) {
+        errors.push('chunk receipt inputPositions must be an array')
+      } else {
+        let previousPosition = 0
+        inputPositions.forEach(function (inputPosition) {
+          if (!Number.isInteger(inputPosition) || !allowedPositions.has(inputPosition) || inputPosition <= previousPosition) positionsValid = false
+          previousPosition = inputPosition
+        })
+        if (!positionsValid) errors.push('chunk receipt inputPositions must be ordered, unique, and within the input universe')
+        if (!Number.isInteger(receipt.itemCount) || receipt.itemCount !== inputPositions.length) errors.push('chunk receipt itemCount must match inputPositions')
+        if (inputPositions.length && (receipt.inputStart !== inputPositions[0] || receipt.inputEnd !== inputPositions[inputPositions.length - 1])) errors.push('chunk receipt inputStart/inputEnd must bound exact inputPositions')
+      }
+      if (!Array.isArray(receipt.resumedFromChunkIds) || receipt.resumedFromChunkIds.some(function (chunkId) { return typeof chunkId !== 'string' || !chunkId })) {
+        errors.push('chunk receipt resumedFromChunkIds must be a string array')
+      } else if (new Set(receipt.resumedFromChunkIds).size !== receipt.resumedFromChunkIds.length || receipt.resumedFromChunkIds.some(function (chunkId) { return !priorChunkIds.has(chunkId) })) {
+        errors.push('chunk receipt resumedFromChunkIds must reference unique earlier receipts')
+      }
+
+      const descriptor = receipt.requestDescriptor
+      if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+        errors.push('chunk receipt requestDescriptor must be an object')
+      } else {
+        if (!hasOnlyAllowedKeys(descriptor, REQUEST_DESCRIPTOR_KEYS)) errors.push('requestDescriptor contains unsupported or sensitive fields')
+        if (typeof descriptor.host !== 'string' || typeof descriptor.path !== 'string' || typeof descriptor.method !== 'string') errors.push('requestDescriptor host, path, and method are required')
+        if (!Array.isArray(descriptor.fieldNames) || descriptor.fieldNames.some(function (fieldName) { return typeof fieldName !== 'string' })) errors.push('requestDescriptor fieldNames must be a string array')
+        if (descriptor.itemCount !== receipt.itemCount) errors.push('requestDescriptor itemCount must match chunk receipt')
+      }
+    })
+
+    if (Array.isArray(providerRun.failedChunkIds) && Array.isArray(providerRun.cancelledChunkIds)) {
+      const expectedFailedChunkIds = activeChunkIdsForStatuses(chunks, new Set(['failed_terminal', 'retry_exhausted']))
+      const expectedCancelledChunkIds = activeChunkIdsForStatuses(chunks, new Set(['cancelled']))
+      if (!sameArray(providerRun.failedChunkIds, expectedFailedChunkIds)) errors.push('providerRun failedChunkIds must match active failed terminal receipts')
+      if (!sameArray(providerRun.cancelledChunkIds, expectedCancelledChunkIds)) errors.push('providerRun cancelledChunkIds must match active cancelled receipts')
+    }
+    if (allAttemptCountsValid && Number.isInteger(providerRun.requestCount) && providerRun.requestCount !== chunks.reduce(function (sum, receipt) { return sum + receipt.attemptCount }, 0)) errors.push('providerRun requestCount must equal chunk attempt counts')
+    if (providerRun.status === 'blocked_authorization' && (chunks.length || providerRun.requestCount || (providerRun.failedChunkIds || []).length || (providerRun.cancelledChunkIds || []).length)) errors.push('blocked authorization runs must have zero requests and chunks')
+  }
+
+  function sameArray (left, right) {
+    return Array.isArray(left) && Array.isArray(right) && left.length === right.length && left.every(function (value, index) { return value === right[index] })
+  }
+
+  function hasUndefinedLiteral (value) {
+    if (value === 'undefined') return true
+    if (Array.isArray(value)) return value.some(hasUndefinedLiteral)
+    if (value && typeof value === 'object') return Object.keys(value).some(function (key) { return hasUndefinedLiteral(value[key]) })
+    return false
+  }
+
+  function validateInputInducedGraph (graph) {
+    const errors = []
+    if (!graph || typeof graph !== 'object') return { valid: false, errors: ['graph must be an object'] }
+    if (graph.scopeMode !== 'input-induced') errors.push('scopeMode must be input-induced')
+    if (graph.schemaVersion !== 2) errors.push('schemaVersion must be 2')
+    if (!graph.source || graph.source.id !== null) errors.push('source.id must be null for input-induced graphs')
+    if (!Array.isArray(graph.inputLedger)) errors.push('inputLedger must be an array')
+    if (!Array.isArray(graph.seedArticles)) errors.push('seedArticles must be an array')
+    if (!Array.isArray(graph.citedArticles) || graph.citedArticles.length) errors.push('citedArticles must be an empty array')
+    if (!Array.isArray(graph.citingArticles) || graph.citingArticles.length) errors.push('citingArticles must be an empty array')
+    if (!graph.providerRun || typeof graph.providerRun !== 'object') errors.push('providerRun must be an object')
+    if (!graph.statusSummary || typeof graph.statusSummary !== 'object') errors.push('statusSummary must be an object')
+    if (hasUndefinedLiteral(graph)) errors.push('graph must not contain the literal string undefined')
+    if (hasSensitiveIdentityField(graph)) errors.push('input-induced graph must not persist identity or API key fields')
+
+    const model = Array.isArray(graph.inputLedger) ? buildInputLedger(graph.inputLedger) : null
+    if (model && graph.source && !sameArray(graph.source.references, model.includedDois)) errors.push('source.references must match ordered included ledger DOIs')
+    if (graph.source && !Array.isArray(graph.source.citations)) errors.push('source.citations must be an empty array')
+    if (graph.source && Array.isArray(graph.source.citations) && graph.source.citations.length) errors.push('source.citations must be an empty array')
+
+    const nodes = Array.isArray(graph.seedArticles) ? graph.seedArticles : []
+    if (model && nodes.length !== model.nodes.length) errors.push('seedArticles must match unique included ledger DOI count')
+    const ids = new Set()
+    const inputOrderById = new Map(nodes.map(function (node) { return [node && node.id, node && node.inputOrder] }))
+    nodes.forEach(function (node, index) {
+      const expected = model && model.nodes[index]
+      if (!node || node.id !== 'doi:' + node.doi) errors.push('node has invalid canonical DOI identity')
+      if (ids.has(node && node.id)) errors.push('duplicate node identity')
+      ids.add(node && node.id)
+      if (!Number.isInteger(node && node.inputOrder) || node.inputOrder < 1) errors.push('node inputOrder must be 1-based')
+      if (node && node.numberInSourceReferences !== node.inputOrder) errors.push('numberInSourceReferences must equal inputOrder')
+      if (expected && (!node || node.id !== expected.id || node.doi !== expected.doi || node.inputOrder !== expected.inputOrder)) errors.push('seedArticles must match ordered ledger node identities')
+      if (expected && (!sameArray(node && node.inputPositions, expected.inputPositions) || !sameArray(node && node.sourceRows, expected.sourceRows))) errors.push('seedArticles must preserve ledger provenance')
+      if (!LOOKUP_STATUSES.has(node && node.lookupStatus)) errors.push('invalid lookupStatus')
+      if (!REFERENCE_STATUSES.has(node && node.referencesStatus)) errors.push('invalid referencesStatus')
+      if (!Array.isArray(node && node.references)) errors.push('node references must be an array')
+      if (node && Array.isArray(node.references) && new Set(node.references).size !== node.references.length) errors.push('node references must not contain duplicates')
+      if (node && Array.isArray(node.references)) node.references.forEach(function (target) {
+        if (!ids.has(target) && !nodes.some(function (candidate) { return candidate.id === target })) errors.push('reference points outside input universe')
+        if (target === node.id) errors.push('self-loop reference')
+      })
+      if (node && Array.isArray(node.references) && !sameArray(node.references, node.references.slice().sort(function (left, right) { return inputOrderById.get(left) - inputOrderById.get(right) }))) errors.push('node references must be ordered by target inputOrder')
+    })
+    const derivedEdges = nodes.flatMap(function (node) {
+      return Array.isArray(node && node.references) ? node.references.map(function (target) { return { source: node.id, target } }) : []
+    }).sort(function (left, right) {
+      return inputOrderById.get(left.source) - inputOrderById.get(right.source) || inputOrderById.get(left.target) - inputOrderById.get(right.target)
+    })
+    if (graph.edges !== undefined && !Array.isArray(graph.edges)) errors.push('edges must be an array when present')
+    if (Array.isArray(graph.edges)) graph.edges.forEach(function (edge) {
+      if (!ids.has(edge.source) || !ids.has(edge.target)) errors.push('edge endpoint outside input universe')
+      if (edge.source === edge.target) errors.push('self-loop edge')
+    })
+    if (Array.isArray(graph.edges) && (graph.edges.length !== derivedEdges.length || graph.edges.some(function (edge, index) { return edge.source !== derivedEdges[index].source || edge.target !== derivedEdges[index].target }))) errors.push('edges must exactly match canonical node references')
+    if (graph.providerRun && typeof graph.providerRun === 'object') validateProviderRun(graph.providerRun, model, errors)
+    if (graph.statusSummary && typeof graph.statusSummary === 'object') {
+      const derivedSummary = model ? summarizeGraph(model.inputLedger, nodes, derivedEdges) : null
+      const lookupKeys = ['resolved', 'notFound', 'retryExhausted', 'identityCollision', 'authorizationBlocked']
+      const referenceKeys = ['referencesAvailable', 'referencesEmpty', 'referencesPartial', 'referencesMissing', 'referencesUnavailable']
+      lookupKeys.concat(referenceKeys).forEach(function (key) {
+        if (!Number.isInteger(graph.statusSummary[key]) || graph.statusSummary[key] < 0) errors.push('statusSummary ' + key + ' must be a non-negative integer')
+      })
+      const terminalRun = graph.providerRun && !['idle', 'running'].includes(graph.providerRun.status)
+      if (terminalRun && lookupKeys.every(function (key) { return Number.isInteger(graph.statusSummary[key]) }) && lookupKeys.reduce(function (sum, key) { return sum + graph.statusSummary[key] }, 0) !== nodes.length) errors.push('terminal lookup status totals must equal node count')
+      if (terminalRun && referenceKeys.every(function (key) { return Number.isInteger(graph.statusSummary[key]) }) && referenceKeys.reduce(function (sum, key) { return sum + graph.statusSummary[key] }, 0) !== nodes.length) errors.push('terminal references status totals must equal node count')
+      if (derivedSummary && Object.keys(derivedSummary).some(function (key) { return graph.statusSummary[key] !== derivedSummary[key] })) errors.push('statusSummary must match canonical node state')
+    }
+    return { valid: errors.length === 0, errors: Array.from(new Set(errors)) }
+  }
+
+  function migrateGraph (graph) {
+    let migrated = sanitizeGraphValue(JSON.parse(JSON.stringify(graph)))
+    if (!migrated.scopeMode) {
+      migrated.scopeMode = 'legacy-expanded'
+      if (!migrated.schemaVersion) migrated.schemaVersion = 1
+      return migrated
+    }
+    if (!['legacy-expanded', 'input-induced'].includes(migrated.scopeMode)) throw new Error('Invalid scopeMode: ' + migrated.scopeMode)
+    if (migrated.scopeMode === 'legacy-expanded') {
+      if (!migrated.schemaVersion) migrated.schemaVersion = 1
+      return migrated
+    }
+    if (migrated.schemaVersion !== 2) throw new Error('input-induced graphs require schemaVersion 2')
+    migrated = sanitizeInputInducedGraph(migrated)
+    migrated.seedArticles = Array.isArray(migrated.seedArticles) ? migrated.seedArticles.map(function (node) {
+      node.referenceCounts = Object.assign(emptyReferenceCounts(), node.referenceCounts || {})
+      node.authors = normalizeAuthors(node.authors)
+      node.references = Array.isArray(node.references) ? node.references.slice() : node.references
+      node.citationsCount = numberOrNull(node.citationsCount)
+      return compatibilityAliases(node)
+    }) : []
+    const validation = validateInputInducedGraph(migrated)
+    if (!validation.valid) throw new Error('Invalid input-induced graph: ' + validation.errors.join('; '))
+    return migrated
+  }
+
+  return {
+    normalizeDoi,
+    isValidDoi,
+    defaultScopeMode,
+    parseDoiList,
+    extractDoiOccurrences,
+    buildInputLedger,
+    chunkByLimit,
+    splitByEncodedUrlLength,
+    normalizeAuthor,
+    normalizeAuthors,
+    emptyReferenceCounts,
+    compatibilityAliases,
+    classifyReferencesStatus,
+    reconcileProviderRecords,
+    buildProviderIdMap,
+    buildInputInducedGraph,
+    computeRetryDelay,
+    runBoundedScheduler,
+    migrateGraph,
+    validateInputInducedGraph,
+    sanitizeGraphValue,
+    hasUndefinedLiteral
+  }
+})

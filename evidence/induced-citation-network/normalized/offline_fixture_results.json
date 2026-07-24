@@ -1,0 +1,224 @@
+{
+  "schema_version": "offline-probe-results/v2",
+  "captured_at": "2026-07-24T20:06:04.639120Z",
+  "source_commit": "d55b8ac57bb72f9ef8279a91981e5788bf8a1249",
+  "summary": {
+    "checks": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "OFF-NORM-01",
+      "status": "pass",
+      "detail": {
+        "vectors": [
+          {
+            "raw": " DOI:10.7759/CUREUS.90026 ",
+            "expected": "10.7759/cureus.90026"
+          },
+          {
+            "raw": "https://doi.org/10.7717/PeerJ.8871",
+            "expected": "10.7717/peerj.8871"
+          },
+          {
+            "raw": "10.1002/(SICI)1097-4571(1998)49:13<1206::AID-ASI7>3.3.CO;2-6",
+            "expected": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+          },
+          {
+            "raw": "",
+            "expected": null
+          }
+        ],
+        "legacy_angle_brackets_preserved": true
+      }
+    },
+    {
+      "id": "OFF-ORDER-01",
+      "status": "pass",
+      "detail": {
+        "rows": [
+          {
+            "fixture_input_index": 1,
+            "doi_raw": " DOI:10.7759/CUREUS.90026 ",
+            "doi_normalized": "10.7759/cureus.90026",
+            "status": "valid",
+            "duplicate_of_fixture_input_index": null
+          },
+          {
+            "fixture_input_index": 2,
+            "doi_raw": "https://doi.org/10.7717/PeerJ.8871",
+            "doi_normalized": "10.7717/peerj.8871",
+            "status": "valid",
+            "duplicate_of_fixture_input_index": null
+          },
+          {
+            "fixture_input_index": 3,
+            "doi_raw": "10.7759/cureus.90026",
+            "doi_normalized": "10.7759/cureus.90026",
+            "status": "duplicate",
+            "duplicate_of_fixture_input_index": 1
+          },
+          {
+            "fixture_input_index": 4,
+            "doi_raw": "",
+            "doi_normalized": null,
+            "status": "missing",
+            "duplicate_of_fixture_input_index": null
+          },
+          {
+            "fixture_input_index": 5,
+            "doi_raw": "10.1002/(SICI)1097-4571(1998)49:13<1206::AID-ASI7>3.3.CO;2-6",
+            "doi_normalized": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6",
+            "status": "valid",
+            "duplicate_of_fixture_input_index": null
+          }
+        ],
+        "index_convention": "fixture_input_index is 1-based within this fixture."
+      }
+    },
+    {
+      "id": "OFF-CHUNK-S2-01",
+      "status": "pass",
+      "detail": {
+        "limit": 500,
+        "input_count": 1001,
+        "chunk_sizes": [
+          500,
+          500,
+          1
+        ]
+      }
+    },
+    {
+      "id": "OFF-CHUNK-OA-01",
+      "status": "pass",
+      "detail": {
+        "limit": 100,
+        "input_count": 201,
+        "chunk_sizes": [
+          100,
+          100,
+          1
+        ]
+      }
+    },
+    {
+      "id": "OFF-REORDER-01",
+      "status": "pass",
+      "detail": {
+        "requested": [
+          "doi:10.1000/a",
+          "doi:10.1000/b",
+          "doi:10.1000/c",
+          "doi:10.1000/d"
+        ],
+        "reconstructed": [
+          {
+            "fixture_input_index": 1,
+            "doi_key": "doi:10.1000/a",
+            "status": "resolved",
+            "provider_id": "A"
+          },
+          {
+            "fixture_input_index": 2,
+            "doi_key": "doi:10.1000/b",
+            "status": "resolved",
+            "provider_id": "B"
+          },
+          {
+            "fixture_input_index": 3,
+            "doi_key": "doi:10.1000/c",
+            "status": "resolved",
+            "provider_id": "C"
+          },
+          {
+            "fixture_input_index": 4,
+            "doi_key": "doi:10.1000/d",
+            "status": "not_found",
+            "provider_id": null
+          }
+        ],
+        "index_convention": "fixture_input_index is 1-based within this fixture."
+      }
+    },
+    {
+      "id": "OFF-CLOSED-01",
+      "status": "pass",
+      "detail": {
+        "edges": [
+          {
+            "source": "doi:10.1000/c",
+            "target": "doi:10.1000/a"
+          },
+          {
+            "source": "doi:10.1000/a",
+            "target": "doi:10.1000/b"
+          }
+        ],
+        "external_reference_occurrences": 1,
+        "external_nodes": 0,
+        "external_edges": 0
+      }
+    },
+    {
+      "id": "OFF-DEDUP-01",
+      "status": "pass",
+      "detail": {
+        "direction": "source cites target",
+        "edges": [
+          {
+            "source": "doi:10.1000/c",
+            "target": "doi:10.1000/a"
+          },
+          {
+            "source": "doi:10.1000/a",
+            "target": "doi:10.1000/b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "OFF-RETRY-01",
+      "status": "pass",
+      "detail": {
+        "retry_after_precedence": true,
+        "success_case": {
+          "input_statuses": [
+            429,
+            429,
+            200
+          ],
+          "max_attempts": 3,
+          "sends": 3,
+          "terminal": "success"
+        },
+        "exhausted_case": {
+          "input_statuses": [
+            429,
+            429,
+            429,
+            200
+          ],
+          "max_attempts": 3,
+          "sends": 3,
+          "terminal": "exhausted"
+        },
+        "live_429_generated": false
+      }
+    }
+  ],
+  "index_conventions": {
+    "fixture_input_index": "1-based position within the synthetic offline fixture only; it is never a canonical dataset index.",
+    "canonical_input_index": "Not used by offline synthetic fixtures.",
+    "probe_request_index": "Not used unless a fixture explicitly models a live probe request."
+  },
+  "execution_receipt": {
+    "runtime": "Codex functions.exec V8 isolate",
+    "method": "In-memory synthetic fixture evaluation for normalization, reconstruction, chunking, closed-set filtering, deduplication, edge direction, and bounded retry state transitions.",
+    "exit_status": "tool_completed",
+    "process_exit_status": null,
+    "persistent_harness": false,
+    "reproducibility_limitation": "No persistent harness or executable command was saved. The JSON records inputs and observed assertions, but exact re-execution requires reimplementing the documented fixture logic."
+  }
+}

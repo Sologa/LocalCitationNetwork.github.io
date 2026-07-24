@@ -1,0 +1,84 @@
+{
+  "schema_version": "probe-request/v1",
+  "probe_id": "OA-LIVE-OR-01",
+  "captured_at": "2026-07-24T20:06:04.639120Z",
+  "status": "sent",
+  "provider": "openalex",
+  "source_commit": "d55b8ac57bb72f9ef8279a91981e5788bf8a1249",
+  "request_count": 1,
+  "concurrency": 1,
+  "method": "GET",
+  "endpoint": {
+    "scheme": "https",
+    "host": "api.openalex.org",
+    "path": "/works",
+    "query_logged": false
+  },
+  "filter": {
+    "doi_or": [
+      "10.7759/cureus.90026",
+      "10.7717/peerj.8871",
+      "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+    ]
+  },
+  "fields": [
+    "id",
+    "doi",
+    "title",
+    "referenced_works",
+    "referenced_works_count"
+  ],
+  "batch_limit": 100,
+  "per_page": 100,
+  "auth": {
+    "mechanism": "local OA_KEY",
+    "present": true,
+    "value": "[REDACTED]"
+  },
+  "exclusions": [
+    "abstract",
+    "fulltext",
+    "citations",
+    "cites query"
+  ],
+  "warnings": [
+    {
+      "code": "detail_not_persisted",
+      "message": "The guard emitted an OpenAlex config_warning event, but its exact code/message was not persisted.",
+      "impact": "The guarded request subsequently returned HTTP 200 with 3 of 3 requested records."
+    }
+  ],
+  "index_conventions": {
+    "canonical_input_index": "1-based position in the full 804-item canonical DOI set at data/induced-citation-network/input/doi_set.json",
+    "probe_request_index": "0-based position in this bounded three-DOI probe request",
+    "raw_json_pointer_index": "0-based array position used only by raw artifact JSON pointers"
+  },
+  "canonical_input_source": {
+    "path": "data/induced-citation-network/input/doi_set.json",
+    "canonical_item_count": 804,
+    "readback_status": "verified"
+  },
+  "canonical_crosswalk": [
+    {
+      "probe_request_index": 0,
+      "canonical_input_index": 1,
+      "source_row_number": 5,
+      "work_id": "WK000113",
+      "doi": "10.7759/cureus.90026"
+    },
+    {
+      "probe_request_index": 1,
+      "canonical_input_index": 2,
+      "source_row_number": 6,
+      "work_id": "WK000114",
+      "doi": "10.7717/peerj.8871"
+    },
+    {
+      "probe_request_index": 2,
+      "canonical_input_index": 804,
+      "source_row_number": 808,
+      "work_id": "WK000549",
+      "doi": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+    }
+  ]
+}

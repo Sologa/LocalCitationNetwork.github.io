@@ -1,0 +1,81 @@
+{
+  "schema_version": "probe-request/v1",
+  "probe_id": "CR-LIVE-MULTI-01",
+  "captured_at": "2026-07-24T20:06:04.639120Z",
+  "status": "blocked_authorization",
+  "provider": "crossref",
+  "source_commit": "d55b8ac57bb72f9ef8279a91981e5788bf8a1249",
+  "request_count": 0,
+  "live_request_sent": false,
+  "candidate": {
+    "method": "GET",
+    "endpoint": {
+      "scheme": "https",
+      "host": "api.crossref.org",
+      "path": "/works",
+      "query_logged": false
+    },
+    "filter": {
+      "repeated_exact_doi": [
+        "10.7759/cureus.90026",
+        "10.7717/peerj.8871",
+        "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+      ]
+    },
+    "rows": 3,
+    "select": [
+      "DOI",
+      "title",
+      "reference",
+      "is-referenced-by-count"
+    ]
+  },
+  "required_external_identity": {
+    "CROSSREF_MAILTO": "required_not_recorded",
+    "CROSSREF_USER_AGENT": "use_when_available_not_recorded"
+  },
+  "singleton_fallback": {
+    "method": "GET",
+    "endpoint_path_template": "/works/{url_encoded_doi}",
+    "concurrency": 1,
+    "pacing": "guarded 1 request per second with bounded Retry-After handling",
+    "hidden_source_fallback": false
+  },
+  "authorization_blocker": "Explicit approval to transmit CROSSREF_MAILTO/User-Agent has not been recorded.",
+  "warnings": [
+    "No Crossref request was sent; repeated-filter semantics remain unverified live."
+  ],
+  "index_conventions": {
+    "canonical_input_index": "1-based position in the full 804-item canonical DOI set at data/induced-citation-network/input/doi_set.json",
+    "probe_request_index": "0-based position in this bounded three-DOI probe request",
+    "raw_json_pointer_index": "0-based array position used only by raw artifact JSON pointers"
+  },
+  "canonical_input_source": {
+    "path": "data/induced-citation-network/input/doi_set.json",
+    "canonical_item_count": 804,
+    "readback_status": "verified"
+  },
+  "canonical_crosswalk": [
+    {
+      "probe_request_index": 0,
+      "canonical_input_index": 1,
+      "source_row_number": 5,
+      "work_id": "WK000113",
+      "doi": "10.7759/cureus.90026"
+    },
+    {
+      "probe_request_index": 1,
+      "canonical_input_index": 2,
+      "source_row_number": 6,
+      "work_id": "WK000114",
+      "doi": "10.7717/peerj.8871"
+    },
+    {
+      "probe_request_index": 2,
+      "canonical_input_index": 804,
+      "source_row_number": 808,
+      "work_id": "WK000549",
+      "doi": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+    }
+  ]
+}

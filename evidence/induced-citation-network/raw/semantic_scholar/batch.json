@@ -1,0 +1,412 @@
+{
+  "schema_version": "probe-raw-response/v1",
+  "probe_id": "S2-LIVE-BATCH-01",
+  "captured_at": "2026-07-24T20:06:04.639120Z",
+  "provider": "semantic_scholar",
+  "source_commit": "d55b8ac57bb72f9ef8279a91981e5788bf8a1249",
+  "request_count": 1,
+  "requested_dois": [
+    "10.7759/cureus.90026",
+    "10.7717/peerj.8871",
+    "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+  ],
+  "requested_fields": [
+    "paperId",
+    "externalIds",
+    "title",
+    "referenceCount",
+    "references.paperId"
+  ],
+  "records": [
+    {
+      "paperId": "2fbbd953e6f58866d10d3dd682fdd5df4fde34b1",
+      "externalIds": {
+        "PubMedCentral": "12431829",
+        "DOI": "10.7759/cureus.90026",
+        "CorpusId": 280662413,
+        "PubMed": "40951168"
+      },
+      "title": "Is Large Language Model-Assisted Citation Screening Feasible in a Scoping Review on Nonpharmacological Interventions for Delirium in Patients With Cancer?",
+      "referenceCount": 16,
+      "references": [
+        {
+          "paperId": "ca77544bfc11ffb9dfa2dc856673cb4597e73983"
+        },
+        {
+          "paperId": "f1f249d45fdbd0fd3a51352909e749ab3ba4c2d1"
+        },
+        {
+          "paperId": "09abc58b3956cba41a64eecdbe44dc4474858e8c"
+        },
+        {
+          "paperId": "190600a3a60b1961936513ccbf3fcfa90e3f2818"
+        },
+        {
+          "paperId": "c10f85e85f0595dc63fc39004e29b29399238880"
+        },
+        {
+          "paperId": "1dc91d5e9466080ea1c180918d7bb47d5c5b44e5"
+        },
+        {
+          "paperId": "228b968ec057973ea9c3bdae4ee12765118882fb"
+        },
+        {
+          "paperId": "7a69592257aa152555916eba526c127a62a7dec5"
+        },
+        {
+          "paperId": "465d2470f109d3a60ea8e4b41871db9727938614"
+        },
+        {
+          "paperId": "377b4a46dc314c072b3bac5b92bdbfdd009614ab"
+        },
+        {
+          "paperId": "ee0aa59389230bf9b49073cbc67e739dc4497ca2"
+        },
+        {
+          "paperId": "1ffaf775b9580fc3e085222ed2ed50d84f794a11"
+        },
+        {
+          "paperId": "70813142dcee9fd455b0f587153e21deaf7b8005"
+        },
+        {
+          "paperId": "0d0deb253a83e8176c61d23ca524d2175f6f038c"
+        },
+        {
+          "paperId": "a47963030f70be75b3f72d7bae2d69104f291ad5"
+        },
+        {
+          "paperId": null
+        }
+      ]
+    },
+    {
+      "paperId": "d4f0bfffc539f6f1ebf3aacc7ea9829c5d35e489",
+      "externalIds": {
+        "PubMedCentral": "7182025",
+        "MAG": "2954574950",
+        "DOI": "10.7717/peerj.8871",
+        "CorpusId": 198351122,
+        "PubMed": "32341891"
+      },
+      "title": "Data-driven classification of the certainty of scholarly assertions",
+      "referenceCount": 103,
+      "references": [
+        {
+          "paperId": "088c9ac0d0265db1b2e0504cfb6707d6e9832707"
+        },
+        {
+          "paperId": "00bf552efebc92d13f51c334699f83334841ce84"
+        },
+        {
+          "paperId": "7706d7aa9a79bd0643df196e2feaa17fc192d5f9"
+        },
+        {
+          "paperId": "fb2734de76d9713f97d1156aed4c8eca8fc4d542"
+        },
+        {
+          "paperId": "d07eaa9ca37f9937663d72dceb54c7ca3dd7a091"
+        },
+        {
+          "paperId": "4ec4b4e165cce518da97260cb31289ac0d8184a6"
+        },
+        {
+          "paperId": "3b2ea67e3fa3182808c8c5f4a7edff354fb16cb6"
+        },
+        {
+          "paperId": "466cce4e1ca373d8cefa271cc5f3617d791f28b8"
+        },
+        {
+          "paperId": "82bb306038446302cedd20fa986d20640ed88a2e"
+        },
+        {
+          "paperId": "e936f248b2c0489316ed1521656af2564c3502c3"
+        },
+        {
+          "paperId": "9c9d7247f8c51ec5a02b0d911d1d7b9e8160495d"
+        },
+        {
+          "paperId": "ed8df72a1dfe5a875d8af205e7aa4f591574731c"
+        },
+        {
+          "paperId": "fe97dec1a95227d0ea62c356d399ce55b3aca6f2"
+        },
+        {
+          "paperId": "4c8e0d4b898d34672b2ea426cba380c18a28068c"
+        },
+        {
+          "paperId": "e8654e59abc4ebe10d2851ae686f7ba0336d62da"
+        },
+        {
+          "paperId": "19f51a8d1cfca0d47616cc84c3beaf3b52d55703"
+        },
+        {
+          "paperId": "27f6af5ec81149b5846a4abc08f916da359bff46"
+        },
+        {
+          "paperId": "503772d5bbfe7720b580039f1296cae642c75edd"
+        },
+        {
+          "paperId": "f36599473321d0dc2d48eb6adab3ab7b020137fe"
+        },
+        {
+          "paperId": "3207c7e8951bb34cc3d6de9deeab16695d4f48c1"
+        },
+        {
+          "paperId": "239d628fc72e1d93b94559c5e927b9f34c31d237"
+        },
+        {
+          "paperId": "28eae9e76b13bb5b2b9cf4c0852e7e5cf291eb88"
+        },
+        {
+          "paperId": "498f8be9827433c932a1cb7381a36e72eb829c35"
+        },
+        {
+          "paperId": "be16b844698e475a8b6b3118396ee7cad3e63d99"
+        },
+        {
+          "paperId": "4e7c457b21d8ba062fdbe4cefa16c0f29a2576de"
+        },
+        {
+          "paperId": "75e10b6599767876f5e094404290387498762918"
+        },
+        {
+          "paperId": "ad4fd2c149f220a62441576af92a8a669fe81246"
+        },
+        {
+          "paperId": "5aabf479f8513240c6c203c546eda09dd1e17072"
+        },
+        {
+          "paperId": "61d6909f3c714bad483638f8e429d79c2e866689"
+        },
+        {
+          "paperId": "1b0ae7920b299486a881af1dba00f67dae2584f5"
+        },
+        {
+          "paperId": "adc8db9b2c21ba71649483ac1345f6a7a96affb6"
+        },
+        {
+          "paperId": "d860c6d3e941e1cb28fd9f899035fb926fba7747"
+        },
+        {
+          "paperId": "64db120a86e0fb91d3be5a8e27dae7b38e1c43a7"
+        },
+        {
+          "paperId": "0165568bcc1a819c18564567f2ec15d859be2519"
+        },
+        {
+          "paperId": "8d360022c78161c47f69fbcdc3f9d7b1e156b2df"
+        },
+        {
+          "paperId": "b3f569ae04e7732de0ebf84e291b7f27388e697c"
+        },
+        {
+          "paperId": "e11b2403a0b8ad3b4a747ce6fc915a8aee04eb6b"
+        },
+        {
+          "paperId": "9df98296e2a6a6b9adbf5030ae16b76cfeb9f534"
+        },
+        {
+          "paperId": "ef8520e92fd6e15d34ab3d5334dfd63efc15dbbf"
+        },
+        {
+          "paperId": "41aa4f7462a71bdc3a41ed99a66df28151bf0a87"
+        },
+        {
+          "paperId": "3d5bc949d5b47c55ef3a36729be4fdefa87712e6"
+        },
+        {
+          "paperId": "85ecdea2d4012fd33ac3ee48932e0c0a334a8467"
+        },
+        {
+          "paperId": "79f537759e7f1e0674a1dd6941ec5912528cd234"
+        },
+        {
+          "paperId": "649f39d6605da399bbba133b69bfc53543e456a1"
+        },
+        {
+          "paperId": "7e7343a5608fff1c68c5259db0c77b9193f1546d"
+        },
+        {
+          "paperId": "6fcf3f1c5132e973655d4ab953d2687b225afa89"
+        },
+        {
+          "paperId": "ad311a499362fadec5f142cb1aa3f8b9ca69a9c9"
+        },
+        {
+          "paperId": "ad0a9a16209b8fd7de029629e2c423e81d0cb7de"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "5941eed5b0b4d4834fdc8b8f626f2154dfa786b7"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "13adb18beef581e51f712088eb7bd40afb4ee66d"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "faf929130e235ab590b1c45fe816e3041cd0335f"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "e29cfe765c0e768d50c9cd4557fb7c2c53cbadb7"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "99c3c6858f32284019f5f297a2be07c947a00884"
+        },
+        {
+          "paperId": "17c43671399e29f5822a7d68724aa6b2ffaf5c96"
+        },
+        {
+          "paperId": "996ae3fa91ae3751c2bdad280b84ece3cc527794"
+        },
+        {
+          "paperId": "f0df7965ecdb00247bf6a8f96dc292a6ee405b05"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "e2d62ff2eb5ba632f4f0b8bee9764261b963a2b1"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "2f89ae0e5101cac544e3b913bd8303c23c904e91"
+        },
+        {
+          "paperId": "f6aa3d256c994a5950fe3262f7f18083d9b40ddd"
+        },
+        {
+          "paperId": "6d4a347b99d056b7b1f28218728f1b73e64cbbac"
+        },
+        {
+          "paperId": "39a06166347d56e8601996a92fc764317a9a8bdb"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "6df71444565723c3d7fa4cdf83732c9d2932af12"
+        },
+        {
+          "paperId": "b569ba6196625937d7664194beb0f07fcdb5cc72"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": "9f3e53326eaef63544fbe6644a22949189f80662"
+        },
+        {
+          "paperId": "603554733253b67b754c347df09fae58a483e33b"
+        },
+        {
+          "paperId": "d81d3db81dbee4d98afd83c9664a7c4e2ea62200"
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        },
+        {
+          "paperId": null
+        }
+      ]
+    }
+  ],
+  "missing_identifiers": [
+    "DOI:10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+  ],
+  "warnings": [
+    "One requested DOI was not found by S2; no fallback source was used."
+  ]
+}

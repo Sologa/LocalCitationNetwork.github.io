@@ -1,0 +1,185 @@
+{
+  "schema_version": "provider-normalized-induced/v2",
+  "scope": "input_induced",
+  "provider": "semantic_scholar",
+  "captured_at": "2026-07-24T20:06:04.639120Z",
+  "source_commit": "d55b8ac57bb72f9ef8279a91981e5788bf8a1249",
+  "input_dois": [
+    "10.7759/cureus.90026",
+    "10.7717/peerj.8871",
+    "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+  ],
+  "records": [
+    {
+      "request_doi": "10.7759/cureus.90026",
+      "doi_key": "doi:10.7759/cureus.90026",
+      "provider_id": "2fbbd953e6f58866d10d3dd682fdd5df4fde34b1",
+      "returned_doi": "10.7759/cureus.90026",
+      "reference_count_claimed": 16,
+      "reference_entries_returned": 16,
+      "usable_reference_ids": 15,
+      "null_reference_ids": 1,
+      "raw_locator": "raw/semantic_scholar/batch.json#/records/0",
+      "canonical_input_index": 1,
+      "probe_request_index": 0,
+      "source_row_number": 5,
+      "work_id": "WK000113",
+      "resolution_status": "resolved",
+      "references_status": "partial"
+    },
+    {
+      "request_doi": "10.7717/peerj.8871",
+      "doi_key": "doi:10.7717/peerj.8871",
+      "provider_id": "d4f0bfffc539f6f1ebf3aacc7ea9829c5d35e489",
+      "returned_doi": "10.7717/peerj.8871",
+      "reference_count_claimed": 103,
+      "reference_entries_returned": 103,
+      "usable_reference_ids": 66,
+      "null_reference_ids": 37,
+      "raw_locator": "raw/semantic_scholar/batch.json#/records/1",
+      "canonical_input_index": 2,
+      "probe_request_index": 1,
+      "source_row_number": 6,
+      "work_id": "WK000114",
+      "resolution_status": "resolved",
+      "references_status": "partial"
+    },
+    {
+      "request_doi": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6",
+      "doi_key": "doi:10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6",
+      "provider_id": null,
+      "returned_doi": null,
+      "reference_count_claimed": null,
+      "reference_entries_returned": null,
+      "usable_reference_ids": null,
+      "null_reference_ids": null,
+      "raw_locator": null,
+      "canonical_input_index": 804,
+      "probe_request_index": 2,
+      "source_row_number": 808,
+      "work_id": "WK000549",
+      "resolution_status": "not_found",
+      "references_status": "unavailable"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "doi:10.7759/cureus.90026",
+        "doi": "10.7759/cureus.90026",
+        "canonical_input_index": 1,
+        "probe_request_index": 0,
+        "source_row_number": 5,
+        "work_id": "WK000113",
+        "provider_id": "2fbbd953e6f58866d10d3dd682fdd5df4fde34b1",
+        "resolution_status": "resolved",
+        "references_status": "partial"
+      },
+      {
+        "id": "doi:10.7717/peerj.8871",
+        "doi": "10.7717/peerj.8871",
+        "canonical_input_index": 2,
+        "probe_request_index": 1,
+        "source_row_number": 6,
+        "work_id": "WK000114",
+        "provider_id": "d4f0bfffc539f6f1ebf3aacc7ea9829c5d35e489",
+        "resolution_status": "resolved",
+        "references_status": "partial"
+      },
+      {
+        "id": "doi:10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6",
+        "doi": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6",
+        "canonical_input_index": 804,
+        "probe_request_index": 2,
+        "source_row_number": 808,
+        "work_id": "WK000549",
+        "provider_id": null,
+        "resolution_status": "not_found",
+        "references_status": "unavailable"
+      }
+    ],
+    "edges": [],
+    "external_nodes": [],
+    "external_edges": [],
+    "node_universe": "requested_canonical_input_set"
+  },
+  "counts": {
+    "requested": 3,
+    "resolved": 2,
+    "missing": 1,
+    "internal_edges": 0,
+    "excluded_external_reference_occurrences": 81,
+    "external_nodes": 0,
+    "external_edges": 0,
+    "requested_canonical_nodes": 3,
+    "graph_nodes": 3,
+    "resolved_nodes": 2,
+    "unresolved_nodes": 1
+  },
+  "invariants": {
+    "edge_direction": "source cites target",
+    "no_external_nodes_or_edges": true,
+    "probe_request_order_reconstructed": true,
+    "nodes_equal_requested_canonical_input_set": true,
+    "node_count_equals_requested_canonical_nodes": true,
+    "all_edge_endpoints_in_canonical_input_nodes": true,
+    "unresolved_nodes_preserved": true
+  },
+  "index_conventions": {
+    "canonical_input_index": "1-based position in the full 804-item canonical DOI set at data/induced-citation-network/input/doi_set.json",
+    "probe_request_index": "0-based position in this bounded three-DOI probe request",
+    "raw_json_pointer_index": "0-based array position used only by raw artifact JSON pointers"
+  },
+  "canonical_input_source": {
+    "path": "data/induced-citation-network/input/doi_set.json",
+    "canonical_item_count": 804,
+    "readback_status": "verified",
+    "crosswalk": [
+      {
+        "probe_request_index": 0,
+        "canonical_input_index": 1,
+        "source_row_number": 5,
+        "work_id": "WK000113",
+        "doi": "10.7759/cureus.90026"
+      },
+      {
+        "probe_request_index": 1,
+        "canonical_input_index": 2,
+        "source_row_number": 6,
+        "work_id": "WK000114",
+        "doi": "10.7717/peerj.8871"
+      },
+      {
+        "probe_request_index": 2,
+        "canonical_input_index": 804,
+        "source_row_number": 808,
+        "work_id": "WK000549",
+        "doi": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+      }
+    ]
+  },
+  "status_definitions": {
+    "resolution_status": {
+      "resolved": "Provider returned a record matched to the canonical DOI.",
+      "not_found": "Provider did not return a matched record; the canonical node is still retained."
+    },
+    "references_status": {
+      "available": "All provider-claimed outbound references have usable provider IDs in this response.",
+      "partial": "Usable outbound reference IDs are fewer than the provider-claimed reference count.",
+      "unavailable": "No provider record was resolved, so reference availability is unknown; null values are used instead of empty or zero semantics."
+    }
+  },
+  "node_universe_policy": "Retain every requested canonical DOI node; construct edges only from resolved provider IDs and only when both endpoints are in the canonical probe set.",
+  "warnings": [
+    {
+      "code": "provider_not_found",
+      "message": "The legacy SICI DOI was not found by S2; its canonical node is retained with resolution_status=not_found and references_status=unavailable.",
+      "impact": "No provider ID or edges can be constructed for this node in the S2 lane."
+    },
+    {
+      "code": "partial_reference_ids",
+      "message": "Usable outbound reference IDs were fewer than claimed counts for both resolved S2 records: 15/16 and 66/103.",
+      "impact": "Only evidence-backed usable IDs may produce closed-set edges; counts must not be used to infer missing topology."
+    }
+  ]
+}

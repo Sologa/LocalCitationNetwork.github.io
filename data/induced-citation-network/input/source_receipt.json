@@ -1,0 +1,80 @@
+{
+  "schema_name": "induced_citation_network_source_receipt",
+  "schema_version": "1.0.0",
+  "source": {
+    "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1Yka8sGcvqi0dc049kz0tbfX65V6D-P_ET7uC8gpmPWE/edit?gid=910000004#gid=910000004",
+    "spreadsheet_id": "1Yka8sGcvqi0dc049kz0tbfX65V6D-P_ET7uC8gpmPWE",
+    "workbook_title": "0504 - Merged Canonical",
+    "sheet_id": 910000004,
+    "sheet_title": "Work_Canonical",
+    "header_row": 4,
+    "header_range": "A4:AN4",
+    "data_start_row": 5,
+    "data_end_row": 846,
+    "data_range": "A5:AN846",
+    "live_read_range": "A4:AN846",
+    "live_read_cell_count": 33720,
+    "access_mode": "live_read_only",
+    "source_time_zone": "America/Los_Angeles",
+    "accessed_at": "2026-07-24T20:01:52.231Z",
+    "bulk_sheet_rows_in_controller_context": false
+  },
+  "normalization_policy": {
+    "source_field": "canonical_doi",
+    "steps_in_order": [
+      "trim",
+      "remove_case_insensitive_leading_doi_prefix",
+      "remove_case_insensitive_leading_https_doi_org_prefix",
+      "lowercase"
+    ],
+    "alternate_dois_used_as_substitutes": false,
+    "missing_doi_inferred_from_bibtex": false,
+    "legacy_sici_policy": "retain_in_doi_set_and_mark_review_legacy_sici"
+  },
+  "ordering_and_duplicate_policy": {
+    "order": "ascending_source_row_number",
+    "silent_deduplication": false,
+    "duplicate_detection": "exact_match_on_canonical_doi_normalized",
+    "duplicate_normalized_doi_groups": 0
+  },
+  "counts": {
+    "source_rows": 842,
+    "canonical_doi_nonblank": 804,
+    "canonical_doi_missing": 38,
+    "missing_doi_with_bibtex_present": 38,
+    "missing_doi_and_bibtex_missing": 0,
+    "included_in_doi_set": 804,
+    "valid_standard": 803,
+    "review_legacy_sici": 1,
+    "excluded_missing": 38
+  },
+  "legacy_sici_locator": {
+    "source_row_number": 808,
+    "work_id": "WK000549",
+    "doi": "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6",
+    "syntax_status": "review_legacy_sici",
+    "included_in_doi_set": true
+  },
+  "artifacts": [
+    {
+      "path": "README.md",
+      "byte_size": 1862,
+      "sha256": "3de63774624bebe9f1e3446a47296ba234a1276fe1ec58ba9db2ae33b865cab8"
+    },
+    {
+      "path": "input/doi_rows.csv",
+      "byte_size": 342405,
+      "sha256": "f960cb9448b05378c236b1bb57e52a5248c9e0b38b01a86bd4c2e8aee2c4fb4b"
+    },
+    {
+      "path": "input/doi_set.txt",
+      "byte_size": 21077,
+      "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954"
+    },
+    {
+      "path": "input/doi_set.json",
+      "byte_size": 156296,
+      "sha256": "1b98a4b4d858617a1e36b7df26bd6f9cc186820f2904a8dcba74fcc1d3f21899"
+    }
+  ]
+}

@@ -1,19 +1,19 @@
 {
   "artifacts": [
     {
-      "byte_size": 3383,
+      "byte_size": 3941,
       "path": "README.md",
-      "sha256": "fa05d791c3e343cfa777893b784404b151cb7e0d8a60af350f05e8dc27e6d85c"
+      "sha256": "e18ff208a3bb81f1d615a644dc3e1ded69520307405ded30debece6475604191"
     },
     {
-      "byte_size": 1743,
+      "byte_size": 1957,
       "path": "manifest.json",
-      "sha256": "57acc4219dfce6cdf73ec8d91b733065f00920647636967203c70244a3f054d9"
+      "sha256": "79379d1d764814422fbf246ed3a5ea927a0c1cd63fbfa6cb4ddd07770965cbdf"
     },
     {
-      "byte_size": 7873,
+      "byte_size": 8781,
       "path": "runs.json",
-      "sha256": "c0cd8fbda37f36f8688d43c1631af3ff2b8b9517654c85b7dbda7ecdfe6cebdd"
+      "sha256": "51fd25857337903f7145ec072bf6df01cff400fe5b7c0b9cfb84724cd38991b8"
     },
     {
       "byte_size": 422,
@@ -21,14 +21,14 @@
       "sha256": "e42668da006404d433e658b499b887dc0e0f92294b8fe3fdb68b2f397ab26ff5"
     }
   ],
-  "captured_at": "2026-07-25T06:34:13.881711Z",
+  "captured_at": "2026-07-25T06:50:11.706456Z",
   "readback": {
     "credential_or_identity_value_persisted": false,
     "guard_event_count": 2,
-    "local_head_at_finalize": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
-    "manifest_source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+    "local_head_at_finalize": "dd20e6527268ff304422271ae99cfe492b606364",
+    "manifest_source_commit": "dd20e6527268ff304422271ae99cfe492b606364",
     "raw_provider_payload_persisted": false,
-    "runs_source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+    "runs_source_commit": "dd20e6527268ff304422271ae99cfe492b606364",
     "source_commit_match": true
   },
   "request_counts": {
@@ -38,7 +38,7 @@
     "total": 2
   },
   "schema_version": "implementation-smoke-receipt/v1",
-  "source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+  "source_commit": "dd20e6527268ff304422271ae99cfe492b606364",
   "status_summary": {
     "app_harness": "ok",
     "crossref": "blocked_missing_config",

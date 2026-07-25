@@ -1,8 +1,10 @@
 # Induced DOI network implementation smoke
 
-This bounded, separately authorized smoke validates the committed implementation
-at `ce959895d4df6a78f1a97998b33faa01d1e24b93`. It is not an 804-DOI run and
-does not authorize Stages 2–4 rollout.
+This bounded, separately authorized evidence package is finalized at
+`dd20e6527268ff304422271ae99cfe492b606364`. Its guarded live-wrapper smoke
+ran at `ce959895d4df6a78f1a97998b33faa01d1e24b93`, followed by a no-egress
+final-code session-field revalidation. It is not an 804-DOI run and does not
+authorize Stages 2–4 rollout.
 
 The requested DOI order was:
 
@@ -29,6 +31,13 @@ through the real adapter request builder, reconciliation, and induction code
 without sending a second app request. This separation prevents extra live
 requests while still checking app headers, fields, identifier routes, order-
 independent reconciliation, retained nodes, edge direction, and external drops.
+
+After the legacy/session-state compatibility fix, the reproducible fixture-only
+Cypress check at `dd20e6527268ff304422271ae99cfe492b606364` exercised the
+final `createInputInducedNetwork` path. It made two stubbed S2 batch requests
+(500 and 304 inputs), verified that its fixture session credential was sent in
+the header but absent from URLs, and retained the 804-node, zero-edge universe.
+It did not send a provider request.
 
 ## Result and operational gates
 

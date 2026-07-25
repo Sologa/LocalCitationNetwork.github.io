@@ -3,7 +3,8 @@
   "captured_at": "2026-07-25T06:24:21.442996Z",
   "source": {
     "repository": "https://github.com/Sologa/LocalCitationNetwork.github.io.git",
-    "source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93"
+    "source_commit": "dd20e6527268ff304422271ae99cfe492b606364",
+    "live_wrapper_source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93"
   },
   "scope": {
     "kind": "bounded_provider_and_app_path_smoke",
@@ -40,6 +41,7 @@
   "live_layers": {
     "wrapper_conformance": "guarded live wrapper calls where configuration permitted",
     "application_code_path": "session-only JavaScript adapter request construction, reconciliation, and induction replayed from bounded live response material",
+    "post_smoke_final_code_revalidation": "reproducible fixture-only Cypress createInputInducedNetwork S2 session-field routing check",
     "crossref_limitation": "required exact-path configuration missing; no Crossref transmission or app replay"
   },
   "artifacts": [

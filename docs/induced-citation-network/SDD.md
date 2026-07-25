@@ -836,6 +836,9 @@ ChunkReceipt {
   warningCodes: string[]
   requestDescriptor
   identityResolutionReceipts?: ChunkReceipt[]
+  referenceRecoveryReceipts?: ChunkReceipt[]
+  recoveryStage?: "batch" | "singleton_batch" | "references_page"
+  recoveryOffset?: integer
 }
 ```
 
@@ -843,7 +846,9 @@ ChunkReceipt {
 
 `identityResolutionReceipts` is an OpenAlex-only, bounded child-receipt list. Active top-level leaf receipts must cover every input position exactly once；superseded truncation parents remain immutable provenance and therefore overlap their descendants by design. A child receipt may map to exactly one position already covered by its parent and records a collision-only exact-DOI request. Child receipts cannot nest again or supersede top-level receipts. `ProviderRun.requestCount` is the recursive sum of top-level and child `attemptCount` values. A child failure/cancellation is reflected in the parent status so the existing chunk-level resume contract remains deterministic.
 
-Validation is strict for both primary and identity receipts：counts are non-negative integers；`warningCodes` is an array of unique non-empty strings；successful HTTP receipts are 2xx；OpenAlex request URLs are bounded at 7500 characters；and `requestDescriptor.fieldNames` exactly matches the selected provider contract. `resolvedCount + notFoundCount` cannot exceed `itemCount`. A non-cancelled zero-attempt receipt is valid only for a preflight-blocked overlong URL.
+`referenceRecoveryReceipts` is a Semantic-Scholar-only child-receipt list. It records only requests for input positions already covered by its parent and may contain a reference-budgeted batch、one singleton batch per still-incomplete DOI and paginated `references_page` requests. Recovery children cannot nest or supersede top-level receipts. Per parent and input position, at most one multi-item `batch` and one `singleton_batch` are allowed；a `references_page` requires that position's earlier singleton and its offsets start at zero and then increase uniquely. A multi-item `batch` contains `2..500` positions；a one-item POST must be labelled `singleton_batch`. Repeated positions are allowed only in this ordered `batch -> singleton_batch -> references_page*` progression. `recoveryOffset` is required only for `references_page`。The parent status reflects transport failure/cancellation and whether a count-mismatched record remains incomplete after recovery.
+
+`ProviderRun.requestCount` is the recursive sum of top-level、identity-resolution and reference-recovery `attemptCount` values. Validation is strict for primary and child receipts：counts are non-negative integers；`warningCodes` is an array of unique non-empty strings；successful HTTP receipts are 2xx；OpenAlex request URLs are bounded at 7500 characters；and `requestDescriptor.fieldNames` exactly matches the selected provider/stage contract. `resolvedCount + notFoundCount` cannot exceed `itemCount`. A non-cancelled zero-attempt receipt is valid only for a preflight-blocked overlong URL.
 
 ---
 
@@ -859,6 +864,7 @@ Validation is strict for both primary and identity receipts：counts are non-neg
 - Canonical 804 run：`500 + 304`。
 - Request IDs：`DOI:<normalized-doi>`
 - Default scheduler concurrency：`1`
+- Default S2 lane pacing：at least `1100ms` between request starts across initial、recovery、pagination and retry attempts, leaving a safety margin below the documented 1 request/second key limit。
 
 Required fields：
 
@@ -881,31 +887,53 @@ Explicitly excluded：
 - `citations.paperId`
 - reference contexts
 - citations endpoint
-- references endpoint expansion
+- any citing-paper or out-of-pool metadata expansion
 
 #### Reconciliation
 
-Do not trust response array order.
-
 Algorithm：
 
-1. Ignore null response entries for identity matching。
-2. Normalize `externalIds.DOI`。
-3. Match exactly to input DOI map。
-4. A returned DOI not in the input set is not a node。
-5. Any input DOI not claimed by exactly one response becomes `not_found`。
-6. Duplicate returned DOI or one `paperId` assigned to multiple input DOIs becomes `identity_collision`。
-
-Null array positions may be recorded as a response warning, but are not used positionally to assign an input DOI.
+1. Require the response array length to equal the requested ID count；a mismatch is a protocol failure, not `not_found`。
+2. Bind each response position to the canonical DOI requested at that position, so a resolved S2 paper remains attached to the 804-node input universe even when `externalIds.DOI` is absent。
+3. When `externalIds.DOI` is present, normalize it and require it to equal the DOI at that request position；a conflict is a protocol failure。
+4. A null response position is an explicit `not_found` for that requested DOI。
+5. A returned DOI cannot introduce a node outside the input set。
+6. Duplicate canonical DOI claims or one `paperId` assigned to multiple input DOIs becomes `identity_collision`。
 
 #### Reference mapping
 
 1. Build `paperId -> canonicalNodeId` only from non-colliding resolved input records。
 2. For each `references.paperId`：
-   - null → `nullOrUnusableDropped`；
+   - only a nonblank string `paperId` is a usable provider identity；
+   - null、numeric、blank or otherwise malformed values → `nullOrUnusableDropped`；
    - matching input `paperId` → candidate internal edge；
    - otherwise → `externalDropped`。
 3. Do not fetch referenced paper metadata。
+
+#### Reference completeness and bounded recovery
+
+Transport success and citation completeness are separate：
+
+- `referenceCount=0` with an explicit empty `references` array is `referencesStatus=empty`。
+- `referenceCount>0` with zero returned entries is `partial`, never `empty`。
+- a missing `references` field is `missing` until a recovery response supplies an explicit list；
+- equal returned/provider counts with null or malformed `paperId` values remains `partial`, but is terminal because re-querying cannot safely invent inaccessible identities；
+- unknown `referenceCount` cannot be certified `available`。
+
+Recovery is entered only when `referenceCount` is known and the returned entry count is missing or unequal. Complete records and count-complete lists with inaccessible identities are frozen and never resent.
+
+Recovery order：
+
+1. Partition only incomplete DOI records under each primary parent into deterministic batches of at most 500 IDs and at most 8000 cumulative reported references。
+2. Request the same minimal paper/reference fields from `POST /graph/v1/paper/batch`。
+3. Freeze every record whose returned entry count now equals `referenceCount`。
+4. Send one singleton batch request for each still count-incomplete DOI that has not already passed through a singleton recovery batch。
+5. For a still-incomplete record with a known S2 `paperId`, paginate `GET /graph/v1/paper/{paperId}/references?fields=paperId&limit=1000&offset=...` until `next=null`。
+6. Accept both `data=[]` and the observed HTTP-200 `data=null` unavailable shape as transport success；the latter remains citation-incomplete when `referenceCount>0`。
+7. Require every recovery batch record to retain the initial S2 `paperId`；a changed provider identity becomes fail-closed `identity_collision`。
+8. A repeated/invalid offset、premature end、null identities or final count mismatch never becomes complete。
+
+Every stage uses the same API key、AbortSignal、`1100ms` S2 lane pacing and retry policy. A 429 retries the same logical request until success or explicit cancellation；it never becomes `empty` and never triggers provider fallback.
 
 #### Probe interpretation
 
@@ -915,7 +943,7 @@ The small live probe showed：
 - 103 reported / 66 usable IDs for PeerJ；
 - legacy SICI DOI not found。
 
-This confirms that `referenceCount` and usable `paperId` count can differ. Such records are `referencesStatus=partial`, not complete and not missing.
+This confirms that `referenceCount` and usable `paperId` count can differ. Such records are `referencesStatus=partial`, not complete and not missing. A later live recovery probe also observed HTTP 200 with `data=null` for a resolved paper whose `referenceCount` remained positive；this is terminal citation unavailability, not a transport failure and not an empty bibliography.
 
 ### 11.2 OpenAlex
 
@@ -988,10 +1016,11 @@ First, after a successful DOI OR batch returns more than one OpenAlex Work for t
 1. schedule one exact-DOI `GET /works/https%3A%2F%2Fdoi.org%2F<encoded-doi>` child request for that collided DOI only；
 2. use the same OpenAlex API key、selected fields、AbortSignal、one-second lane pacing and retry policy；
 3. accept the singleton only when its normalized DOI matches the requested DOI and its Work ID matches exactly one candidate returned by the parent batch；
-4. replace all collided batch candidates with that one selected record；
+4. replace all collided batch candidates with that one selected record；retain every other distinct candidate Work ID only as a target-side alias for that same canonical DOI；
 5. otherwise retain one fail-closed `identity_collision` record；
-6. store the singleton attempts in `identityResolutionReceipts` under the parent chunk；never hide them in the parent `attemptCount`；
-7. never use this route to fetch external references、citations or any DOI that was not already in the input set。
+6. never merge alternate candidate metadata or `referenced_works` into the selected record, and never persist aliases as graph nodes or canonical node IDs；
+7. store the singleton attempts in `identityResolutionReceipts` under the parent chunk；never hide them in the parent `attemptCount`；
+8. never use this route to fetch external references、citations or any DOI that was not already in the input set。
 
 Second, when a list response reports finite `meta.count > results.length`：
 
@@ -1012,18 +1041,21 @@ OpenAlex results may be reordered.
 1. Normalize returned `doi` after removing `https://doi.org/`。
 2. Match by normalized DOI。
 3. Before assigning `not_found`, require that a finite `meta.count` does not exceed `results.length`；otherwise discard that page for reconciliation and enter the bounded adaptive split phase because a duplicate may have pushed a requested result onto another page。
-4. Unmatched input DOI becomes `not_found` only after the no-truncation check。
-5. Duplicate returned DOI enters the bounded exact-DOI resolution gate above；it is not silently selected by list order。Repeated rows with the same Work ID count as one candidate。
-6. A singleton mismatch、zero/multiple distinct candidate match, or reused OpenAlex Work ID becomes `identity_collision`。
-7. `meta.count` is not used as input ordering evidence, but it is mandatory truncation evidence when present。
+4. Require every returned list row to contain both a DOI and a nonblank OpenAlex Work `id`；a missing identity is a non-retryable protocol failure and cannot become a resolved node。
+5. Unmatched input DOI becomes `not_found` only after the no-truncation check。
+6. Duplicate returned DOI enters the bounded exact-DOI resolution gate above；it is not silently selected by list order。Repeated rows with the same Work ID count as one candidate。
+7. A singleton mismatch、zero/multiple distinct candidate match, or any primary/alias OpenAlex Work ID claimed by two canonical DOI nodes becomes `identity_collision`。
+8. `meta.count` is not used as input ordering evidence, but it is mandatory truncation evidence when present。
 
 #### Reference mapping
 
 1. Normalize Work IDs by removing `https://openalex.org/` only in provider-identity space。
-2. Build Work-ID-to-canonical-node map from resolved inputs。
+2. Build Work-ID-to-canonical-node map from each resolved input's selected Work ID plus its collision-candidate target aliases。
 3. Intersect `referenced_works` with that map。
 4. Drop and count all other Work IDs。
-5. Do not resolve them by extra API call。
+5. Use only the selected Work for node metadata and outbound references；aliases can resolve inbound targets only。
+6. Do not resolve them by extra API call。
+7. `providerIdAliases` is transient reconciliation state only；graph construction must omit it from nodes, direct validation rejects it on persisted nodes, and import migration strips it before validation。
 
 #### Probe interpretation
 

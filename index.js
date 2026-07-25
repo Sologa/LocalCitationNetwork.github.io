@@ -532,10 +532,12 @@ function inducedCrossrefDate (issued) {
   return { year, date: String(year) + '-' + String(parts[1]).padStart(2, '0') + '-' + String(parts[2]).padStart(2, '0') }
 }
 
-function inducedS2Record (article) {
-  if (!article || !article.externalIds?.DOI) return null
+function inducedS2Record (article, requestedDoi = undefined) {
+  if (!article) return null
+  const canonicalDoi = InducedNetwork.normalizeDoi(requestedDoi || article.externalIds?.DOI)
+  if (!canonicalDoi) return null
   return {
-    doi: InducedNetwork.normalizeDoi(article.externalIds.DOI),
+    doi: canonicalDoi,
     provider: 'Semantic Scholar',
     providerId: article.paperId || null,
     title: inducedTitle(article.title),
@@ -549,7 +551,10 @@ function inducedS2Record (article) {
     referenceFieldPresent: Array.isArray(article.references),
     outboundReferences: Array.isArray(article.references) ? article.references : [],
     referenceCounts: { providerReported: Number.isFinite(article.referenceCount) ? article.referenceCount : null },
-    providerMetadata: { providerId: article.paperId || null }
+    providerMetadata: {
+      providerId: article.paperId || null,
+      returnedDoi: InducedNetwork.normalizeDoi(article.externalIds?.DOI)
+    }
   }
 }
 
@@ -609,17 +614,118 @@ function inducedChunkDescriptor (prefix, nodes, index, requestDescriptor, extra)
   }, extra || {})
 }
 
+function s2RecordCitationComplete (record) {
+  const reported = record?.referenceCounts?.providerReported
+  const references = record?.outboundReferences
+  return record?.referenceFieldPresent === true &&
+    Number.isInteger(reported) &&
+    reported >= 0 &&
+    Array.isArray(references) &&
+    references.length === reported &&
+    references.every(reference => typeof reference?.paperId === 'string' && reference.paperId)
+}
+
+function s2RecordNeedsRecovery (record) {
+  const reported = record?.referenceCounts?.providerReported
+  const references = record?.outboundReferences
+  if (!Number.isInteger(reported) || reported < 0) return false
+  if (record?.referenceFieldPresent !== true || !Array.isArray(references)) return true
+  return references.length !== reported
+}
+
+function s2ReferenceQuality (record) {
+  const references = Array.isArray(record?.outboundReferences) ? record.outboundReferences : []
+  return {
+    complete: s2RecordCitationComplete(record) ? 1 : 0,
+    usable: references.filter(reference => typeof reference?.paperId === 'string' && reference.paperId).length,
+    returned: references.length
+  }
+}
+
+function s2BetterRecord (current, candidate) {
+  if (!candidate?.provider) return current
+  if (!current?.provider) return candidate
+  const currentQuality = s2ReferenceQuality(current)
+  const candidateQuality = s2ReferenceQuality(candidate)
+  if (candidateQuality.complete !== currentQuality.complete) return candidateQuality.complete ? candidate : current
+  if (candidateQuality.usable !== currentQuality.usable) return candidateQuality.usable > currentQuality.usable ? candidate : current
+  if (candidate.referenceFieldPresent !== current.referenceFieldPresent) return candidate.referenceFieldPresent ? candidate : current
+  return candidateQuality.returned > currentQuality.returned ? candidate : current
+}
+
+function s2RecoveryGroups (entries, referenceBudget = 8000) {
+  const groups = []
+  let current = []
+  let currentBudget = 0
+  entries.forEach(function (entry) {
+    const reported = entry.record?.referenceCounts?.providerReported
+    const weight = Number.isInteger(reported) && reported > 0 ? reported : 1
+    if (current.length && (current.length >= 500 || currentBudget + weight > referenceBudget)) {
+      groups.push(current)
+      current = []
+      currentBudget = 0
+    }
+    current.push(entry)
+    currentBudget += weight
+  })
+  if (current.length) groups.push(current)
+  return groups
+}
+
 function semanticScholarInducedAdapter (runtime) {
   const fields = ['paperId', 'externalIds', 'title', 'year', 'authors', 'referenceCount', 'references.paperId']
+  const minIntervalMs = 1100
+  const batchUrl = function () {
+    const url = new URL('https://api.semanticscholar.org/graph/v1/paper/batch')
+    url.searchParams.set('fields', fields.join(','))
+    return url
+  }
+  const schedulerOptions = function () {
+    const effectiveMinIntervalMs = Math.max(minIntervalMs, Number(runtime.schedulerOptions?.minIntervalMs) || 0)
+    return Object.assign({
+      maxAttempts: 5,
+      baseDelayMs: 1000,
+      maxComputedBackoffMs: 60000,
+      jitterRatio: 0.20,
+      minIntervalMs,
+      signal: runtime.signal
+    }, runtime.schedulerOptions || {}, {
+      initialDelayMs: effectiveMinIntervalMs,
+      minIntervalMs: effectiveMinIntervalMs
+    })
+  }
+  const executeBatch = async function (chunk) {
+    const headers = { 'Content-Type': 'application/json' }
+    if (runtime.semanticScholarAPIKey) headers['x-api-key'] = runtime.semanticScholarAPIKey
+    const response = await runtime.fetchImpl(chunk.url, { method: 'POST', headers, body: JSON.stringify({ ids: chunk.items.map(doi => 'DOI:' + doi) }), signal: runtime.signal })
+    if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
+    const data = await response.json()
+    if (!Array.isArray(data)) throw inducedProtocolError('semantic_scholar_batch_not_array', response.status)
+    if (data.length !== chunk.items.length) throw inducedProtocolError('semantic_scholar_batch_length_mismatch', response.status)
+    const records = data.map(function (article, index) {
+      const requestedDoi = InducedNetwork.normalizeDoi(chunk.items[index])
+      const returnedDoi = InducedNetwork.normalizeDoi(article?.externalIds?.DOI)
+      if (returnedDoi && returnedDoi !== requestedDoi) throw inducedProtocolError('semantic_scholar_batch_positional_doi_mismatch', response.status)
+      return article === null
+        ? { doi: requestedDoi, notFound: true }
+        : inducedS2Record(article, requestedDoi)
+    })
+    if (records.some(record => !record || (record.provider && !record.providerId))) throw inducedProtocolError('semantic_scholar_batch_record_malformed', response.status)
+    return {
+      httpStatus: response.status,
+      records,
+      resolvedCount: records.filter(record => record.provider).length,
+      notFoundCount: records.filter(record => record.notFound).length
+    }
+  }
   return {
     name: 'Semantic Scholar',
     maxChunkSize: 500,
-    minIntervalMs: 1000,
-    adapterVersion: 'input-induced-v1',
+    minIntervalMs,
+    adapterVersion: 'input-induced-v2',
     buildChunks: function (nodes) {
       return InducedNetwork.chunkByLimit(nodes, 500).map((chunk, index) => {
-        const url = new URL('https://api.semanticscholar.org/graph/v1/paper/batch')
-        url.searchParams.set('fields', fields.join(','))
+        const url = batchUrl()
         return inducedChunkDescriptor('s2', chunk, index, {
           host: url.host,
           path: url.pathname,
@@ -629,15 +735,226 @@ function semanticScholarInducedAdapter (runtime) {
         }, { url: url.href })
       })
     },
-    execute: async function (chunk) {
-      const headers = { 'Content-Type': 'application/json' }
-      if (runtime.semanticScholarAPIKey) headers['x-api-key'] = runtime.semanticScholarAPIKey
-      const response = await runtime.fetchImpl(chunk.url, { method: 'POST', headers, body: JSON.stringify({ ids: chunk.items.map(doi => 'DOI:' + doi) }), signal: runtime.signal })
-      if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
-      const data = await response.json()
-      if (!Array.isArray(data)) throw inducedProtocolError('semantic_scholar_batch_not_array', response.status)
-      const records = data.map(inducedS2Record).filter(Boolean)
-      return { httpStatus: response.status, records, resolvedCount: records.length, notFoundCount: data.filter(entry => entry === null).length }
+    execute: executeBatch,
+    resolveReferenceIncompleteness: async function (scheduler, baseRecords) {
+      const recordByDoi = new Map(baseRecords.map(record => [InducedNetwork.normalizeDoi(record.doi), record]))
+      const blockedPositions = new Set()
+      const singletonAttemptedPositions = new Set()
+      const parentEntries = scheduler.results.map(function (result) {
+        return {
+          result,
+          receipt: result.receipt,
+          entries: (result.item?.items || []).map(function (doi, index) {
+            const normalizedDoi = InducedNetwork.normalizeDoi(doi)
+            return {
+              doi: normalizedDoi,
+              inputPosition: result.item.inputPositions[index],
+              record: recordByDoi.get(normalizedDoi)
+            }
+          }).filter(entry => entry.record?.provider && s2RecordNeedsRecovery(entry.record))
+        }
+      }).filter(parent => parent.entries.length)
+      if (!parentEntries.length) return { records: baseRecords }
+
+      parentEntries.forEach(function (parent) {
+        parent.receipt.referenceRecoveryReceipts = []
+        if (!parent.receipt.warningCodes.includes('s2_reference_recovery')) parent.receipt.warningCodes.push('s2_reference_recovery')
+      })
+
+      const runRecoveryChunks = async function (chunks) {
+        if (!chunks.length) return
+        const recoveryScheduler = await InducedNetwork.runBoundedScheduler(chunks, executeBatch, schedulerOptions())
+        recoveryScheduler.results.forEach(function (result, index) {
+          const chunk = chunks[index]
+          const parent = chunk.parentEntry
+          const receipt = recoveryScheduler.receipts[index]
+          parent.receipt.referenceRecoveryReceipts.push(receipt)
+          if (!result.result?.records) {
+            chunk.inputPositions.forEach(position => blockedPositions.add(position))
+            return
+          }
+          result.result.records.forEach(function (candidate) {
+            const doi = InducedNetwork.normalizeDoi(candidate.doi)
+            const current = recordByDoi.get(doi)
+            if (current?.provider && candidate?.provider && current.providerId !== candidate.providerId) {
+              const itemIndex = chunk.items.map(InducedNetwork.normalizeDoi).indexOf(doi)
+              if (itemIndex >= 0) blockedPositions.add(chunk.inputPositions[itemIndex])
+              recordByDoi.set(doi, {
+                doi,
+                terminalStatus: 'identity_collision',
+                lookupFailureReason: 'semantic_scholar_provider_id_changed_during_recovery'
+              })
+              receipt.status = 'partial'
+              if (!receipt.warningCodes.includes('s2_provider_id_conflict')) receipt.warningCodes.push('s2_provider_id_conflict')
+              return
+            }
+            recordByDoi.set(doi, s2BetterRecord(current, candidate))
+          })
+          if (chunk.items.some(doi => s2RecordNeedsRecovery(recordByDoi.get(InducedNetwork.normalizeDoi(doi))))) {
+            receipt.warningCodes.push('s2_references_incomplete')
+          }
+        })
+      }
+
+      const budgetedChunks = []
+      parentEntries.forEach(function (parent) {
+        s2RecoveryGroups(parent.entries).forEach(function (group, index) {
+          const url = batchUrl()
+          const recoveryStage = group.length === 1 ? 'singleton_batch' : 'batch'
+          if (recoveryStage === 'singleton_batch') singletonAttemptedPositions.add(group[0].inputPosition)
+          budgetedChunks.push({
+            chunkId: parent.receipt.chunkId + '-references-batch-' + (index + 1),
+            items: group.map(entry => entry.doi),
+            inputPositions: group.map(entry => entry.inputPosition),
+            inputStart: group[0].inputPosition,
+            inputEnd: group[group.length - 1].inputPosition,
+            requestDescriptor: {
+              host: url.host,
+              path: url.pathname,
+              method: 'POST',
+              fieldNames: fields,
+              itemCount: group.length
+            },
+            url: url.href,
+            recoveryStage,
+            parentEntry: parent
+          })
+        })
+      })
+      await runRecoveryChunks(budgetedChunks)
+
+      const singletonChunks = []
+      parentEntries.forEach(function (parent) {
+        parent.entries.forEach(function (entry) {
+          entry.record = recordByDoi.get(entry.doi)
+          if (blockedPositions.has(entry.inputPosition) || singletonAttemptedPositions.has(entry.inputPosition) || !s2RecordNeedsRecovery(entry.record)) return
+          const url = batchUrl()
+          singletonChunks.push({
+            chunkId: parent.receipt.chunkId + '-references-singleton-' + entry.inputPosition,
+            items: [entry.doi],
+            inputPositions: [entry.inputPosition],
+            inputStart: entry.inputPosition,
+            inputEnd: entry.inputPosition,
+            requestDescriptor: {
+              host: url.host,
+              path: url.pathname,
+              method: 'POST',
+              fieldNames: fields,
+              itemCount: 1
+            },
+            url: url.href,
+            recoveryStage: 'singleton_batch',
+            parentEntry: parent
+          })
+        })
+      })
+      await runRecoveryChunks(singletonChunks)
+
+      for (const parent of parentEntries) {
+        for (const entry of parent.entries) {
+          let current = recordByDoi.get(entry.doi)
+          if (blockedPositions.has(entry.inputPosition) || !s2RecordNeedsRecovery(current) || !current?.providerId) continue
+          const recoveredReferences = []
+          const seenOffsets = new Set()
+          let offset = 0
+          let pageIndex = 0
+          let paginationFailed = false
+          while (!seenOffsets.has(offset)) {
+            seenOffsets.add(offset)
+            pageIndex++
+            const url = new URL('https://api.semanticscholar.org/graph/v1/paper/' + encodeURIComponent(current.providerId) + '/references')
+            url.searchParams.set('fields', 'paperId')
+            url.searchParams.set('limit', '1000')
+            url.searchParams.set('offset', String(offset))
+            const chunk = {
+              chunkId: parent.receipt.chunkId + '-references-' + entry.inputPosition + '-page-' + pageIndex,
+              items: [entry.doi],
+              inputPositions: [entry.inputPosition],
+              inputStart: entry.inputPosition,
+              inputEnd: entry.inputPosition,
+              requestDescriptor: {
+                host: url.host,
+                path: url.pathname,
+                method: 'GET',
+                fieldNames: ['paperId'],
+                itemCount: 1
+              },
+              url: url.href,
+              recoveryStage: 'references_page',
+              recoveryOffset: offset
+            }
+            const pageScheduler = await InducedNetwork.runBoundedScheduler([chunk], async function (pageChunk) {
+              const headers = {}
+              if (runtime.semanticScholarAPIKey) headers['x-api-key'] = runtime.semanticScholarAPIKey
+              const response = await runtime.fetchImpl(pageChunk.url, { headers, signal: runtime.signal })
+              if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
+              const data = await response.json()
+              const referenceData = data?.data === null ? [] : data?.data
+              if (!Array.isArray(referenceData)) throw inducedProtocolError('semantic_scholar_references_data_not_array', response.status)
+              if (data.next !== undefined && data.next !== null && (!Number.isInteger(data.next) || data.next < 0)) throw inducedProtocolError('semantic_scholar_references_next_invalid', response.status)
+              return {
+                httpStatus: response.status,
+                references: referenceData.map(reference => ({ paperId: reference?.citedPaper?.paperId || null })),
+                next: data.next ?? null,
+                resolvedCount: 1,
+                notFoundCount: 0
+              }
+            }, schedulerOptions())
+            const pageReceipt = pageScheduler.receipts[0]
+            parent.receipt.referenceRecoveryReceipts.push(pageReceipt)
+            const pageResult = pageScheduler.results[0]
+            if (!pageResult.result) {
+              blockedPositions.add(entry.inputPosition)
+              paginationFailed = true
+              break
+            }
+            recoveredReferences.push(...pageResult.result.references)
+            if (pageResult.result.next === null) break
+            if (seenOffsets.has(pageResult.result.next)) {
+              if (!pageReceipt.warningCodes.includes('s2_references_repeated_offset')) pageReceipt.warningCodes.push('s2_references_repeated_offset')
+              paginationFailed = true
+              break
+            }
+            offset = pageResult.result.next
+          }
+          const paginatedRecord = Object.assign({}, current, {
+            referenceFieldPresent: true,
+            outboundReferences: recoveredReferences
+          })
+          current = s2BetterRecord(current, paginatedRecord)
+          recordByDoi.set(entry.doi, current)
+          if (paginationFailed || s2RecordNeedsRecovery(current)) {
+            const finalReceipt = parent.receipt.referenceRecoveryReceipts[parent.receipt.referenceRecoveryReceipts.length - 1]
+            if (finalReceipt && !finalReceipt.warningCodes.includes('s2_references_incomplete')) finalReceipt.warningCodes.push('s2_references_incomplete')
+          }
+          if (runtime.signal?.aborted) break
+        }
+        if (runtime.signal?.aborted) break
+      }
+
+      parentEntries.forEach(function (parent) {
+        const childReceipts = parent.receipt.referenceRecoveryReceipts
+        if (childReceipts.some(receipt => receipt.status === 'cancelled')) parent.receipt.status = 'cancelled'
+        else if (childReceipts.some(receipt => receipt.status === 'failed_terminal')) parent.receipt.status = 'failed_terminal'
+        else if (childReceipts.some(receipt => receipt.status === 'retry_exhausted')) parent.receipt.status = 'retry_exhausted'
+        else if (childReceipts.some(receipt => receipt.status === 'partial')) parent.receipt.status = 'partial'
+        else if (parent.entries.some(entry => s2RecordNeedsRecovery(recordByDoi.get(entry.doi)))) {
+          parent.receipt.status = 'partial'
+          if (!parent.receipt.warningCodes.includes('s2_reference_recovery_incomplete')) parent.receipt.warningCodes.push('s2_reference_recovery_incomplete')
+        } else {
+          parent.receipt.status = 'succeeded'
+        }
+        const retryAfterValues = childReceipts.map(receipt => receipt.retryAfterMs).filter(Number.isInteger).sort((left, right) => right - left)
+        parent.receipt.retryAfterMs = Number.isInteger(retryAfterValues[0]) ? retryAfterValues[0] : parent.receipt.retryAfterMs
+        const eligibleTimes = childReceipts.map(receipt => receipt.nextEligibleAt).filter(Boolean).sort()
+        parent.receipt.nextEligibleAt = eligibleTimes[eligibleTimes.length - 1] || parent.receipt.nextEligibleAt
+      })
+
+      return {
+        records: baseRecords.map(function (record) {
+          return recordByDoi.get(InducedNetwork.normalizeDoi(record.doi)) || record
+        })
+      }
     }
   }
 }
@@ -730,6 +1047,7 @@ function openAlexInducedAdapter (runtime) {
       }
       if (Number.isFinite(data.meta?.count) && data.meta.count < data.results.length) throw inducedProtocolError('openalex_meta_count_mismatch', response.status)
       if (data.results.some(article => !article?.doi)) throw inducedProtocolError('openalex_returned_record_without_doi', response.status)
+      if (data.results.some(article => typeof article?.id !== 'string' || !article.id.trim())) throw inducedProtocolError('openalex_returned_record_without_id', response.status)
       const records = data.results.map(inducedOpenAlexRecord).filter(Boolean)
       const requested = new Set(chunk.items.map(InducedNetwork.normalizeDoi))
       if (records.some(record => !requested.has(record.doi))) throw inducedProtocolError('openalex_returned_unrequested_doi', response.status)
@@ -831,7 +1149,7 @@ function openAlexInducedAdapter (runtime) {
               finalRequestUrlLength,
               blocked: finalRequestUrlLength > 7500,
               warningCodes: finalRequestUrlLength > 7500 ? ['request_url_too_long'] : [],
-              candidateProviderIds: Array.from(new Set(candidates.map(record => record.providerId).filter(Boolean)))
+              candidateProviderIds: Array.from(new Set(candidates.map(record => record.providerId).filter(Boolean))).sort()
             }
           })
         })
@@ -859,6 +1177,7 @@ function openAlexInducedAdapter (runtime) {
               notFoundCount: 0
             }
           }
+          record.providerIdAliases = chunk.candidateProviderIds.filter(providerId => providerId !== record.providerId)
           return { httpStatus: response.status, records: [record], resolvedCount: 1, notFoundCount: 0 }
         },
         Object.assign({
@@ -990,6 +1309,10 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
       records.push({ doi, terminalStatus: 'retry_exhausted', lookupFailureReason: reason })
     })
   })
+  if (typeof adapter.resolveReferenceIncompleteness === 'function') {
+    const referenceResolution = await adapter.resolveReferenceIncompleteness(scheduler, records)
+    records = referenceResolution.records
+  }
   if (typeof adapter.resolveIdentityCollisions === 'function') {
     const identityResolution = await adapter.resolveIdentityCollisions(scheduler, records)
     records = identityResolution.records

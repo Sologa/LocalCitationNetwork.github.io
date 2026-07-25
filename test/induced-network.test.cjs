@@ -156,6 +156,18 @@ test('reconciles shuffled records by DOI, preserves unresolved nodes, and fails 
   assert.equal(reconciled.recordsByDoi['10.1000/a'], undefined)
 })
 
+test('fails provider aliases closed when one target identity is claimed by two DOI nodes', () => {
+  const reconciled = induced.reconcileProviderRecords(['10.1000/a', '10.1000/b'], [
+    { doi: '10.1000/a', providerId: 'W1', providerIdAliases: ['W2'] },
+    { doi: '10.1000/b', providerId: 'W2' }
+  ])
+  assert.equal(reconciled.lookupByDoi['10.1000/a'], 'identity_collision')
+  assert.equal(reconciled.lookupByDoi['10.1000/b'], 'identity_collision')
+  assert.equal(reconciled.recordsByDoi['10.1000/a'], undefined)
+  assert.equal(reconciled.recordsByDoi['10.1000/b'], undefined)
+  assert.ok(reconciled.warnings.includes('provider_id_collision:W2'))
+})
+
 test('induces only internal outbound edges, drops self/duplicate/external values, and preserves zero-degree nodes', () => {
   const model = induced.buildInputLedger(['10.1000/a', '10.1000/b', '10.1000/c'])
   const graph = induced.buildInputInducedGraph(model, [
@@ -194,6 +206,48 @@ test('distinguishes explicit empty and missing reference fields without coercing
   assert.equal(graph.nodes[0].referencesCount, 0)
   assert.equal(graph.nodes[1].referencesStatus, 'missing')
   assert.equal(graph.nodes[1].referencesCount, null)
+})
+
+test('rejects numeric or blank S2 paperId references instead of coercing them into internal edges', () => {
+  const graph = induced.buildInputInducedGraph(['10.1000/a', '10.1000/b'], [
+    {
+      doi: '10.1000/a',
+      provider: 'Semantic Scholar',
+      providerId: 'PA',
+      referenceIdentityKind: 'provider-id',
+      referenceFieldPresent: true,
+      outboundReferences: [{ paperId: 123 }, { paperId: ' ' }],
+      referenceCounts: { providerReported: 2 }
+    },
+    {
+      doi: '10.1000/b',
+      provider: 'Semantic Scholar',
+      providerId: '123',
+      referenceIdentityKind: 'provider-id',
+      referenceFieldPresent: true,
+      outboundReferences: [],
+      referenceCounts: { providerReported: 0 }
+    }
+  ])
+  assert.deepEqual(graph.edges, [])
+  assert.equal(graph.nodes[0].referencesStatus, 'partial')
+  assert.equal(graph.nodes[0].referenceCounts.usable, 0)
+  assert.equal(graph.nodes[0].referenceCounts.nullOrUnusableDropped, 2)
+})
+
+test('classifies zero returned or uncounted references as partial unless the provider reports a true zero', () => {
+  const graph = induced.buildInputInducedGraph(['10.1000/a', '10.1000/b', '10.1000/c', '10.1000/d'], [
+    { doi: '10.1000/a', providerId: 'A', referenceFieldPresent: true, outboundReferences: [], referenceCounts: { providerReported: 4 } },
+    { doi: '10.1000/b', providerId: 'B', referenceFieldPresent: true, outboundReferences: [], referenceCounts: { providerReported: 0 } },
+    { doi: '10.1000/c', providerId: 'C', referenceFieldPresent: true, outboundReferences: [], referenceCounts: {} },
+    { doi: '10.1000/d', providerId: 'D', referenceFieldPresent: true, outboundReferences: ['OUT'], referenceCounts: {} }
+  ])
+  assert.equal(graph.nodes[0].referencesStatus, 'partial')
+  assert.equal(graph.nodes[1].referencesStatus, 'empty')
+  assert.equal(graph.nodes[2].referencesStatus, 'partial')
+  assert.equal(graph.nodes[3].referencesStatus, 'partial')
+  assert.equal(graph.statusSummary.referencesPartial, 3)
+  assert.equal(graph.statusSummary.referencesEmpty, 1)
 })
 
 test('bounded scheduler keeps retrying 429 beyond the general attempt cap until success', async () => {

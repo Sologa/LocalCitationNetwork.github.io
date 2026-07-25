@@ -13,7 +13,7 @@
   const REFERENCE_STATUSES = new Set(['pending', 'available', 'empty', 'partial', 'missing', 'unavailable'])
   const PROVIDER_RUN_STATUSES = new Set(['idle', 'running', 'partial', 'complete', 'cancelled', 'failed', 'blocked_authorization'])
   const PROVIDER_RUN_KEYS = new Set(['runId', 'provider', 'scopeMode', 'status', 'requestCount', 'startedAt', 'finishedAt', 'adapterVersion', 'chunkSize', 'chunks', 'failedChunkIds', 'cancelledChunkIds', 'crossrefIdentityApproval', 'resumeAttemptCount'])
-  const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor', 'identityResolutionReceipts'])
+  const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor', 'identityResolutionReceipts', 'referenceRecoveryReceipts', 'recoveryStage', 'recoveryOffset'])
   const REQUEST_DESCRIPTOR_KEYS = new Set(['host', 'path', 'method', 'fieldNames', 'itemCount'])
   const PROVIDER_REQUEST_RULES = {
     'Semantic Scholar': {
@@ -365,10 +365,10 @@
 
     const doIsByProviderId = new Map()
     Object.keys(recordsByDoi).forEach(function (doi) {
-      const providerId = asNullableString(recordsByDoi[doi].providerId)
-      if (!providerId) return
-      if (!doIsByProviderId.has(providerId)) doIsByProviderId.set(providerId, [])
-      doIsByProviderId.get(providerId).push(doi)
+      providerIdentifiers(recordsByDoi[doi]).forEach(function (providerId) {
+        if (!doIsByProviderId.has(providerId)) doIsByProviderId.set(providerId, [])
+        doIsByProviderId.get(providerId).push(doi)
+      })
     })
     doIsByProviderId.forEach(function (dois, providerId) {
       if (dois.length < 2) return
@@ -383,20 +383,27 @@
     return { model, recordsByDoi, lookupByDoi, failureReasons, warnings }
   }
 
+  function providerIdentifiers (record) {
+    const identifiers = [asNullableString(record && record.providerId)]
+      .concat(Array.isArray(record && record.providerIdAliases) ? record.providerIdAliases.map(asNullableString) : [])
+      .filter(Boolean)
+    return Array.from(new Set(identifiers))
+  }
+
   function buildProviderIdMap (reconciled) {
     const providerIdToNodeId = new Map()
     const collisions = []
     Object.keys(reconciled.recordsByDoi || {}).forEach(function (doi) {
       if (reconciled.lookupByDoi[doi] !== 'resolved') return
-      const providerId = asNullableString(reconciled.recordsByDoi[doi].providerId)
-      if (!providerId) return
       const node = reconciled.model.nodes.find(function (candidate) { return candidate.doi === doi })
-      if (providerIdToNodeId.has(providerId) && providerIdToNodeId.get(providerId) !== node.id) {
-        collisions.push(providerId)
-        providerIdToNodeId.delete(providerId)
-      } else if (!collisions.includes(providerId)) {
-        providerIdToNodeId.set(providerId, node.id)
-      }
+      providerIdentifiers(reconciled.recordsByDoi[doi]).forEach(function (providerId) {
+        if (providerIdToNodeId.has(providerId) && providerIdToNodeId.get(providerId) !== node.id) {
+          collisions.push(providerId)
+          providerIdToNodeId.delete(providerId)
+        } else if (!collisions.includes(providerId)) {
+          providerIdToNodeId.set(providerId, node.id)
+        }
+      })
     })
     return { providerIdToNodeId, collisions }
   }
@@ -448,17 +455,28 @@
     return node
   }
 
-  function rawReferenceValue (reference) {
+  function rawReferenceValue (reference, referenceKind, provider) {
     if (reference === undefined || reference === null) return null
-    if (typeof reference === 'string' || typeof reference === 'number') return String(reference)
-    return asNullableString(reference.doi || reference.DOI || reference.paperId || reference.id || reference.workId)
+    if (referenceKind === 'doi') {
+      if (typeof reference === 'string') return reference.trim() || null
+      if (typeof reference !== 'object' || Array.isArray(reference)) return null
+      const doi = reference.doi ?? reference.DOI
+      return typeof doi === 'string' ? (doi.trim() || null) : null
+    }
+    if (typeof reference === 'string') return reference.trim() || null
+    if (typeof reference !== 'object' || Array.isArray(reference)) return null
+    const providerId = provider === 'Semantic Scholar'
+      ? reference.paperId
+      : (reference.paperId ?? reference.id ?? reference.workId)
+    return typeof providerId === 'string' ? (providerId.trim() || null) : null
   }
 
   function classifyReferencesStatus (node) {
     if (node.lookupStatus !== 'resolved') return 'unavailable'
     const counts = node.referenceCounts
     if (counts.entriesReturned === null) return 'missing'
-    if (counts.entriesReturned === 0) return 'empty'
+    if (counts.providerReported === null) return 'partial'
+    if (counts.entriesReturned === 0) return counts.providerReported === 0 ? 'empty' : 'partial'
     if ((counts.nullOrUnusableDropped || 0) > 0) return 'partial'
     if (counts.providerReported !== null && counts.usable !== null && counts.providerReported !== counts.usable) return 'partial'
     return 'available'
@@ -568,7 +586,7 @@
       const seenInternalTargets = new Set()
       const referenceKind = record.referenceIdentityKind || settings.referenceIdentityKind || 'provider-id'
       outboundReferences.forEach(function (rawReference) {
-        const value = rawReferenceValue(rawReference)
+        const value = rawReferenceValue(rawReference, referenceKind, record.provider)
         if (!value) {
           counts.nullOrUnusableDropped++
           return
@@ -678,7 +696,7 @@
   function newChunkReceipt (item, index) {
     const descriptor = item && typeof item === 'object' ? item : { items: [item] }
     const itemCount = Array.isArray(descriptor.items) ? descriptor.items.length : 1
-    return {
+    const receipt = {
       chunkId: descriptor.chunkId || 'chunk-' + (index + 1),
       inputStart: descriptor.inputStart === undefined ? null : descriptor.inputStart,
       inputEnd: descriptor.inputEnd === undefined ? null : descriptor.inputEnd,
@@ -697,6 +715,9 @@
       warningCodes: Array.isArray(descriptor.warningCodes) ? descriptor.warningCodes.slice() : [],
       requestDescriptor: descriptor.requestDescriptor || null
     }
+    if (descriptor.recoveryStage !== undefined) receipt.recoveryStage = descriptor.recoveryStage
+    if (descriptor.recoveryOffset !== undefined) receipt.recoveryOffset = descriptor.recoveryOffset
+    return receipt
   }
 
   async function runBoundedScheduler (items, execute, options) {
@@ -894,7 +915,7 @@
     Object.keys(receipt).forEach(function (key) {
       if (!CHUNK_RECEIPT_KEYS.has(key) || receipt[key] === undefined) return
       if (key === 'requestDescriptor') clean[key] = sanitizeRequestDescriptor(receipt[key])
-      else if (key === 'identityResolutionReceipts' && Array.isArray(receipt[key])) clean[key] = receipt[key].map(sanitizeChunkReceipt)
+      else if ((key === 'identityResolutionReceipts' || key === 'referenceRecoveryReceipts') && Array.isArray(receipt[key])) clean[key] = receipt[key].map(sanitizeChunkReceipt)
       else clean[key] = sanitizeGraphValue(receipt[key])
     })
     return clean
@@ -903,7 +924,9 @@
   function countRequestAttempts (receipts) {
     return (Array.isArray(receipts) ? receipts : []).reduce(function (sum, receipt) {
       const ownAttempts = Number.isInteger(receipt && receipt.attemptCount) && receipt.attemptCount >= 0 ? receipt.attemptCount : 0
-      return sum + ownAttempts + countRequestAttempts(receipt && receipt.identityResolutionReceipts)
+      return sum + ownAttempts +
+        countRequestAttempts(receipt && receipt.identityResolutionReceipts) +
+        countRequestAttempts(receipt && receipt.referenceRecoveryReceipts)
     }, 0)
   }
 
@@ -933,7 +956,14 @@
       return value
     }
     const clean = stripSensitiveIdentityFields(graph)
-    if (clean && typeof clean === 'object') clean.providerRun = sanitizeProviderRun(clean.providerRun)
+    if (clean && typeof clean === 'object') {
+      clean.providerRun = sanitizeProviderRun(clean.providerRun)
+      if (Array.isArray(clean.seedArticles)) {
+        clean.seedArticles.forEach(function (node) {
+          if (node && typeof node === 'object' && !Array.isArray(node)) delete node.providerIdAliases
+        })
+      }
+    }
     return clean
   }
 
@@ -1015,6 +1045,126 @@
     const primaryChunkIds = new Set()
     let allAttemptCountsValid = true
 
+    function validateReferenceRecoveryReceipts (receipt) {
+      const recoveryReceipts = receipt.referenceRecoveryReceipts
+      if (recoveryReceipts === undefined) return
+      if (!Array.isArray(recoveryReceipts)) {
+        errors.push('referenceRecoveryReceipts must be an array')
+        return
+      }
+      if (providerRun.provider !== 'Semantic Scholar') errors.push('referenceRecoveryReceipts are only valid for Semantic Scholar')
+      if (recoveryReceipts.length && (!Array.isArray(receipt.warningCodes) || !receipt.warningCodes.includes('s2_reference_recovery'))) {
+        errors.push('Semantic Scholar recovery parent requires the recovery warning')
+      }
+      const parentPositions = new Set(Array.isArray(receipt.inputPositions) ? receipt.inputPositions : [])
+      const recoveryStateByPosition = new Map()
+      recoveryReceipts.forEach(function (recoveryReceipt) {
+        if (!recoveryReceipt || typeof recoveryReceipt !== 'object' || Array.isArray(recoveryReceipt)) {
+          errors.push('reference recovery receipt must be an object')
+          return
+        }
+        if (!hasOnlyAllowedKeys(recoveryReceipt, CHUNK_RECEIPT_KEYS)) errors.push('reference recovery receipt contains unsupported or sensitive fields')
+        if (recoveryReceipt.identityResolutionReceipts !== undefined || recoveryReceipt.referenceRecoveryReceipts !== undefined) errors.push('reference recovery receipts cannot be nested')
+        if (typeof recoveryReceipt.chunkId !== 'string' || !recoveryReceipt.chunkId) errors.push('reference recovery receipt chunkId must be a non-empty string')
+        else if (chunkIds.has(recoveryReceipt.chunkId)) errors.push('chunk receipt chunkId must be unique')
+        else chunkIds.add(recoveryReceipt.chunkId)
+        if (!TERMINAL_CHUNK_STATUSES.has(recoveryReceipt.status)) errors.push('reference recovery receipt must be terminal')
+        if (!Number.isInteger(recoveryReceipt.attemptCount) || recoveryReceipt.attemptCount < 0) {
+          allAttemptCountsValid = false
+          errors.push('reference recovery receipt attemptCount must be a non-negative integer')
+        }
+        if (recoveryReceipt.status !== 'cancelled' && recoveryReceipt.attemptCount < 1) errors.push('non-cancelled reference recovery receipts require at least one attempt')
+        if (recoveryReceipt.httpStatus !== undefined && recoveryReceipt.httpStatus !== null && (!Number.isInteger(recoveryReceipt.httpStatus) || recoveryReceipt.httpStatus < 100 || recoveryReceipt.httpStatus > 599)) errors.push('reference recovery receipt httpStatus must be an HTTP status integer or null')
+        if (['succeeded', 'partial'].includes(recoveryReceipt.status) && !(Number.isInteger(recoveryReceipt.httpStatus) && recoveryReceipt.httpStatus >= 200 && recoveryReceipt.httpStatus <= 299)) errors.push('succeeded or partial reference recovery receipts require HTTP 2xx')
+        if (recoveryReceipt.retryAfterMs !== undefined && recoveryReceipt.retryAfterMs !== null && (!Number.isInteger(recoveryReceipt.retryAfterMs) || recoveryReceipt.retryAfterMs < 0)) errors.push('reference recovery receipt retryAfterMs must be a non-negative integer or null')
+        if (recoveryReceipt.nextEligibleAt !== undefined && recoveryReceipt.nextEligibleAt !== null) {
+          const eligibleAt = typeof recoveryReceipt.nextEligibleAt === 'string' ? Date.parse(recoveryReceipt.nextEligibleAt) : NaN
+          if (Number.isNaN(eligibleAt) || new Date(eligibleAt).toISOString() !== recoveryReceipt.nextEligibleAt) errors.push('reference recovery receipt nextEligibleAt must be a canonical ISO timestamp or null')
+        }
+        if (!Number.isInteger(recoveryReceipt.resolvedCount) || recoveryReceipt.resolvedCount < 0) errors.push('reference recovery receipt resolvedCount must be a non-negative integer')
+        if (!Number.isInteger(recoveryReceipt.notFoundCount) || recoveryReceipt.notFoundCount < 0) errors.push('reference recovery receipt notFoundCount must be a non-negative integer')
+        if (Number.isInteger(recoveryReceipt.resolvedCount) && Number.isInteger(recoveryReceipt.notFoundCount) && Number.isInteger(recoveryReceipt.itemCount) && recoveryReceipt.resolvedCount + recoveryReceipt.notFoundCount > recoveryReceipt.itemCount) errors.push('reference recovery receipt result counts cannot exceed itemCount')
+        if (!Array.isArray(recoveryReceipt.warningCodes) || recoveryReceipt.warningCodes.some(function (warningCode) { return typeof warningCode !== 'string' || !warningCode })) errors.push('reference recovery receipt warningCodes must be an array of non-empty strings')
+        else if (new Set(recoveryReceipt.warningCodes).size !== recoveryReceipt.warningCodes.length) errors.push('reference recovery receipt warningCodes must be unique')
+        if (recoveryReceipt.splitReason !== undefined && recoveryReceipt.splitReason !== null) errors.push('reference recovery receipt splitReason must be null')
+        if (recoveryReceipt.finalRequestUrlLength !== undefined && recoveryReceipt.finalRequestUrlLength !== null && (!Number.isInteger(recoveryReceipt.finalRequestUrlLength) || recoveryReceipt.finalRequestUrlLength < 0)) errors.push('reference recovery receipt finalRequestUrlLength must be a non-negative integer or null')
+        if (!Array.isArray(recoveryReceipt.resumedFromChunkIds) || recoveryReceipt.resumedFromChunkIds.length) errors.push('reference recovery receipt cannot supersede a primary receipt')
+
+        const recoveryPositions = recoveryReceipt.inputPositions
+        let positionsValid = Array.isArray(recoveryPositions) && recoveryPositions.length > 0
+        let previousPosition = 0
+        ;(Array.isArray(recoveryPositions) ? recoveryPositions : []).forEach(function (position) {
+          if (!Number.isInteger(position) || !parentPositions.has(position) || position <= previousPosition) positionsValid = false
+          previousPosition = position
+        })
+        if (!positionsValid) errors.push('reference recovery receipt inputPositions must be ordered, unique, and within the parent')
+        if (!Number.isInteger(recoveryReceipt.itemCount) || recoveryReceipt.itemCount !== recoveryPositions?.length) errors.push('reference recovery receipt itemCount must match inputPositions')
+        if (recoveryPositions?.length && (recoveryReceipt.inputStart !== recoveryPositions[0] || recoveryReceipt.inputEnd !== recoveryPositions[recoveryPositions.length - 1])) errors.push('reference recovery receipt bounds must match inputPositions')
+
+        const stage = recoveryReceipt.recoveryStage
+        if (!['batch', 'singleton_batch', 'references_page'].includes(stage)) errors.push('reference recovery receipt stage is invalid')
+        const recoveryDescriptor = recoveryReceipt.requestDescriptor
+        if (!recoveryDescriptor || typeof recoveryDescriptor !== 'object' || Array.isArray(recoveryDescriptor)) {
+          errors.push('reference recovery receipt requestDescriptor must be an object')
+          return
+        }
+        if (!hasOnlyAllowedKeys(recoveryDescriptor, REQUEST_DESCRIPTOR_KEYS)) errors.push('reference recovery requestDescriptor contains unsupported or sensitive fields')
+        if (recoveryDescriptor.host !== 'api.semanticscholar.org') errors.push('reference recovery requestDescriptor host must be Semantic Scholar')
+        if (!Array.isArray(recoveryDescriptor.fieldNames) || recoveryDescriptor.fieldNames.some(function (fieldName) { return typeof fieldName !== 'string' })) errors.push('reference recovery requestDescriptor fieldNames must be a string array')
+        if (recoveryDescriptor.itemCount !== recoveryReceipt.itemCount) errors.push('reference recovery requestDescriptor itemCount must match receipt')
+        if (stage === 'batch' || stage === 'singleton_batch') {
+          if (recoveryDescriptor.path !== '/graph/v1/paper/batch' || recoveryDescriptor.method !== 'POST') errors.push('reference recovery batch endpoint is invalid')
+          if (!sameArray(recoveryDescriptor.fieldNames, PROVIDER_REQUEST_RULES['Semantic Scholar'].fieldNames)) errors.push('reference recovery batch fields must exactly match Semantic Scholar fields')
+          if (recoveryReceipt.itemCount > 500 || (stage === 'batch' && recoveryReceipt.itemCount < 2) || (stage === 'singleton_batch' && recoveryReceipt.itemCount !== 1)) errors.push('reference recovery batch size is invalid')
+          if (recoveryReceipt.recoveryOffset !== undefined && recoveryReceipt.recoveryOffset !== null) errors.push('reference recovery batch offset must be null')
+        }
+        if (stage === 'references_page') {
+          if (recoveryDescriptor.method !== 'GET' || !/^\/graph\/v1\/paper\/[^/]+\/references$/.test(recoveryDescriptor.path)) errors.push('reference recovery page endpoint is invalid')
+          if (!sameArray(recoveryDescriptor.fieldNames, ['paperId'])) errors.push('reference recovery page fields must be paperId')
+          if (recoveryReceipt.itemCount !== 1) errors.push('reference recovery page must map to one input')
+          if (!Number.isInteger(recoveryReceipt.recoveryOffset) || recoveryReceipt.recoveryOffset < 0) errors.push('reference recovery page offset must be a non-negative integer')
+        }
+
+        if (positionsValid && ['batch', 'singleton_batch', 'references_page'].includes(stage)) {
+          recoveryPositions.forEach(function (position) {
+            const state = recoveryStateByPosition.get(position) || {
+              batchSeen: false,
+              singletonSeen: false,
+              pageOffsets: []
+            }
+            if (stage === 'batch') {
+              if (state.batchSeen) errors.push('reference recovery batch input positions must be unique within a parent')
+              if (state.singletonSeen || state.pageOffsets.length) errors.push('reference recovery stages must be ordered per input position')
+              state.batchSeen = true
+            } else if (stage === 'singleton_batch') {
+              if (state.singletonSeen) errors.push('reference recovery singleton input positions must be unique within a parent')
+              if (state.pageOffsets.length) errors.push('reference recovery stages must be ordered per input position')
+              state.singletonSeen = true
+            } else {
+              if (!state.singletonSeen) errors.push('reference recovery page requires an earlier singleton batch for the same input position')
+              if (Number.isInteger(recoveryReceipt.recoveryOffset) && recoveryReceipt.recoveryOffset >= 0) {
+                const priorOffset = state.pageOffsets[state.pageOffsets.length - 1]
+                if ((!state.pageOffsets.length && recoveryReceipt.recoveryOffset !== 0) ||
+                    (state.pageOffsets.length && recoveryReceipt.recoveryOffset <= priorOffset)) {
+                  errors.push('reference recovery page offsets must start at zero and increase uniquely per input position')
+                }
+                state.pageOffsets.push(recoveryReceipt.recoveryOffset)
+              }
+            }
+            recoveryStateByPosition.set(position, state)
+          })
+        }
+      })
+      if (recoveryReceipts.length) {
+        let expectedParentStatus = 'succeeded'
+        if (recoveryReceipts.some(function (child) { return child && child.status === 'cancelled' })) expectedParentStatus = 'cancelled'
+        else if (recoveryReceipts.some(function (child) { return child && child.status === 'failed_terminal' })) expectedParentStatus = 'failed_terminal'
+        else if (recoveryReceipts.some(function (child) { return child && child.status === 'retry_exhausted' })) expectedParentStatus = 'retry_exhausted'
+        else if (recoveryReceipts.some(function (child) { return child && child.status === 'partial' }) || (Array.isArray(receipt.warningCodes) && receipt.warningCodes.includes('s2_reference_recovery_incomplete'))) expectedParentStatus = 'partial'
+        if (receipt.status !== expectedParentStatus) errors.push('primary chunk status must reflect reference recovery receipts')
+      }
+    }
+
     chunks.forEach(function (receipt) {
       if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
         errors.push('chunk receipt must be an object')
@@ -1029,6 +1179,7 @@
         primaryChunkIds.add(receipt.chunkId)
       }
       if (!CHUNK_STATUSES.has(receipt.status)) errors.push('chunk receipt status is invalid')
+      if (receipt.recoveryStage !== undefined || receipt.recoveryOffset !== undefined) errors.push('primary chunk receipt cannot declare a recovery stage or offset')
       if (terminalRun && !TERMINAL_CHUNK_STATUSES.has(receipt.status)) errors.push('terminal providerRun cannot contain pending or in-flight chunks')
       if (receipt.httpStatus !== undefined && receipt.httpStatus !== null && (!Number.isInteger(receipt.httpStatus) || receipt.httpStatus < 100 || receipt.httpStatus > 599)) errors.push('chunk receipt httpStatus must be an HTTP status integer or null')
       if (['succeeded', 'partial'].includes(receipt.status) && !(Number.isInteger(receipt.httpStatus) && receipt.httpStatus >= 200 && receipt.httpStatus <= 299)) errors.push('succeeded or partial chunk receipts require HTTP 2xx')
@@ -1110,6 +1261,8 @@
           }
           if (!hasOnlyAllowedKeys(identityReceipt, CHUNK_RECEIPT_KEYS)) errors.push('identity resolution receipt contains unsupported or sensitive fields')
           if (identityReceipt.identityResolutionReceipts !== undefined && (!Array.isArray(identityReceipt.identityResolutionReceipts) || identityReceipt.identityResolutionReceipts.length)) errors.push('identity resolution receipts cannot be nested')
+          if (identityReceipt.referenceRecoveryReceipts !== undefined) errors.push('identity resolution receipts cannot contain reference recovery receipts')
+          if (identityReceipt.recoveryStage !== undefined || identityReceipt.recoveryOffset !== undefined) errors.push('identity resolution receipt cannot declare a recovery stage or offset')
           if (typeof identityReceipt.chunkId !== 'string' || !identityReceipt.chunkId) errors.push('identity resolution receipt chunkId must be a non-empty string')
           else if (chunkIds.has(identityReceipt.chunkId)) errors.push('chunk receipt chunkId must be unique')
           else chunkIds.add(identityReceipt.chunkId)
@@ -1169,6 +1322,7 @@
           if (receipt.status !== expectedParentStatus) errors.push('primary chunk status must reflect identity resolution receipts')
         }
       }
+      validateReferenceRecoveryReceipts(receipt)
     })
 
     const receiptById = new Map(chunks.filter(function (receipt) {
@@ -1282,6 +1436,7 @@
     const inputOrderById = new Map(nodes.map(function (node) { return [node && node.id, node && node.inputOrder] }))
     nodes.forEach(function (node, index) {
       const expected = model && model.nodes[index]
+      if (node && own(node, 'providerIdAliases')) errors.push('providerIdAliases must not be persisted on graph nodes')
       if (!node || node.id !== 'doi:' + node.doi) errors.push('node has invalid canonical DOI identity')
       if (ids.has(node && node.id)) errors.push('duplicate node identity')
       ids.add(node && node.id)

@@ -95,13 +95,384 @@ test('S2 induced adapter plans 500 + 304 chunks and has a receipt without an API
   })
   const chunks = adapter.buildChunks(nodes(804))
   assert.deepEqual(chunks.map(chunk => chunk.items.length), [500, 304])
-  assert.equal(adapter.minIntervalMs, 1000)
+  assert.equal(adapter.minIntervalMs, 1100)
   assert.equal(JSON.stringify(chunks).includes('fixture-s2-key'), false)
   await adapter.execute(chunks[0])
   assert.equal(calls.length, 1)
   assert.equal(calls[0].init.method, 'POST')
   assert.equal(JSON.parse(calls[0].init.body).ids.length, 500)
   assert.equal(calls[0].init.signal, controller.signal)
+})
+
+test('S2 positional reconciliation accepts a missing returned DOI but rejects a conflicting returned DOI', async () => {
+  const { getAdapter } = loadAdapterSurface()
+  const baseArticle = {
+    paperId: 'PA',
+    title: 'A',
+    authors: [],
+    year: 2020,
+    referenceCount: 0,
+    references: []
+  }
+  const missingDoiAdapter = getAdapter('Semantic Scholar', {
+    fetchImpl: async () => jsonResponse([Object.assign({}, baseArticle, { externalIds: {} })])
+  })
+  const chunk = missingDoiAdapter.buildChunks(nodes(1))[0]
+  const missingDoiResult = await missingDoiAdapter.execute(chunk)
+  assert.equal(missingDoiResult.records[0].doi, '10.1234/item-1')
+
+  const conflictingDoiAdapter = getAdapter('Semantic Scholar', {
+    fetchImpl: async () => jsonResponse([Object.assign({}, baseArticle, { externalIds: { DOI: '10.1234/other' } })])
+  })
+  await assert.rejects(
+    conflictingDoiAdapter.execute(conflictingDoiAdapter.buildChunks(nodes(1))[0]),
+    /semantic_scholar_batch_positional_doi_mismatch/
+  )
+})
+
+test('S2 recovers only incomplete DOI records and records batch, singleton, and paginated receipts', async () => {
+  let clock = 0
+  const calls = []
+  const runtime = {
+    semanticScholarAPIKey: 'fixture-s2-key',
+    fetchImpl: async (url, init) => {
+      const parsed = new URL(url)
+      calls.push({
+        method: init.method || 'GET',
+        path: parsed.pathname,
+        startedAt: clock,
+        ids: init.body ? JSON.parse(init.body).ids : null
+      })
+      if (parsed.pathname.endsWith('/references')) {
+        return jsonResponse({
+          data: [
+            { citedPaper: { paperId: 'PB' } },
+            { citedPaper: { paperId: 'OUTSIDE' } }
+          ],
+          next: null
+        })
+      }
+      const ids = JSON.parse(init.body).ids
+      if (calls.length === 1) {
+        return jsonResponse([
+          {
+            paperId: 'PA',
+            externalIds: {},
+            title: 'A',
+            authors: [],
+            year: 2020,
+            referenceCount: 2,
+            references: []
+          },
+          {
+            paperId: 'PB',
+            externalIds: { DOI: '10.1000/b' },
+            title: 'B',
+            authors: [],
+            year: 2020,
+            referenceCount: 0,
+            references: []
+          },
+          {
+            paperId: 'PC',
+            externalIds: { DOI: '10.1000/c' },
+            title: 'C',
+            authors: [],
+            year: 2020,
+            referenceCount: 1,
+            references: []
+          }
+        ])
+      }
+      return jsonResponse(ids.map(id => id.endsWith('/a')
+        ? {
+            paperId: 'PA',
+            externalIds: { DOI: '10.1000/a' },
+            title: 'A',
+            authors: [],
+            year: 2020,
+            referenceCount: 2,
+            references: ids.length === 1 ? [{ paperId: 'PB' }] : []
+          }
+        : {
+            paperId: 'PC',
+            externalIds: { DOI: '10.1000/c' },
+            title: 'C',
+            authors: [],
+            year: 2020,
+            referenceCount: 1,
+            references: ids.length === 1 ? [{ paperId: 'OUTSIDE' }] : []
+          }))
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a', '10.1000/b', '10.1000/c'])
+  const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
+  assert.equal(run.providerRun.adapterVersion, 'input-induced-v2')
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.requestCount, 5)
+  assert.deepEqual(calls.map(call => call.startedAt), [0, 1100, 2200, 3300, 4400])
+  assert.equal(calls[1].ids.join(','), 'DOI:10.1000/a,DOI:10.1000/c')
+  assert.equal(calls[2].ids.join(','), 'DOI:10.1000/a')
+  assert.equal(calls[3].ids.join(','), 'DOI:10.1000/c')
+  assert.equal(calls.some(call => call.ids?.includes('DOI:10.1000/b') && call.startedAt > 0), false)
+  const recoveryReceipts = run.providerRun.chunks[0].referenceRecoveryReceipts
+  assert.equal(recoveryReceipts.map(receipt => receipt.recoveryStage).join(','), 'batch,singleton_batch,singleton_batch,references_page')
+  assert.equal(recoveryReceipts.map(receipt => receipt.attemptCount).join(','), '1,1,1,1')
+  assert.equal(recoveryReceipts[3].recoveryOffset, 0)
+  assert.equal(recoveryReceipts[3].requestDescriptor.path, '/graph/v1/paper/PA/references')
+
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.deepEqual(built.edges, [{ source: 'doi:10.1000/a', target: 'doi:10.1000/b' }])
+  assert.equal(built.seedArticles[0].referencesStatus, 'available')
+  assert.equal(built.seedArticles[1].referencesStatus, 'empty')
+  assert.equal(built.seedArticles[2].referencesStatus, 'available')
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'Semantic Scholar',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, run.providerRun, { scopeMode: 'input-induced' })
+  }
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
+  assert.equal(InducedNetwork.migrateGraph(graph).providerRun.chunks[0].referenceRecoveryReceipts.length, 4)
+
+  const duplicateSingleton = structuredClone(graph)
+  const duplicatedSingletonReceipt = structuredClone(duplicateSingleton.providerRun.chunks[0].referenceRecoveryReceipts[1])
+  duplicatedSingletonReceipt.chunkId += '-duplicate'
+  duplicateSingleton.providerRun.chunks[0].referenceRecoveryReceipts.splice(2, 0, duplicatedSingletonReceipt)
+  duplicateSingleton.providerRun.requestCount = InducedNetwork.countRequestAttempts(duplicateSingleton.providerRun.chunks)
+  assert.ok(InducedNetwork.validateInputInducedGraph(duplicateSingleton).errors.includes('reference recovery singleton input positions must be unique within a parent'))
+
+  const duplicateBatch = structuredClone(graph)
+  const duplicatedBatchReceipt = structuredClone(duplicateBatch.providerRun.chunks[0].referenceRecoveryReceipts[0])
+  duplicatedBatchReceipt.chunkId += '-duplicate'
+  duplicateBatch.providerRun.chunks[0].referenceRecoveryReceipts.splice(1, 0, duplicatedBatchReceipt)
+  duplicateBatch.providerRun.requestCount = InducedNetwork.countRequestAttempts(duplicateBatch.providerRun.chunks)
+  assert.ok(InducedNetwork.validateInputInducedGraph(duplicateBatch).errors.includes('reference recovery batch input positions must be unique within a parent'))
+
+  const outOfOrderPage = structuredClone(graph)
+  const pageReceipt = outOfOrderPage.providerRun.chunks[0].referenceRecoveryReceipts.pop()
+  outOfOrderPage.providerRun.chunks[0].referenceRecoveryReceipts.splice(1, 0, pageReceipt)
+  assert.ok(InducedNetwork.validateInputInducedGraph(outOfOrderPage).errors.includes('reference recovery page requires an earlier singleton batch for the same input position'))
+  assert.ok(InducedNetwork.validateInputInducedGraph(outOfOrderPage).errors.includes('reference recovery stages must be ordered per input position'))
+
+  const duplicatePageOffset = structuredClone(graph)
+  const duplicatedPageReceipt = structuredClone(duplicatePageOffset.providerRun.chunks[0].referenceRecoveryReceipts.at(-1))
+  duplicatedPageReceipt.chunkId += '-duplicate'
+  duplicatePageOffset.providerRun.chunks[0].referenceRecoveryReceipts.push(duplicatedPageReceipt)
+  duplicatePageOffset.providerRun.requestCount = InducedNetwork.countRequestAttempts(duplicatePageOffset.providerRun.chunks)
+  assert.ok(InducedNetwork.validateInputInducedGraph(duplicatePageOffset).errors.includes('reference recovery page offsets must start at zero and increase uniquely per input position'))
+
+  const oneItemBatch = structuredClone(graph)
+  oneItemBatch.providerRun.chunks[0].referenceRecoveryReceipts[1].recoveryStage = 'batch'
+  assert.ok(InducedNetwork.validateInputInducedGraph(oneItemBatch).errors.includes('reference recovery batch size is invalid'))
+})
+
+test('S2 keeps a resolved paper partial when every recovery route still returns zero references', async () => {
+  let clock = 0
+  let calls = 0
+  const runtime = {
+    semanticScholarAPIKey: 'fixture-s2-key',
+    fetchImpl: async (url, init) => {
+      calls++
+      if (new URL(url).pathname.endsWith('/references')) return jsonResponse({ data: null, next: null })
+      return jsonResponse([{
+        paperId: 'PA',
+        externalIds: { DOI: '10.1000/a' },
+        title: 'A',
+        authors: [],
+        year: 2020,
+        referenceCount: 3,
+        references: null
+      }])
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(calls, 3)
+  assert.equal(run.providerRun.status, 'partial')
+  assert.equal(run.providerRun.chunks[0].status, 'partial')
+  assert.ok(run.providerRun.chunks[0].warningCodes.includes('s2_reference_recovery_incomplete'))
+  assert.equal(built.seedArticles[0].lookupStatus, 'resolved')
+  assert.equal(built.seedArticles[0].referencesStatus, 'partial')
+  assert.equal(built.seedArticles[0].referenceCounts.providerReported, 3)
+  assert.equal(built.seedArticles[0].referenceCounts.entriesReturned, 0)
+})
+
+test('S2 paginates the dedicated references endpoint without summing overlapping batch observations', async () => {
+  let calls = 0
+  const runtime = {
+    semanticScholarAPIKey: 'fixture-s2-key',
+    fetchImpl: async (url, init) => {
+      calls++
+      const parsed = new URL(url)
+      if (parsed.pathname.endsWith('/references')) {
+        const offset = Number(parsed.searchParams.get('offset'))
+        return offset === 0
+          ? jsonResponse({ data: [{ citedPaper: { paperId: 'P1' } }], next: 1 })
+          : jsonResponse({ data: [{ citedPaper: { paperId: 'P2' } }], next: null })
+      }
+      return jsonResponse([{
+        paperId: 'PA',
+        externalIds: { DOI: '10.1000/a' },
+        title: 'A',
+        authors: [],
+        year: 2020,
+        referenceCount: 2,
+        references: []
+      }])
+    },
+    schedulerOptions: {
+      now: () => 0,
+      random: () => 0,
+      sleep: async () => {}
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  const recoveryReceipts = run.providerRun.chunks[0].referenceRecoveryReceipts
+  assert.equal(calls, 4)
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(recoveryReceipts.map(receipt => receipt.recoveryStage).join(','), 'singleton_batch,references_page,references_page')
+  assert.equal(recoveryReceipts.map(receipt => receipt.recoveryOffset).filter(Number.isInteger).join(','), '0,1')
+  assert.equal(built.seedArticles[0].referencesStatus, 'available')
+  assert.equal(built.seedArticles[0].referenceCounts.entriesReturned, 2)
+  assert.equal(built.seedArticles[0].referenceCounts.externalDropped, 2)
+})
+
+test('S2 cancellation during recovery pacing preserves the initial record and cancels the parent receipt', async () => {
+  let calls = 0
+  const controller = new AbortController()
+  const runtime = {
+    semanticScholarAPIKey: 'fixture-s2-key',
+    signal: controller.signal,
+    fetchImpl: async () => {
+      calls++
+      return jsonResponse([{
+        paperId: 'PA',
+        externalIds: { DOI: '10.1000/a' },
+        title: 'A',
+        authors: [],
+        year: 2020,
+        referenceCount: 2,
+        references: []
+      }])
+    },
+    schedulerOptions: {
+      now: () => 0,
+      random: () => 0,
+      sleep: async () => { controller.abort() }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(calls, 1)
+  assert.equal(run.providerRun.status, 'cancelled')
+  assert.equal(run.providerRun.requestCount, 1)
+  assert.equal(run.providerRun.chunks[0].status, 'cancelled')
+  assert.equal(run.providerRun.chunks[0].referenceRecoveryReceipts[0].status, 'cancelled')
+  assert.equal(run.providerRun.chunks[0].referenceRecoveryReceipts[0].attemptCount, 0)
+  assert.equal(built.seedArticles[0].lookupStatus, 'resolved')
+  assert.equal(built.seedArticles[0].referencesStatus, 'partial')
+})
+
+test('S2 does not requery a count-complete list solely because inaccessible identities stay null', async () => {
+  let calls = 0
+  const runtime = {
+    semanticScholarAPIKey: 'fixture-s2-key',
+    fetchImpl: async () => {
+      calls++
+      return jsonResponse([
+        {
+          paperId: 'PA',
+          externalIds: { DOI: '10.1000/a' },
+          title: 'A',
+          authors: [],
+          year: 2020,
+          referenceCount: 2,
+          references: [{ paperId: 'PB' }, { paperId: null }]
+        },
+        {
+          paperId: 'PB',
+          externalIds: { DOI: '10.1000/b' },
+          title: 'B',
+          authors: [],
+          year: 2020,
+          referenceCount: 0,
+          references: []
+        }
+      ])
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a', '10.1000/b'])
+  const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(calls, 1)
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.chunks[0].referenceRecoveryReceipts, undefined)
+  assert.equal(built.seedArticles[0].referencesStatus, 'partial')
+  assert.equal(built.seedArticles[0].referenceCounts.entriesReturned, 2)
+  assert.equal(built.seedArticles[0].referenceCounts.usable, 1)
+  assert.deepEqual(built.edges, [{ source: 'doi:10.1000/a', target: 'doi:10.1000/b' }])
+})
+
+test('S2 fails closed when a recovery response changes the provider paper identity', async () => {
+  let calls = 0
+  const runtime = {
+    semanticScholarAPIKey: 'fixture-s2-key',
+    fetchImpl: async () => {
+      calls++
+      return jsonResponse([{
+        paperId: calls === 1 ? 'PA' : 'P-CHANGED',
+        externalIds: { DOI: '10.1000/a' },
+        title: 'A',
+        authors: [],
+        year: 2020,
+        referenceCount: 1,
+        references: calls === 1 ? [] : [{ paperId: 'OUTSIDE' }]
+      }])
+    },
+    schedulerOptions: {
+      now: () => 0,
+      random: () => 0,
+      sleep: async () => {}
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(calls, 2)
+  assert.equal(run.providerRun.status, 'partial')
+  assert.equal(run.providerRun.chunks[0].status, 'partial')
+  assert.equal(run.providerRun.chunks[0].referenceRecoveryReceipts[0].status, 'partial')
+  assert.ok(run.providerRun.chunks[0].referenceRecoveryReceipts[0].warningCodes.includes('s2_provider_id_conflict'))
+  assert.equal(built.seedArticles[0].lookupStatus, 'identity_collision')
+  assert.equal(built.seedArticles[0].lookupFailureReason, 'semantic_scholar_provider_id_changed_during_recovery')
 })
 
 test('OpenAlex induced adapter uses encoded DOI OR batches, runtime-only auth, and never a cites expansion', async () => {
@@ -141,7 +512,10 @@ test('OpenAlex resolves a duplicate DOI through the exact same-provider route an
           results: [
             openAlexWork('W1', '10.1000/a', 'A duplicate'),
             openAlexWork('W2', '10.1000/a', 'A canonical'),
-            openAlexWork('W3', '10.1000/b', 'B')
+            Object.assign(openAlexWork('W3', '10.1000/b', 'B'), {
+              referenced_works: ['https://openalex.org/W1'],
+              referenced_works_count: 1
+            })
           ]
         })
       }
@@ -177,6 +551,7 @@ test('OpenAlex resolves a duplicate DOI through the exact same-provider route an
   assert.ok(run.providerRun.chunks[0].identityResolutionReceipts[0].finalRequestUrlLength <= 7500)
   assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].requestDescriptor.path, '/works/https%3A%2F%2Fdoi.org%2F10.1000%2Fa')
   assert.equal(run.records.map(record => record.providerId).sort().join(','), 'W2,W3')
+  assert.equal(run.records.find(record => record.providerId === 'W2').providerIdAliases.join(','), 'W1')
 
   const built = InducedNetwork.buildInputInducedGraph(model, run.records)
   const graph = {
@@ -193,8 +568,17 @@ test('OpenAlex resolves a duplicate DOI through the exact same-provider route an
     providerRun: Object.assign({}, run.providerRun, { scopeMode: 'input-induced' })
   }
   assert.equal(built.statusSummary.identityCollision, 0)
+  assert.deepEqual(built.edges, [{ source: 'doi:10.1000/b', target: 'doi:10.1000/a' }])
+  assert.equal(built.seedArticles[0].providerId, 'W2')
+  assert.equal(built.seedArticles[0].title, 'A canonical')
+  assert.equal(Object.hasOwn(built.seedArticles[0], 'providerIdAliases'), false)
   assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
   assert.equal(JSON.stringify(InducedNetwork.migrateGraph(graph)).includes('fixture-oa-key'), false)
+
+  const persistedAlias = structuredClone(graph)
+  persistedAlias.seedArticles[0].providerIdAliases = ['W1']
+  assert.ok(InducedNetwork.validateInputInducedGraph(persistedAlias).errors.includes('providerIdAliases must not be persisted on graph nodes'))
+  assert.equal(Object.hasOwn(InducedNetwork.migrateGraph(persistedAlias).seedArticles[0], 'providerIdAliases'), false)
 
   const wrongParent = structuredClone(graph)
   const firstParent = wrongParent.providerRun.chunks[0]
@@ -262,6 +646,10 @@ test('OpenAlex resolves a duplicate DOI through the exact same-provider route an
   const invalidHttpStatus = structuredClone(graph)
   invalidHttpStatus.providerRun.chunks[0].identityResolutionReceipts[0].httpStatus = '200'
   assert.ok(InducedNetwork.validateInputInducedGraph(invalidHttpStatus).errors.includes('identity resolution receipt httpStatus must be an HTTP status integer or null'))
+
+  const smuggledRecovery = structuredClone(graph)
+  smuggledRecovery.providerRun.chunks[0].identityResolutionReceipts[0].referenceRecoveryReceipts = []
+  assert.ok(InducedNetwork.validateInputInducedGraph(smuggledRecovery).errors.includes('identity resolution receipts cannot contain reference recovery receipts'))
 })
 
 test('OpenAlex exact-DOI resolution fails closed when the singleton does not identify exactly one batch candidate', async () => {
@@ -307,6 +695,21 @@ test('OpenAlex rejects a list record without a DOI instead of silently classifyi
   })
   await assert.rejects(() => adapter.execute(adapter.buildChunks(nodes(1))[0]), error => {
     assert.equal(error.code, 'openalex_returned_record_without_doi')
+    assert.equal(error.retryable, false)
+    return true
+  })
+})
+
+test('OpenAlex rejects a list record without a Work ID instead of resolving an unmappable node', async () => {
+  const { getAdapter } = loadAdapterSurface()
+  const article = openAlexWork('W1', '10.1000/a')
+  delete article.id
+  const adapter = getAdapter('OpenAlex', {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async () => jsonResponse({ results: [article] })
+  })
+  await assert.rejects(() => adapter.execute(adapter.buildChunks(nodes(1))[0]), error => {
+    assert.equal(error.code, 'openalex_returned_record_without_id')
     assert.equal(error.retryable, false)
     return true
   })
@@ -728,7 +1131,7 @@ test('canonical 804 DOI plan uses provider-specific bounds without loss', () => 
   assert.ok(openAlexChunks.every(chunk => chunk.items.length <= 100 && !chunk.blocked && chunk.finalRequestUrlLength <= 7500))
   assert.equal(crossrefChunks.length, 804)
   assert.ok(crossrefChunks.every(chunk => chunk.items.length === 1))
-  assert.equal(s2.minIntervalMs, 1000)
+  assert.equal(s2.minIntervalMs, 1100)
   assert.equal(openAlex.minIntervalMs, 1000)
   assert.equal(crossref.minIntervalMs, 1000)
 })
@@ -897,7 +1300,7 @@ test('S2 full-run scheduler spaces the 500 and 304 chunk starts', async () => {
   const { getAdapter, runAdapter } = loadAdapterSurface()
   const model = InducedNetwork.buildInputLedger(Array.from({ length: 804 }, (_, index) => `10.1234/paced-${index + 1}`))
   const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
-  assert.deepEqual(starts, [0, 1000])
+  assert.deepEqual(starts, [0, 1100])
   assert.equal(run.providerRun.status, 'complete')
   assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [500, 304])
 })

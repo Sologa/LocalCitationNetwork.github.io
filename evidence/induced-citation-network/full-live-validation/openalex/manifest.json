@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "scopeMode": "input-induced",
+  "provider": "OpenAlex",
+  "repository": {
+    "remote": "https://github.com/Sologa/LocalCitationNetwork.github.io.git",
+    "branch": "codex/controller-live-validation",
+    "codeCommit": "dd5c1344464f06db7a82cc73939f5dcc118207a0"
+  },
+  "input": {
+    "path": "data/induced-citation-network/input/doi_set.txt",
+    "count": 804,
+    "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954",
+    "sourceOrderPreserved": true
+  },
+  "runtime": {
+    "skills": [
+      "scholarly-api-runtime",
+      "openalex-api-wrapper"
+    ],
+    "credentialFile": "/Users/xjp/Desktop/Paper_DB/API/.env",
+    "credentialLoader": "OA_KEY via openalex_env.load_openalex_api_key",
+    "apiKeyLoaded": true,
+    "apiKeyPersisted": false,
+    "guard": "api_guard",
+    "providerConcurrency": 1,
+    "minimumIntervalSeconds": 1,
+    "pythonVersion": "3.11.13",
+    "pyalexVersion": "0.21",
+    "requestsVersion": "2.34.2",
+    "pyalexMaxRetries": 0
+  },
+  "smokeGate": {
+    "startedAt": "2026-07-25T10:59:29.031577Z",
+    "finishedAt": "2026-07-25T11:00:59.754221Z",
+    "canonicalInputPositions": [
+      1,
+      2,
+      3
+    ],
+    "chunkSizes": [
+      3
+    ],
+    "providerRequestAttempts": 1,
+    "httpStatusCounts": {
+      "200": 1
+    },
+    "resolvedCount": 3,
+    "notFoundCount": 0,
+    "identityCollisionCount": 0,
+    "rateLimitedCount": 0,
+    "localPostProcessingIncident": {
+      "code": "NameError_read_json_not_defined",
+      "providerRequestAlreadySucceeded": true,
+      "resumedFromCheckpoint": true,
+      "additionalProviderRequestAttempts": 0,
+      "reconstructibleReceiptFile": "smoke-request-receipts.jsonl",
+      "requestReceiptsSha256BeforeResume": "2c1e8f7fa1d386aadf84f8c874f6a6b6217a1ea504f827ff398326541fc87488",
+      "requestReceiptsSha256AfterResume": "2c1e8f7fa1d386aadf84f8c874f6a6b6217a1ea504f827ff398326541fc87488"
+    },
+    "status": "complete"
+  },
+  "fullRun": {
+    "startedAt": "2026-07-25T11:01:06.905004Z",
+    "finishedAt": "2026-07-25T11:01:35.589749Z",
+    "endpoint": {
+      "host": "api.openalex.org",
+      "listPath": "/works",
+      "identityPathTemplate": "/works/{encoded-doi-url}",
+      "method": "GET"
+    },
+    "fieldNames": [
+      "id",
+      "doi",
+      "title",
+      "publication_year",
+      "authorships",
+      "primary_location",
+      "type",
+      "publication_date",
+      "referenced_works",
+      "referenced_works_count"
+    ],
+    "nominalChunkSizes": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      4
+    ],
+    "topLevelReceiptSizes": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      4,
+      50,
+      50,
+      50,
+      50
+    ],
+    "originalPrimaryReceiptCount": 9,
+    "splitReceiptCount": 4,
+    "topLevelReceiptCount": 13,
+    "activeReceiptCount": 11,
+    "identityReceiptCount": 4,
+    "totalRequestAttempts": 17,
+    "httpStatusCounts": {
+      "200": 17
+    },
+    "rateLimitedCount": 0,
+    "transientErrorCount": 0,
+    "minimumRequestStartGapMs": 1000,
+    "resolvedCount": 773,
+    "notFoundCount": 31,
+    "coverageCount": 804,
+    "activeFailureCount": 0,
+    "status": "complete",
+    "truncationParents": [
+      {
+        "chunkId": "oa-6",
+        "metaCount": 101,
+        "returnedCount": 100,
+        "uniqueReturnedCount": 99,
+        "childResultCounts": [
+          "50/50",
+          "51/51"
+        ]
+      },
+      {
+        "chunkId": "oa-7",
+        "metaCount": 101,
+        "returnedCount": 100,
+        "uniqueReturnedCount": 99,
+        "childResultCounts": [
+          "50/50",
+          "51/51"
+        ]
+      }
+    ],
+    "identityResolutions": [
+      {
+        "doi": "10.3233/ssw200037",
+        "candidateProviderIds": [
+          "W3014089773",
+          "W3158794813"
+        ],
+        "selectedProviderId": "W3014089773"
+      },
+      {
+        "doi": "10.18653/v1/2023.acl-short.119",
+        "candidateProviderIds": [
+          "W39629494",
+          "W4385571667"
+        ],
+        "selectedProviderId": "W4385571667"
+      },
+      {
+        "doi": "10.1108/jd-07-2025-0207",
+        "candidateProviderIds": [
+          "W4417287242",
+          "W7128430305"
+        ],
+        "selectedProviderId": "W4417287242"
+      },
+      {
+        "doi": "10.1016/j.eswa.2022.118841",
+        "candidateProviderIds": [
+          "W36157791",
+          "W4296143727"
+        ],
+        "selectedProviderId": "W36157791"
+      }
+    ]
+  },
+  "productionReplay": {
+    "networkCalls": 0,
+    "adapterVersion": "input-induced-v3",
+    "providerRunStatus": "complete",
+    "requestCount": 17,
+    "topLevelReceiptCount": 13,
+    "activeReceiptCount": 11,
+    "identityReceiptCount": 4,
+    "minimumRequestStartGapMs": 1000,
+    "rawCheckpointSha256": "4b2d7b0a8b2d83b92f427ed744036d5f4b1ec7653ad044722abbe09b7e61b597",
+    "graphSha256": "29ac543671bc421cf26bbb2f0d60083c4b4c7a1b607fe3bee39bce97e67c4aca",
+    "notFoundSetMatchesRawActiveReceipts": true,
+    "jsonRoundtripPassed": true,
+    "secretValuesPersisted": false
+  },
+  "graph": {
+    "nodes": 804,
+    "internalEdges": 921,
+    "outsideEdges": 0,
+    "externalDropped": 22546,
+    "nullOrUnusableDropped": 0,
+    "duplicateDropped": 0,
+    "selfLoopDropped": 16,
+    "statusSummary": {
+      "inputRows": 804,
+      "uniqueIncludedDoi": 804,
+      "excludedNoDoi": 0,
+      "resolved": 773,
+      "notFound": 31,
+      "retryExhausted": 0,
+      "identityCollision": 0,
+      "authorizationBlocked": 0,
+      "referencesAvailable": 548,
+      "referencesEmpty": 225,
+      "referencesPartial": 0,
+      "referencesMissing": 0,
+      "referencesUnavailable": 31,
+      "internalEdges": 921,
+      "externalDropped": 22546,
+      "nullOrUnusableDropped": 0,
+      "duplicateDropped": 0,
+      "selfLoopDropped": 16
+    }
+  },
+  "validation": {
+    "allFullRunRequestsHttp2xx": true,
+    "providerRunComplete": true,
+    "activeTerminalFailureCount": 0,
+    "nodeCountPassed": true,
+    "closedSetPassed": true,
+    "schemaPassed": true,
+    "jsonRoundtripPassed": true,
+    "sourceOrderPreserved": true,
+    "notFoundSetMatchesRaw": true,
+    "requestCountMatchesRaw": true,
+    "pacingPassed": true,
+    "providerMixingDetected": false,
+    "secretValueScanFileCount": 27,
+    "secretValueHitCount": 0
+  },
+  "implementationReview": {
+    "networkFreeTestCount": 68,
+    "networkFreeTestFailures": 0,
+    "finalReviewers": [
+      "gpt-5.6-terra",
+      "gpt-5.6-luna",
+      "gpt-5.3-codex-spark"
+    ],
+    "finalP0Count": 0,
+    "finalP1Count": 0,
+    "finalP2Count": 0
+  },
+  "independentReadback": {
+    "status": "complete",
+    "reviewer": "gpt-5.6-terra",
+    "safeToPublish": true,
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "checksumEntriesVerified": 38,
+    "networkFreeTestsPassed": 68,
+    "networkFreeTestsFailed": 0,
+    "findings": [],
+    "liveApiCallsPerformedByReviewer": 0,
+    "editsPerformedByReviewer": 0,
+    "rawJsonBodyInReviewerContext": "yes_limited_truncated_once",
+    "rawJsonBodyReturnedToPrimaryController": false
+  },
+  "artifactBoundary": {
+    "rawRoot": "/private/tmp/lcn_full_live/openalex_adaptive",
+    "rawSizeApproximate": "8.6 MB",
+    "rawPayloadTrackedInGit": false,
+    "rawPayloadEnteredPrimaryControllerContext": false,
+    "rawPayloadEnteredIndependentReviewerContext": "yes_limited_truncated_once",
+    "checksumsFile": "artifact-checksums.sha256",
+    "checksumPathBase": "/private/tmp",
+    "redactedGuardEventsFile": "guard-events.jsonl",
+    "reviewGatesFile": "review-gates.json"
+  }
+}

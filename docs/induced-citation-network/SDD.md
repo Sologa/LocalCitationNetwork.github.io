@@ -1031,15 +1031,18 @@ The small live probe resolved all three inputs and returned `14 + 69 + 42 = 125`
 
 The probe validates only the three-item response shape. It does not validate 100 items。`100` is a client count ceiling, not a claimed provider guarantee；the 7500-character final-URL guard is independently mandatory.
 
-The canonical live run later exposed three provider-side duplicate identities：
+The final canonical 804-DOI live run on code commit `dd5c1344464f06db7a82cc73939f5dcc118207a0` exposed four provider-side duplicate identities：
 
-- `10.3233/ssw200037` → `W3158794813`、`W3014089773`；
-- `10.18653/v1/2023.acl-short.119` → `W39629494`、`W4385571667`；
-- `10.1108/jd-07-2025-0207` → `W4417287242`、`W7128430305`。
+- `10.3233/ssw200037` → candidates `W3158794813`、`W3014089773`；exact DOI selected `W3014089773`；
+- `10.18653/v1/2023.acl-short.119` → candidates `W39629494`、`W4385571667`；exact DOI selected `W4385571667`；
+- `10.1108/jd-07-2025-0207` → candidates `W4417287242`、`W7128430305`；exact DOI selected `W4417287242`；
+- `10.1016/j.eswa.2022.118841` → candidates `W36157791`、`W4296143727`；exact DOI selected `W36157791`。
 
-The first observed 100-DOI collision batch reported `meta.count=99` and returned 99 works, so it was not page-truncated. The sixth 100-DOI batch instead reported `meta.count=101` with only 100 returned rows：one duplicate displaced one requested DOI onto page 2. A bounded probe confirmed that the same inputs split into `50 + 50` produced complete `50/50` and `51/51` responses. This evidence selects response-triggered adaptive bisection rather than global 50-item batches or an unreceipted page-2 call.
+The first observed 100-DOI collision batch reported `meta.count=99` and returned 99 works, so it was not page-truncated. In the final full run, both the sixth and seventh 100-DOI batches reported `meta.count=101` with only 100 returned rows：each duplicate displaced one requested DOI beyond the first page. Adaptive bisection produced four complete 50-input children with result counts `50/50`、`51/51`、`50/50` and `51/51`. This evidence selects response-triggered adaptive bisection rather than global 50-item batches or an unreceipted page-2 call.
 
-Guarded exact-DOI singletons selected one of the parent candidates. An attempted `openalex_id` OR filter with DOI URLs was rejected as invalid, so it is not a batch replacement. These observations justify only the collision and truncation follow-up gates above；they do not permit arbitrary singleton fallback.
+The complete provider run retained `13` top-level batch receipts (`9` nominal plus `4` split)、`4` nested exact-DOI receipts and `17` total HTTP attempts. Every attempt returned HTTP 200；429 count was zero. Production-adapter replay produced `804` closed nodes、`921` internal edges、zero outside edges、`773` resolved and `31` `not_found`, with zero active failure、identity collision or retry exhaustion and a valid JSON roundtrip.
+
+Guarded exact-DOI singletons selected exactly one parent candidate. An attempted `openalex_id` OR filter with DOI URLs was rejected as invalid, so it is not a batch replacement. These observations justify only the collision and truncation follow-up gates above；they do not permit arbitrary singleton fallback.
 
 ### 11.3 Crossref
 
@@ -1895,6 +1898,7 @@ OpenAlex fixture：
 - duplicate DOI resolved only by a matching exact-DOI child；
 - repeated rows with one Work ID do not invent multiple candidates；
 - `meta.count=101` with 100 rows triggers ordered `50 + 50` response-truncation receipts；
+- the canonical profile covers two truncated parents、four exact DOI collisions、`13` top-level receipts and `17` total attempts；
 - recursive response-truncation bisection；
 - one-DOI truncation fails terminally；
 - split-child and identity-child 429 retry beyond the general finite cap；
@@ -2048,6 +2052,12 @@ Run provider lanes separately, never merged：
 - S2 expected chunk plan：`500 + 304`；
 - OpenAlex nominal count plan：`8 × 100 + 4`，with additional deterministic splits whenever the final encoded URL exceeds 7500 characters or a finite `meta.count` proves the first page was truncated；
 - Crossref：first obtain session-mailto approval and pass a three-DOI smoke；then obtain another explicit approval for the 804 singleton run。
+
+Recorded live completion snapshots remain provider-specific and must not be merged：
+
+- S2：804 nodes、724 resolved、80 `not_found`、586 internal edges；
+- OpenAlex：804 nodes、773 resolved、31 `not_found`、921 internal edges；two superseded truncation parents、four exact identity children、17 total attempts；
+- Crossref：still blocked before request because no approved session `mailto` identity is available。
 
 Exit criteria per provider：
 

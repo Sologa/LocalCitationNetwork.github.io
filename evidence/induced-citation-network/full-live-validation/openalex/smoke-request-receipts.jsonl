@@ -1,0 +1,2 @@
+{"at": "2026-07-25T10:59:29.032309Z", "attempt": 1, "chunkId": "smoke-1", "endpointHost": "api.openalex.org", "endpointPath": "/works", "event": "request_attempt", "itemCount": 3, "kind": "primary", "provider": "OpenAlex"}
+{"at": "2026-07-25T10:59:30.911771Z", "attempt": 1, "chunkId": "smoke-1", "event": "request_succeeded", "httpStatus": 200, "itemCount": 3, "kind": "primary", "provider": "OpenAlex"}

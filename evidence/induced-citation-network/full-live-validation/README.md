@@ -1,8 +1,10 @@
 # Full live validation
 
-這個 evidence package 記錄 canonical 804 DOI set 的完整 live
-`Semantic Scholar` 驗證。它只保存可公開、redacted 的 receipts；API key
-與完整 provider payload 不會進 Git。
+這個 evidence root 保存 canonical 804 DOI set 的 provider-specific live
+validation。根目錄的 `manifest.json` 與以下內容記錄 `Semantic Scholar`；
+`OpenAlex` 的完整結果在 [`openalex/README.md`](openalex/README.md)。
+兩個 provider lane 永遠不會混合。Git 只保存可公開、redacted 的 receipts；
+API key 與完整 provider payload 不會進 Git。
 
 ## 結果
 

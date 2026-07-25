@@ -733,16 +733,18 @@ test('canonical 804 DOI plan uses provider-specific bounds without loss', () => 
   assert.equal(crossref.minIntervalMs, 1000)
 })
 
-test('canonical 804 OpenAlex fixture reproduces three live collisions and the oa-6 adaptive truncation split', async () => {
+test('canonical 804 OpenAlex fixture reproduces four live collisions and two adaptive truncation splits', async () => {
   const canonicalDois = fs.readFileSync(path.join(__dirname, '..', 'data', 'induced-citation-network', 'input', 'doi_set.txt'), 'utf8').trim().split(/\r?\n/)
   const collisions = {
     '10.3233/ssw200037': { candidates: ['W3158794813', 'W3014089773'], selected: 'W3014089773', omissions: 2 },
     '10.18653/v1/2023.acl-short.119': { candidates: ['W39629494', 'W4385571667'], selected: 'W4385571667', omissions: 6 },
-    '10.1108/jd-07-2025-0207': { candidates: ['W4417287242', 'W7128430305'], selected: 'W7128430305', omissions: 0 }
+    '10.1108/jd-07-2025-0207': { candidates: ['W4417287242', 'W7128430305'], selected: 'W4417287242', omissions: 0 },
+    '10.1016/j.eswa.2022.118841': { candidates: ['W36157791', 'W4296143727'], selected: 'W36157791', omissions: 0 }
   }
   assert.equal(canonicalDois.indexOf('10.3233/ssw200037') + 1, 237)
   assert.equal(canonicalDois.indexOf('10.18653/v1/2023.acl-short.119') + 1, 322)
   assert.equal(canonicalDois.indexOf('10.1108/jd-07-2025-0207') + 1, 586)
+  assert.equal(canonicalDois.indexOf('10.1016/j.eswa.2022.118841') + 1, 688)
   let clock = 0
   const calls = []
   const runtime = {
@@ -762,8 +764,8 @@ test('canonical 804 OpenAlex fixture reproduces three live collisions and the oa
       }
       const chunkDois = parsed.searchParams.get('filter').slice('doi:'.length).split('|')
       const collisionDoi = Object.keys(collisions).find(doi => chunkDois.includes(doi))
-      const isTruncatedOa6Parent = chunkDois.length === 100 && chunkDois.includes('10.1108/jd-07-2025-0207')
-      const omissions = isTruncatedOa6Parent
+      const isTruncatedParent = chunkDois.length === 100 && ['10.1108/jd-07-2025-0207', '10.1016/j.eswa.2022.118841'].includes(collisionDoi)
+      const omissions = isTruncatedParent
         ? [chunkDois.at(-1)]
         : collisionDoi
             ? chunkDois.filter(doi => doi !== collisionDoi).slice(0, collisions[collisionDoi].omissions)
@@ -780,7 +782,7 @@ test('canonical 804 OpenAlex fixture reproduces three live collisions and the oa
         results.push(openAlexWork('W' + (canonicalDois.indexOf(doi) + 1000000), doi))
       })
       return jsonResponse({
-        meta: { count: isTruncatedOa6Parent ? 101 : results.length, page: 1, per_page: 100 },
+        meta: { count: isTruncatedParent ? 101 : results.length, page: 1, per_page: 100 },
         results
       })
     },
@@ -796,21 +798,24 @@ test('canonical 804 OpenAlex fixture reproduces three live collisions and the oa
   const identityReceipts = run.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || [])
   assert.equal(run.providerRun.status, 'complete')
   assert.equal(run.providerRun.adapterVersion, 'input-induced-v3')
-  assert.equal(run.providerRun.chunks.length, 11)
-  assert.equal(identityReceipts.length, 3)
+  assert.equal(run.providerRun.chunks.length, 13)
+  assert.equal(identityReceipts.length, 4)
   assert.ok(identityReceipts.every(receipt => receipt.finalRequestUrlLength <= 7500))
-  assert.equal(run.providerRun.requestCount, 14)
-  assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [100, 100, 100, 100, 100, 100, 100, 100, 4, 50, 50])
-  assert.deepEqual(calls.map(call => call.startedAt), Array.from({ length: 14 }, (_, index) => index * 1000))
+  assert.equal(run.providerRun.requestCount, 17)
+  assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [100, 100, 100, 100, 100, 100, 100, 100, 4, 50, 50, 50, 50])
+  assert.deepEqual(calls.map(call => call.startedAt), Array.from({ length: 17 }, (_, index) => index * 1000))
   assert.ok(calls.every(call => call.host === 'api.openalex.org' && call.authorization === 'Bearer fixture-oa-key'))
-  assert.equal(calls.filter(call => call.pathname === '/works' && call.filter?.startsWith('doi:')).length, 11)
-  assert.equal(calls.filter(call => call.pathname.startsWith('/works/') && call.filter === null).length, 3)
+  assert.equal(calls.filter(call => call.pathname === '/works' && call.filter?.startsWith('doi:')).length, 13)
+  assert.equal(calls.filter(call => call.pathname.startsWith('/works/') && call.filter === null).length, 4)
   assert.ok(calls.every(call => !String(call.filter).includes('cites:')))
-  const truncationParent = run.providerRun.chunks.find(chunk => chunk.warningCodes.includes('openalex_results_truncated'))
-  const truncationChildren = run.providerRun.chunks.filter(chunk => chunk.resumedFromChunkIds.includes(truncationParent.chunkId))
-  assert.equal(truncationParent.status, 'partial')
-  assert.equal(truncationChildren.length, 2)
-  assert.ok(truncationChildren.every(chunk => chunk.splitReason === 'openalex_results_truncated'))
+  const truncationParents = run.providerRun.chunks.filter(chunk => chunk.warningCodes.includes('openalex_results_truncated'))
+  assert.equal(truncationParents.length, 2)
+  truncationParents.forEach(function (truncationParent) {
+    const truncationChildren = run.providerRun.chunks.filter(chunk => chunk.resumedFromChunkIds.includes(truncationParent.chunkId))
+    assert.equal(truncationParent.status, 'partial')
+    assert.equal(truncationChildren.length, 2)
+    assert.ok(truncationChildren.every(chunk => chunk.splitReason === 'openalex_results_truncated'))
+  })
 
   const built = InducedNetwork.buildInputInducedGraph(model, run.records)
   assert.equal(built.seedArticles.length, 804)
@@ -835,8 +840,8 @@ test('canonical 804 OpenAlex fixture reproduces three live collisions and the oa
   assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
   const restored = InducedNetwork.migrateGraph(JSON.parse(JSON.stringify(graph)))
   assert.equal(restored.seedArticles.length, 804)
-  assert.equal(restored.providerRun.requestCount, 14)
-  assert.equal(restored.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || []).length, 3)
+  assert.equal(restored.providerRun.requestCount, 17)
+  assert.equal(restored.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || []).length, 4)
 })
 
 test('S2 adapter follows Retry-After and completes without provider fallback', async () => {

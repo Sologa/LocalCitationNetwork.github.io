@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "implementationCommit": "dd5c1344464f06db7a82cc73939f5dcc118207a0",
+  "preFixReviews": [
+    {
+      "reviewer": "gpt-5.6-terra",
+      "networkCalls": 0,
+      "findings": {
+        "P0": 0,
+        "P1": 2
+      },
+      "issues": [
+        "A superseded truncation parent could import a nested identity receipt.",
+        "Sorted partition validation did not enforce the two split receipts' source order."
+      ]
+    },
+    {
+      "reviewer": "gpt-5.6-luna",
+      "networkCalls": 0,
+      "findings": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 2
+      },
+      "issues": [
+        "Ordered split halves were not validated.",
+        "The SDD described primary coverage without excluding superseded parents."
+      ]
+    },
+    {
+      "reviewer": "gpt-5.3-codex-spark",
+      "networkCalls": 0,
+      "findings": {
+        "P0": 0,
+        "P1": 0
+      },
+      "issues": []
+    }
+  ],
+  "appliedFixes": [
+    "Reject identityResolutionReceipts on an OpenAlex truncation parent.",
+    "Require exact ordered floor/ceil split halves.",
+    "Reject every attempted OpenAlex URL over 7500 characters while retaining the legal zero-attempt preflight block.",
+    "Clarify active top-level leaf coverage and immutable superseded parents in the SDD.",
+    "Add tamper tests for hidden identity children, swapped halves, overlap and oversized failed attempts."
+  ],
+  "finalFixGates": [
+    {
+      "reviewer": "gpt-5.6-terra",
+      "status": "pass",
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "networkCalls": 0,
+      "edits": 0
+    },
+    {
+      "reviewer": "gpt-5.6-luna",
+      "status": "pass",
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "networkCalls": 0,
+      "edits": 0
+    },
+    {
+      "reviewer": "gpt-5.3-codex-spark",
+      "status": "pass",
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "networkCalls": 0,
+      "edits": 0
+    }
+  ],
+  "networkFreeVerification": {
+    "command": "node --test test/induced-network.test.cjs test/induced-adapters.test.cjs",
+    "tests": 68,
+    "passed": 68,
+    "failed": 0,
+    "syntaxChecksPassed": true,
+    "gitDiffCheckPassed": true
+  },
+  "postLiveFixtureUpdate": {
+    "runtimeCodeChanged": false,
+    "fixtureProfile": {
+      "inputDois": 804,
+      "collisions": 4,
+      "truncationParents": 2,
+      "topLevelReceipts": 13,
+      "identityReceipts": 4,
+      "totalAttempts": 17
+    },
+    "testsPassed": 68,
+    "testsFailed": 0
+  },
+  "liveEvidenceReadback": {
+    "status": "pass",
+    "reviewer": "gpt-5.6-terra",
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "checksumEntriesVerified": 38,
+    "networkFreeTestsPassed": 68,
+    "networkFreeTestsFailed": 0,
+    "networkCalls": 0,
+    "edits": 0,
+    "findings": [],
+    "rawJsonBodyInReviewerContext": "yes_limited_truncated_once",
+    "rawJsonBodyReturnedToPrimaryController": false
+  }
+}

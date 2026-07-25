@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.gz -text
+# The provider evidence package has a byte-level checksum manifest.
+evidence/induced-citation-network/full-provider-rerun/** -text

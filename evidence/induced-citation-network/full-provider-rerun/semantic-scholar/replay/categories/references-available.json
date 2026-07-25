@@ -1,0 +1,227 @@
+[
+  {
+    "doi": "10.7717/peerj-cs.3882",
+    "input_index": 3,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.65106/apubs.2025.2703",
+    "input_index": 10,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.52825/cordi.v1i.272",
+    "input_index": 30,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.48550/arxiv.2601.17431",
+    "input_index": 80,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.48550/arxiv.2408.15371",
+    "input_index": 162,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.48550/arxiv.2408.07884",
+    "input_index": 163,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.48550/arxiv.2209.04319",
+    "input_index": 188,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.46235/1028-7221-17100-uoa",
+    "input_index": 200,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3724/2096-7004.di.2025.0175",
+    "input_index": 206,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/systems14020181",
+    "input_index": 209,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/systems14020153",
+    "input_index": 210,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/systems11070351",
+    "input_index": 211,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/mti9050037",
+    "input_index": 212,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/fi16050167",
+    "input_index": 221,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/bdcc10060171",
+    "input_index": 223,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/app14199103",
+    "input_index": 224,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3115/v1/p15-1043",
+    "input_index": 247,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.25205/1818-7935-2025-23-3-107-122",
+    "input_index": 256,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.18653/v1/p18-4015",
+    "input_index": 279,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.18653/v1/n18-3011",
+    "input_index": 282,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.18653/v1/2023.acl-demo.7",
+    "input_index": 323,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.18653/v1/2021.sdp-1.5",
+    "input_index": 329,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.18653/v1/2020.acl-main.207",
+    "input_index": 343,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1609/aaai.v36i10.21418",
+    "input_index": 355,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1609/aaai.v35i14.17482",
+    "input_index": 357,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1186/s13643-024-02592-3",
+    "input_index": 390,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1186/s13638-019-1561-7",
+    "input_index": 397,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1186/s12874-025-02583-5",
+    "input_index": 404,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1145/3442442.3458605",
+    "input_index": 466,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1145/3360901.3364435",
+    "input_index": 474,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1145/3209978.3210032",
+    "input_index": 480,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.11124/jbies-22-00123",
+    "input_index": 507,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1101/2025.06.13.25329541",
+    "input_index": 594,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1080/17538947.2025.2577292",
+    "input_index": 620,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1038/s41598-025-85715-7",
+    "input_index": 628,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1016/j.zefq.2023.06.007",
+    "input_index": 646,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1016/j.surg.2021.04.023",
+    "input_index": 650,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1016/j.simpa.2022.100444",
+    "input_index": 651,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1016/j.procs.2024.09.178",
+    "input_index": 654,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1016/j.envint.2025.109827",
+    "input_index": 689,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1016/j.envint.2018.11.070",
+    "input_index": 691,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1007/s10462-024-10844-w",
+    "input_index": 717,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1007/978-3-031-65794-8_16",
+    "input_index": 755,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1007/978-3-030-62466-8_19",
+    "input_index": 767,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1007/978-3-030-00668-6_12",
+    "input_index": 782,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "doi": "10.59707/hymropkj4706",
+    "input_index": 20,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.52825/cordi.v1i.272",
+    "input_index": 30,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.46235/1028-7221-17100-uoa",
+    "input_index": 200,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.4275/kslis.2009.43.2.277",
+    "input_index": 201,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3390/systems14020153",
+    "input_index": 210,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.3233/fc-221513",
+    "input_index": 242,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1145/1277741.1277868",
+    "input_index": 493,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1136/bmjebm-2018-110962",
+    "input_index": 502,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1093/plcell/koaf169",
+    "input_index": 601,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1038/s41415-023-6345-0",
+    "input_index": 639,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1007/s12539-022-00504-4",
+    "input_index": 705,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1007/978-3-642-23535-1_35",
+    "input_index": 742,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1002/pra2.205",
+    "input_index": 788,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  }
+]

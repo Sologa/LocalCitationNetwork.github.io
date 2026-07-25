@@ -1,0 +1,23 @@
+{
+  "canonical_input": {
+    "count": 804,
+    "node_universe_expansion_allowed": false,
+    "path": "data/induced-citation-network/input/doi_set.txt",
+    "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954",
+    "source_order_preserved": true
+  },
+  "created_at": "2026-07-25T16:02:35.400Z",
+  "crossref": {
+    "effective_mailto": "syasyunjyo@gmail.com"
+  },
+  "kind": "full-provider-rerun",
+  "openalex_called": false,
+  "private_tmp_canonical_locator": false,
+  "provider_lanes": [
+    "semantic-scholar",
+    "crossref"
+  ],
+  "schema_version": 1,
+  "scope_mode": "input-induced",
+  "updated_at": "2026-07-25T19:04:13.927Z"
+}

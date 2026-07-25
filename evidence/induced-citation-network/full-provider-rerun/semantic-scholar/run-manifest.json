@@ -1,0 +1,255 @@
+{
+  "artifact_contract": {
+    "private_tmp_is_not_a_canonical_locator": true,
+    "raw_request_payloads_retained": true,
+    "raw_response_bodies_retained": true,
+    "raw_response_capture_mode": "httpx response.content with Accept-Encoding: identity"
+  },
+  "canonical_input": {
+    "count": 804,
+    "node_universe_expansion_allowed": false,
+    "path": "data/induced-citation-network/input/doi_set.txt",
+    "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954",
+    "source_order_preserved": true
+  },
+  "offline_replay": {
+    "byte_for_byte_match": true,
+    "canonical_normalized_created_this_pass": false,
+    "files": [
+      {
+        "match": true,
+        "normalized_sha256": "289fce9bcaeb1d5ec484328fe037f3a976e57a671c82240534fe2a9170a0a16b",
+        "path": "categories/had-requeue.json",
+        "replay_sha256": "289fce9bcaeb1d5ec484328fe037f3a976e57a671c82240534fe2a9170a0a16b"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/lookup-authorization_blocked.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/lookup-identity_collision.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/lookup-invalid_input.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "f19b4994824c8c8c6a97c85c95407fe7401564784c9c4610b887d26c20a5e5b7",
+        "path": "categories/lookup-not_found.json",
+        "replay_sha256": "f19b4994824c8c8c6a97c85c95407fe7401564784c9c4610b887d26c20a5e5b7"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "ec733c179a75e292a5f3c64fea9e178b487502829edef04c8be5fc9069922eea",
+        "path": "categories/lookup-resolved.json",
+        "replay_sha256": "ec733c179a75e292a5f3c64fea9e178b487502829edef04c8be5fc9069922eea"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/lookup-retry_exhausted.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/lookup-terminal_failure.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "c8e701798f34facce5bc0df5cb7a21a41c764b4620f46b0e1018e0e87468c5f0",
+        "path": "categories/records-with-reference-field.json",
+        "replay_sha256": "c8e701798f34facce5bc0df5cb7a21a41c764b4620f46b0e1018e0e87468c5f0"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/records-without-reference-field.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "43871a58491f3d36e936ffa6982e23ebd4752b1a6ad7691288ccf42ac0fff3d4",
+        "path": "categories/references-available.json",
+        "replay_sha256": "43871a58491f3d36e936ffa6982e23ebd4752b1a6ad7691288ccf42ac0fff3d4"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "8d3c5e2940a93fea1c7fc8a8935ef45b285ed410f3d570f3bde869fc7ec5300e",
+        "path": "categories/references-empty.json",
+        "replay_sha256": "8d3c5e2940a93fea1c7fc8a8935ef45b285ed410f3d570f3bde869fc7ec5300e"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "categories/references-missing.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "59983dd9d560be194d33fa636c81e6b9c20b5ff48a7c9d5094d39ae9284b5628",
+        "path": "categories/references-partial.json",
+        "replay_sha256": "59983dd9d560be194d33fa636c81e6b9c20b5ff48a7c9d5094d39ae9284b5628"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "30c9f2baea066fed10a2fd6a4ba9f9662040e7ae4d0d5bcaa514d14d14663e60",
+        "path": "categories/references-unavailable.json",
+        "replay_sha256": "30c9f2baea066fed10a2fd6a4ba9f9662040e7ae4d0d5bcaa514d14d14663e60"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "b77d2db7a97c9ea298defa829e3cfb14975978d6652d2ce8810557bebe5de91b",
+        "path": "dropped-references.jsonl",
+        "replay_sha256": "b77d2db7a97c9ea298defa829e3cfb14975978d6652d2ce8810557bebe5de91b"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "fdb38bd2ad79d679806c88ae4a904233917e03af95a742b2475c1723f5627707",
+        "path": "edges.jsonl",
+        "replay_sha256": "fdb38bd2ad79d679806c88ae4a904233917e03af95a742b2475c1723f5627707"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "path": "identity-aliases.jsonl",
+        "replay_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "path": "identity-collisions.json",
+        "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "af6e65aa24bc3e8edcdbf43b79ec0d3a1fe07c4431c18d64c822b6760ecb641f",
+        "path": "identity-resolution-ledger.jsonl",
+        "replay_sha256": "af6e65aa24bc3e8edcdbf43b79ec0d3a1fe07c4431c18d64c822b6760ecb641f"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "e74ad951d5d6bdf67cecde9bb8c3cc8a28a4602dcdd0397bb91e6daf4bedb3a0",
+        "path": "induced-graph-js.json",
+        "replay_sha256": "e74ad951d5d6bdf67cecde9bb8c3cc8a28a4602dcdd0397bb91e6daf4bedb3a0"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "ff7b38240eb3b5292d9f22a4cc567b97eb3e2520dcae0b67df0d7f9d6855fe53",
+        "path": "nodes.jsonl",
+        "replay_sha256": "ff7b38240eb3b5292d9f22a4cc567b97eb3e2520dcae0b67df0d7f9d6855fe53"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "8ac863a919b09ef2ee7d499f6cbf734407aa82ea1e32e945074d2fc37fca9f16",
+        "path": "per-doi-status.csv",
+        "replay_sha256": "8ac863a919b09ef2ee7d499f6cbf734407aa82ea1e32e945074d2fc37fca9f16"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "4b3508d65d2c169751c5084a4ca7f9f58060c10c0b4a9e334f6c84b06e69c74d",
+        "path": "per-doi-status.jsonl",
+        "replay_sha256": "4b3508d65d2c169751c5084a4ca7f9f58060c10c0b4a9e334f6c84b06e69c74d"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "e466dde73f02738f2279f7a83a44a8f18ef73a7ea4221696c7ca1960a0397400",
+        "path": "provider-records.jsonl",
+        "replay_sha256": "e466dde73f02738f2279f7a83a44a8f18ef73a7ea4221696c7ca1960a0397400"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "0f5458791031cf563013cd8f139938c448db4b418f2b3155f5e41ac90f425aff",
+        "path": "reference-entries.jsonl",
+        "replay_sha256": "0f5458791031cf563013cd8f139938c448db4b418f2b3155f5e41ac90f425aff"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "b9eaa4b34d11917e63e667afe26424c474c1094f0f47b1370d4b6e67c9a1ddab",
+        "path": "replay-input.json",
+        "replay_sha256": "b9eaa4b34d11917e63e667afe26424c474c1094f0f47b1370d4b6e67c9a1ddab"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "7bfc6d221aa84958f080eebea298c7016f5fa27ae33d5973dd0d4572e4d7a8ef",
+        "path": "summary.json",
+        "replay_sha256": "7bfc6d221aa84958f080eebea298c7016f5fa27ae33d5973dd0d4572e4d7a8ef"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "6cf6a9a013262cca6eeabdff22389b7a62df85963dd7f65f65c77a2eb06fc9de",
+        "path": "usable-target-identifiers.jsonl",
+        "replay_sha256": "6cf6a9a013262cca6eeabdff22389b7a62df85963dd7f65f65c77a2eb06fc9de"
+      }
+    ],
+    "network_calls": 0,
+    "provider": "semantic-scholar"
+  },
+  "provider": "semantic-scholar",
+  "results": {
+    "drop_reason_counts": {
+      "missing_or_unusable_target_identifier": 3188,
+      "target_identifier_outside_resolved_closed_pool": 20387
+    },
+    "identity_alias_count": 0,
+    "input_rows": 804,
+    "internal_edges": 1099,
+    "lookup_status_counts": {
+      "not_found": 80,
+      "resolved": 724
+    },
+    "nodes": 804,
+    "reference_status_counts": {
+      "available": 45,
+      "empty": 48,
+      "partial": 425,
+      "unavailable": 286
+    }
+  },
+  "runtime": {
+    "api": "Semantic Scholar Graph API",
+    "api_key_loaded": true,
+    "api_key_persisted": false,
+    "credential_loader": "S2_KEY then SEMANTIC_SCHOLAR_API_KEY from approved .env",
+    "guard": "api_guard",
+    "guard_concurrency": 1,
+    "guard_interval_seconds": 1.2,
+    "guard_level_retries": 0,
+    "metadata_field_names": [
+      "paperId",
+      "externalIds",
+      "title",
+      "year",
+      "authors",
+      "referenceCount",
+      "references.paperId"
+    ],
+    "reference_field_names": [
+      "paperId",
+      "externalIds"
+    ]
+  },
+  "schema_version": 1,
+  "scope_mode": "input-induced",
+  "transport": {
+    "attempt_receipt_count": 879,
+    "guard_events_path": "semantic-scholar/guard-events.jsonl",
+    "http_status_counts": {
+      "200": 785,
+      "429": 93,
+      "500": 1
+    },
+    "outer_retry_policy": "all 429 responses are persisted then requeued until a non-429 terminal outcome; non-429 transient retries are bounded",
+    "raw_response_file_count": 879,
+    "raw_response_uncompressed_byte_count": 6728534
+  }
+}

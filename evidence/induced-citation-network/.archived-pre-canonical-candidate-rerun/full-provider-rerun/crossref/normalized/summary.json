@@ -1,0 +1,22 @@
+{
+  "drop_reason_counts": {
+    "duplicate_internal_target": 4,
+    "missing_or_unusable_target_identifier": 7856,
+    "self_loop": 3,
+    "target_identifier_outside_resolved_closed_pool": 14070
+  },
+  "identity_alias_count": 1,
+  "input_rows": 804,
+  "internal_edges": 803,
+  "lookup_status_counts": {
+    "not_found": 175,
+    "resolved": 629
+  },
+  "nodes": 804,
+  "reference_status_counts": {
+    "available": 13,
+    "missing": 151,
+    "partial": 465,
+    "unavailable": 175
+  }
+}

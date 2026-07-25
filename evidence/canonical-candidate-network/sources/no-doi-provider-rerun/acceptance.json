@@ -1,0 +1,18 @@
+{
+  "meaning": "unavailable_no_identifier is an explicit source-input limitation; provider authorization, terminal failure, retry exhaustion, and identity collision cannot pass",
+  "passed": true,
+  "provider_gates": [
+    {
+      "checks": {
+        "exactly_38_final_rows": true,
+        "no_terminal_provider_failure": true,
+        "offline_replay_byte_for_byte": true,
+        "provider": "semantic-scholar"
+      },
+      "passed": true,
+      "provider": "semantic-scholar"
+    }
+  ],
+  "schema_version": 1,
+  "secret_scan_zero_hits": true
+}

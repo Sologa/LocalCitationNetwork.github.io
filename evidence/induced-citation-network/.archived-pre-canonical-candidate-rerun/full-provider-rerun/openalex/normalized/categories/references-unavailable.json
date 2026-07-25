@@ -1,0 +1,157 @@
+[
+  {
+    "doi": "10.5771/0943-7444-2002-1-1",
+    "input_index": 23,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.5281/zenodo.6912480",
+    "input_index": 31,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.51983/ijiss-2025.ijiss.15.3.39",
+    "input_index": 35,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2510.26012",
+    "input_index": 99,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2510.24476",
+    "input_index": 100,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2510.21900",
+    "input_index": 102,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2510.10909",
+    "input_index": 103,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2509.04499",
+    "input_index": 110,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.19357",
+    "input_index": 112,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.15396",
+    "input_index": 113,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.10467",
+    "input_index": 116,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.10308",
+    "input_index": 117,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.04337",
+    "input_index": 123,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.04306",
+    "input_index": 124,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.04213",
+    "input_index": 125,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2507.21125",
+    "input_index": 127,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2507.02870",
+    "input_index": 128,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2507.02694",
+    "input_index": 129,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2504.13834",
+    "input_index": 139,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2504.13685",
+    "input_index": 140,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2503.05659",
+    "input_index": 143,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.48550/arxiv.2502.15745",
+    "input_index": 145,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.3233/978-1-58603-859-5-61",
+    "input_index": 246,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.18653/v1/c14-2017",
+    "input_index": 284,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.18653/v1/2022.sdp-1.25",
+    "input_index": 324,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.18653/v1/2022.sdp-1.1",
+    "input_index": 325,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.18653/v1/2021.louhi-1.11",
+    "input_index": 331,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.18653/v1/2020.argmining-1.10",
+    "input_index": 342,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.15488/13066",
+    "input_index": 362,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.15488/13065",
+    "input_index": 363,
+    "reason": "lookup_not_resolved"
+  },
+  {
+    "doi": "10.1145/3219819.3225505",
+    "input_index": 478,
+    "reason": "lookup_not_resolved"
+  }
+]

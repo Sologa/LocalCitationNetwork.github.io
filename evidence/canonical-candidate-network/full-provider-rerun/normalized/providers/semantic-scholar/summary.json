@@ -1,0 +1,27 @@
+{
+  "canonical_candidate_rows": 842,
+  "drop_reason_counts": {
+    "missing_or_unusable_target_identifier": 3228,
+    "target_identifier_outside_canonical_pool": 20424
+  },
+  "identity_collision_count": 0,
+  "internal_edge_count": 1134,
+  "lookup_status_counts": {
+    "not_found": 80,
+    "resolved": 758,
+    "unavailable_no_identifier": 4
+  },
+  "provider": "semantic-scholar",
+  "reference_entry_count": 24786,
+  "reference_status_counts": {
+    "available": 49,
+    "empty": 48,
+    "partial": 425,
+    "unavailable": 320
+  },
+  "resolved_provider_record_count": 758,
+  "source_scopes": [
+    "doi",
+    "no_doi_provider_id"
+  ]
+}

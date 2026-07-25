@@ -1,0 +1,26 @@
+{
+  "canonical_candidate_rows": 842,
+  "drop_reason_counts": {
+    "self_loop": 16,
+    "target_identifier_outside_canonical_pool": 22641
+  },
+  "identity_collision_count": 0,
+  "internal_edge_count": 935,
+  "lookup_status_counts": {
+    "not_found": 31,
+    "resolved": 781,
+    "unavailable_no_identifier": 30
+  },
+  "provider": "openalex",
+  "reference_entry_count": 23592,
+  "reference_status_counts": {
+    "available": 554,
+    "empty": 227,
+    "unavailable": 61
+  },
+  "resolved_provider_record_count": 781,
+  "source_scopes": [
+    "doi",
+    "no_doi_provider_id"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "no-doi-provider-id-source-receipt",
+  "source": {
+    "spreadsheet_id": "1Yka8sGcvqi0dc049kz0tbfX65V6D-P_ET7uC8gpmPWE",
+    "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1Yka8sGcvqi0dc049kz0tbfX65V6D-P_ET7uC8gpmPWE/edit?gid=910000004#gid=910000004",
+    "sheet_id": 910000004,
+    "sheet_title": "Work_Canonical",
+    "header_row": 4,
+    "source_row_range": "809:846",
+    "ranges": [
+      "A809:A846",
+      "C809:G846",
+      "AF809:AG846"
+    ],
+    "value_render_option": "UNFORMATTED_VALUE",
+    "access_mode": "live_read_only",
+    "spreadsheet_modified_time_observed": "2026-07-23T18:03:49.355Z"
+  },
+  "extraction_contract": {
+    "canonical_candidate_id_column": "C",
+    "canonical_doi_column": "G",
+    "s2_paper_ids_column": "AF",
+    "openalex_ids_column": "AG",
+    "no_doi_rows_must_have_blank_canonical_doi": true,
+    "s2_identifier_pattern": "^[a-f0-9]{40}$",
+    "openalex_identifier_pattern": "^W\\\\d+$",
+    "duplicate_candidate_ids_fail_closed": true,
+    "cross_candidate_provider_identifier_collisions_fail_closed": true
+  },
+  "coverage": {
+    "records": 38,
+    "with_s2": 34,
+    "with_openalex": 8,
+    "with_both": 5,
+    "with_neither": 1
+  }
+}
+

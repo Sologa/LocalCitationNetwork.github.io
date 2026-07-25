@@ -1,0 +1,7 @@
+{
+  "audit_passed": true,
+  "meaning": "S2/OpenAlex include DOI and provider-ID no-DOI source captures; Crossref is explicitly DOI-only; the final graph is a directed deduplicated provider union keyed by canonical_candidate_id.",
+  "passed": true,
+  "schema_version": 1,
+  "secret_scan_zero_hits": true
+}

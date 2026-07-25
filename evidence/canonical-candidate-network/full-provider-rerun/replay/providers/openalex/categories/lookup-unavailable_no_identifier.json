@@ -1,0 +1,152 @@
+[
+  {
+    "canonical_candidate_id": "cand_full_90001",
+    "canonical_candidate_index": 805,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05666",
+    "canonical_candidate_index": 806,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07015",
+    "canonical_candidate_index": 807,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06516",
+    "canonical_candidate_index": 810,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07490",
+    "canonical_candidate_index": 811,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07361",
+    "canonical_candidate_index": 813,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07421",
+    "canonical_candidate_index": 814,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08573",
+    "canonical_candidate_index": 815,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04795",
+    "canonical_candidate_index": 816,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05658",
+    "canonical_candidate_index": 817,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05311",
+    "canonical_candidate_index": 818,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08472",
+    "canonical_candidate_index": 819,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06045",
+    "canonical_candidate_index": 820,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06914",
+    "canonical_candidate_index": 821,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07688",
+    "canonical_candidate_index": 823,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08015",
+    "canonical_candidate_index": 824,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06191",
+    "canonical_candidate_index": 825,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08646",
+    "canonical_candidate_index": 826,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06193",
+    "canonical_candidate_index": 827,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08016",
+    "canonical_candidate_index": 828,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05271",
+    "canonical_candidate_index": 829,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06443",
+    "canonical_candidate_index": 830,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07725",
+    "canonical_candidate_index": 831,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07837",
+    "canonical_candidate_index": 832,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08168",
+    "canonical_candidate_index": 833,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08412",
+    "canonical_candidate_index": 834,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07639",
+    "canonical_candidate_index": 835,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01147",
+    "canonical_candidate_index": 837,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01484",
+    "canonical_candidate_index": 838,
+    "reason": "no_openalex_id_in_sheet"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01746",
+    "canonical_candidate_index": 839,
+    "reason": "no_openalex_id_in_sheet"
+  }
+]

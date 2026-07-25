@@ -1,0 +1,45 @@
+{
+  "acceptance": {
+    "meaning": "unavailable_no_identifier is an explicit source-input limitation; provider authorization, terminal failure, retry exhaustion, and identity collision cannot pass",
+    "passed": true,
+    "provider_gates": [
+      {
+        "checks": {
+          "exactly_38_final_rows": true,
+          "no_terminal_provider_failure": true,
+          "offline_replay_byte_for_byte": true,
+          "provider": "semantic-scholar"
+        },
+        "passed": true,
+        "provider": "semantic-scholar"
+      }
+    ],
+    "schema_version": 1,
+    "secret_scan_zero_hits": true
+  },
+  "input_count": 38,
+  "input_sha256": "a4dc52ecb70fbf26c70865ac2b96e9914534d6cc7f3dfb6b212774e36e95083d",
+  "providers": [
+    {
+      "lookup_status_counts": {
+        "resolved": 34,
+        "unavailable_no_identifier": 4
+      },
+      "offline_replay_byte_for_byte_match": true,
+      "provider": "semantic-scholar",
+      "reference_entry_count": 116
+    }
+  ],
+  "schema_version": 1,
+  "secret_scan": {
+    "checked_file_count": 148,
+    "excluded_paths": [
+      "secret-scan.json"
+    ],
+    "hit_count": 0,
+    "hits": [],
+    "scan_root": "evidence/canonical-candidate-network/sources/no-doi-provider-rerun",
+    "secret_value_count": 2
+  },
+  "status": "ready_for_integration"
+}

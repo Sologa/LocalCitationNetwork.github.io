@@ -1,0 +1,29 @@
+{
+  "canonical_candidate_rows": 842,
+  "drop_reason_counts": {
+    "duplicate_internal_target_within_provider": 4,
+    "missing_or_unusable_target_identifier": 7856,
+    "self_loop": 3,
+    "target_identifier_outside_canonical_pool": 14070
+  },
+  "identity_collision_count": 0,
+  "internal_edge_count": 803,
+  "lookup_status_counts": {
+    "not_found": 175,
+    "resolved": 629,
+    "unavailable_no_identifier": 38
+  },
+  "provider": "crossref",
+  "reference_entry_count": 22736,
+  "reference_status_counts": {
+    "available": 13,
+    "missing": 151,
+    "partial": 465,
+    "unavailable": 213
+  },
+  "resolved_provider_record_count": 629,
+  "source_scopes": [
+    "crossref_doi_only_scope_excluded",
+    "doi"
+  ]
+}

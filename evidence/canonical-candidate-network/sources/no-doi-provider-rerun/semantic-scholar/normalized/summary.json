@@ -1,0 +1,14 @@
+{
+  "canonical_no_doi_candidates": 38,
+  "lookup_status_counts": {
+    "resolved": 34,
+    "unavailable_no_identifier": 4
+  },
+  "provider": "semantic-scholar",
+  "provider_record_count": 34,
+  "reference_entry_count": 116,
+  "reference_status_counts": {
+    "available": 4,
+    "unavailable": 34
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "canonical_candidate_input": {
+    "count": 842,
+    "doi_count": 804,
+    "no_doi_count": 38,
+    "path": "data/canonical-candidate-network/input/canonical_candidate_manifest.jsonl",
+    "sha256": "5ca528dfc9af20973ce2bc2ec4f366ae3b3faddfea51ed32e547353775693cb4"
+  },
+  "canonical_identifier": "canonical_candidate_id",
+  "created_or_updated_at": "2026-07-25T23:33:56.807Z",
+  "edge_policy": "directed outbound provider references are unioned by (source canonical_candidate_id, target canonical_candidate_id); overlap is deduplicated while provider evidence stays in provider-edge-ledger.jsonl",
+  "kind": "canonical-candidate-full-provider-integration",
+  "private_tmp_is_not_a_canonical_locator": true,
+  "provider_policy": {
+    "crossref": "verified DOI-only source lane; no no-DOI lookup is attempted",
+    "openalex": "fresh DOI capture plus fresh no-DOI exact OpenAlex Work ID capture",
+    "semantic-scholar": "fresh DOI capture plus fresh no-DOI exact S2 paper ID capture"
+  },
+  "schema_version": 1,
+  "source_roots": {
+    "capture_incidents": [
+      "sources/doi-s2-openalex-rerun/.capture-incidents/semantic-scholar-overlap-unreceipted-attempt/incident-manifest.json"
+    ],
+    "crossref": {
+      "doi_source_root": "sources/crossref-doi-rerun",
+      "no_doi_policy": "not queried; represented as unavailable_no_identifier in final status table",
+      "source_origin_receipt": "sources/crossref-doi-rerun/source-origin.json"
+    },
+    "openalex": {
+      "doi_source_root": "sources/doi-s2-openalex-rerun",
+      "no_doi_provider_id_source_root": "sources/no-doi-provider-rerun"
+    },
+    "semantic_scholar": {
+      "doi_source_root": "sources/doi-s2-openalex-rerun",
+      "no_doi_provider_id_source_root": "sources/no-doi-provider-rerun"
+    }
+  }
+}

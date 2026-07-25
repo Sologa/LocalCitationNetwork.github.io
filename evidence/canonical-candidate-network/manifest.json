@@ -1,0 +1,36 @@
+{
+  "acceptance_passed": true,
+  "audit": "full-provider-rerun/audit/automated-readback.json",
+  "canonical_identifier": "canonical_candidate_id",
+  "canonical_input": {
+    "count": 842,
+    "path": "data/canonical-candidate-network/input/canonical_candidate_manifest.jsonl",
+    "sha256": "5ca528dfc9af20973ce2bc2ec4f366ae3b3faddfea51ed32e547353775693cb4"
+  },
+  "final_directed_graph": "full-provider-rerun/normalized/graph.json",
+  "final_package": "full-provider-rerun/manifest.json",
+  "independent_audit": "full-provider-rerun/audit/independent-readback.json",
+  "kind": "canonical-candidate-provider-evidence-collection",
+  "root_checksums": "root-checksums.sha256",
+  "root_inventory": "root-file-inventory.jsonl",
+  "schema_version": 1,
+  "secret_scan": "full-provider-rerun/secret-scan.json",
+  "sources": {
+    "capture_incidents": [
+      "sources/doi-s2-openalex-rerun/.capture-incidents/semantic-scholar-overlap-unreceipted-attempt/incident-manifest.json"
+    ],
+    "crossref": {
+      "doi_source_root": "sources/crossref-doi-rerun",
+      "no_doi_policy": "not queried; represented as unavailable_no_identifier in final status table",
+      "source_origin_receipt": "sources/crossref-doi-rerun/source-origin.json"
+    },
+    "openalex": {
+      "doi_source_root": "sources/doi-s2-openalex-rerun",
+      "no_doi_provider_id_source_root": "sources/no-doi-provider-rerun"
+    },
+    "semantic_scholar": {
+      "doi_source_root": "sources/doi-s2-openalex-rerun",
+      "no_doi_provider_id_source_root": "sources/no-doi-provider-rerun"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "canonical_candidate_manifest": {
+    "byte_count": 364027,
+    "path": "data/canonical-candidate-network/input/canonical_candidate_manifest.jsonl",
+    "record_count": 842,
+    "sha256": "5ca528dfc9af20973ce2bc2ec4f366ae3b3faddfea51ed32e547353775693cb4"
+  },
+  "canonical_identifier": "canonical_candidate_id",
+  "counts": {
+    "canonical_candidates": 842,
+    "doi_candidates": 804,
+    "no_doi_candidates": 38,
+    "no_provider_identifier_candidates": 1,
+    "openalex_provider_id_candidates": 8,
+    "s2_provider_id_candidates": 34
+  },
+  "kind": "canonical-candidate-input",
+  "ordering": "ascending Work_Canonical source_row_number; no silent deduplication",
+  "schema_version": 1,
+  "sources": {
+    "doi_rows_csv": {
+      "path": "data/induced-citation-network/input/doi_rows.csv",
+      "sha256": "f960cb9448b05378c236b1bb57e52a5248c9e0b38b01a86bd4c2e8aee2c4fb4b"
+    },
+    "no_doi_seed_manifest": {
+      "path": "data/canonical-candidate-network/input/no_doi_seed_manifest.jsonl",
+      "sha256": "a4dc52ecb70fbf26c70865ac2b96e9914534d6cc7f3dfb6b212774e36e95083d"
+    },
+    "no_doi_seed_source_receipt": {
+      "path": "data/canonical-candidate-network/input/no_doi_seed_source_receipt.json",
+      "sha256": "1355ee58787dbd8960c3de7c126a782e811d40dafb620fef8638a975d5457b58"
+    }
+  }
+}

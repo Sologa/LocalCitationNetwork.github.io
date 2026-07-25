@@ -1,0 +1,15 @@
+{
+  "canonical_no_doi_candidates": 38,
+  "lookup_status_counts": {
+    "resolved": 8,
+    "unavailable_no_identifier": 30
+  },
+  "provider": "openalex",
+  "provider_record_count": 8,
+  "reference_entry_count": 96,
+  "reference_status_counts": {
+    "available": 6,
+    "empty": 2,
+    "unavailable": 30
+  }
+}

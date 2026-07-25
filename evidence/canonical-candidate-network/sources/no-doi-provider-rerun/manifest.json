@@ -1,0 +1,22 @@
+{
+  "canonical_identifier": "canonical_candidate_id",
+  "full_candidate_input_summary": "data/canonical-candidate-network/input/canonical_candidate_manifest.summary.json",
+  "input": {
+    "count": 38,
+    "path": "data/canonical-candidate-network/input/no_doi_seed_manifest.jsonl",
+    "sha256": "a4dc52ecb70fbf26c70865ac2b96e9914534d6cc7f3dfb6b212774e36e95083d"
+  },
+  "integration_contract": "These 38 no-DOI provider-ID records are joined with the separately recaptured 804 DOI source records only by canonical_candidate_id.",
+  "kind": "canonical-candidate-no-doi-provider-source-rerun",
+  "provider_lanes": [
+    "semantic-scholar"
+  ],
+  "provider_run_manifests": [
+    "semantic-scholar/run-manifest.json"
+  ],
+  "replay_comparisons": [
+    "semantic-scholar/replay-comparison.json"
+  ],
+  "schema_version": 1,
+  "scope_mode": "provider-id-only-for-no-doi-candidates"
+}

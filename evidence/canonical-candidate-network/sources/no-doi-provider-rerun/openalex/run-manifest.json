@@ -1,0 +1,113 @@
+{
+  "artifact_contract": {
+    "private_tmp_is_not_a_canonical_locator": true,
+    "raw_request_payloads_retained": true,
+    "raw_response_bodies_retained": true
+  },
+  "canonical_identifier": "canonical_candidate_id",
+  "input": {
+    "count": 38,
+    "path": "data/canonical-candidate-network/input/no_doi_seed_manifest.jsonl",
+    "sha256": "a4dc52ecb70fbf26c70865ac2b96e9914534d6cc7f3dfb6b212774e36e95083d",
+    "source_order_preserved": true
+  },
+  "offline_replay": {
+    "byte_for_byte_match": true,
+    "files": [
+      {
+        "match": true,
+        "normalized_sha256": "e536a810f13f5f0d597e601723342c95360c80841b2eb7a975b1c63b9a5b6c06",
+        "path": "categories/lookup-resolved.json",
+        "replay_sha256": "e536a810f13f5f0d597e601723342c95360c80841b2eb7a975b1c63b9a5b6c06"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "68845476f7e6e2d8532cc1b25fcaf0ee06e404e0f32a7a7f7acb2e012321fdd8",
+        "path": "categories/lookup-unavailable_no_identifier.json",
+        "replay_sha256": "68845476f7e6e2d8532cc1b25fcaf0ee06e404e0f32a7a7f7acb2e012321fdd8"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "53dc412e655ca7d13f1d8a6031163a63121f549bb1061103263852d031337113",
+        "path": "categories/references-available.json",
+        "replay_sha256": "53dc412e655ca7d13f1d8a6031163a63121f549bb1061103263852d031337113"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "d02dff76f0bb0916f79ed4580678496c094e58dd51d7e09d2ae5f6bcd0529409",
+        "path": "categories/references-empty.json",
+        "replay_sha256": "d02dff76f0bb0916f79ed4580678496c094e58dd51d7e09d2ae5f6bcd0529409"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "68845476f7e6e2d8532cc1b25fcaf0ee06e404e0f32a7a7f7acb2e012321fdd8",
+        "path": "categories/references-unavailable.json",
+        "replay_sha256": "68845476f7e6e2d8532cc1b25fcaf0ee06e404e0f32a7a7f7acb2e012321fdd8"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "fa8facfd14c2b3c1636e9c17e130c3a5b89c8fdac14b44b224eefea2d65aa363",
+        "path": "identity-resolution-ledger.jsonl",
+        "replay_sha256": "fa8facfd14c2b3c1636e9c17e130c3a5b89c8fdac14b44b224eefea2d65aa363"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "8b7c47b4303064e30ec1c7489a1d1317aa951a00d2f8fc9847ba8357ee717b9f",
+        "path": "per-candidate-status.csv",
+        "replay_sha256": "8b7c47b4303064e30ec1c7489a1d1317aa951a00d2f8fc9847ba8357ee717b9f"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "0aab82f686fb501a139775b2119b0b6238215255a2b12e195330c5174ad14f5b",
+        "path": "per-candidate-status.jsonl",
+        "replay_sha256": "0aab82f686fb501a139775b2119b0b6238215255a2b12e195330c5174ad14f5b"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "ed9ccd6f9840aed0651423efa6b4de744b1bb8c9987620627f486daacea91177",
+        "path": "provider-records.jsonl",
+        "replay_sha256": "ed9ccd6f9840aed0651423efa6b4de744b1bb8c9987620627f486daacea91177"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "1e93263d63da0615de860b4a2d33111926862cd139c504cef65c9a14326de678",
+        "path": "reference-entries.jsonl",
+        "replay_sha256": "1e93263d63da0615de860b4a2d33111926862cd139c504cef65c9a14326de678"
+      },
+      {
+        "match": true,
+        "normalized_sha256": "2796a836f39614fad021524741a053ab3212b1d6fbffb0a90c11ffc680d34832",
+        "path": "summary.json",
+        "replay_sha256": "2796a836f39614fad021524741a053ab3212b1d6fbffb0a90c11ffc680d34832"
+      }
+    ],
+    "network_calls": 0,
+    "provider": "openalex"
+  },
+  "provider": "openalex",
+  "results": {
+    "lookup_status_counts": {
+      "resolved": 8,
+      "unavailable_no_identifier": 30
+    },
+    "provider_record_count": 8,
+    "reference_entry_count": 96,
+    "reference_status_counts": {
+      "available": 6,
+      "empty": 2,
+      "unavailable": 30
+    }
+  },
+  "schema_version": 1,
+  "scope_mode": "canonical-candidate-no-doi-provider-id",
+  "transport": {
+    "attempt_receipt_count": 8,
+    "guard_events_path": "openalex/guard-events.jsonl",
+    "http_status_counts": {
+      "200": 8
+    },
+    "outer_retry_policy": "all 429 responses are persisted then requeued until a non-429 terminal outcome; non-429 transient retries are bounded",
+    "raw_response_file_count": 8,
+    "raw_response_uncompressed_byte_count": 22036
+  }
+}

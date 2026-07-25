@@ -1,0 +1,147 @@
+{
+  "acceptance": "acceptance.json",
+  "audit": "audit/automated-readback.json",
+  "canonical_identifier": "canonical_candidate_id",
+  "canonical_input": {
+    "count": 842,
+    "doi_count": 804,
+    "no_doi_count": 38,
+    "path": "data/canonical-candidate-network/input/canonical_candidate_manifest.jsonl",
+    "sha256": "5ca528dfc9af20973ce2bc2ec4f366ae3b3faddfea51ed32e547353775693cb4"
+  },
+  "directed": true,
+  "kind": "canonical-candidate-directed-provider-union",
+  "normalized": "normalized/",
+  "offline_replay": "replay/",
+  "offline_replay_byte_for_byte": true,
+  "provider_lanes": [
+    "semantic-scholar",
+    "crossref",
+    "openalex"
+  ],
+  "replay_comparison": "replay-comparison.json",
+  "root_collection_manifest": "../manifest.json",
+  "schema_version": 1,
+  "scope_mode": "closed canonical-candidate universe",
+  "source_roots": {
+    "capture_incidents": [
+      "sources/doi-s2-openalex-rerun/.capture-incidents/semantic-scholar-overlap-unreceipted-attempt/incident-manifest.json"
+    ],
+    "crossref": {
+      "doi_source_root": "sources/crossref-doi-rerun",
+      "no_doi_policy": "not queried; represented as unavailable_no_identifier in final status table",
+      "source_origin_receipt": "sources/crossref-doi-rerun/source-origin.json"
+    },
+    "openalex": {
+      "doi_source_root": "sources/doi-s2-openalex-rerun",
+      "no_doi_provider_id_source_root": "sources/no-doi-provider-rerun"
+    },
+    "semantic_scholar": {
+      "doi_source_root": "sources/doi-s2-openalex-rerun",
+      "no_doi_provider_id_source_root": "sources/no-doi-provider-rerun"
+    }
+  },
+  "summary": {
+    "canonical_identifier": "canonical_candidate_id",
+    "directed": true,
+    "drop_reason_counts": {
+      "duplicate_internal_target_within_provider": 4,
+      "missing_or_unusable_target_identifier": 11084,
+      "self_loop": 19,
+      "target_identifier_outside_canonical_pool": 57135
+    },
+    "edge_count": 1482,
+    "identity_collision_count": 0,
+    "kind": "canonical-candidate-directed-provider-union",
+    "node_count": 842,
+    "overlap_edge_count": 904,
+    "overlap_removed_count": 1390,
+    "provider_edge_evidence_count": 2872,
+    "provider_summaries": {
+      "crossref": {
+        "canonical_candidate_rows": 842,
+        "drop_reason_counts": {
+          "duplicate_internal_target_within_provider": 4,
+          "missing_or_unusable_target_identifier": 7856,
+          "self_loop": 3,
+          "target_identifier_outside_canonical_pool": 14070
+        },
+        "identity_collision_count": 0,
+        "internal_edge_count": 803,
+        "lookup_status_counts": {
+          "not_found": 175,
+          "resolved": 629,
+          "unavailable_no_identifier": 38
+        },
+        "provider": "crossref",
+        "reference_entry_count": 22736,
+        "reference_status_counts": {
+          "available": 13,
+          "missing": 151,
+          "partial": 465,
+          "unavailable": 213
+        },
+        "resolved_provider_record_count": 629,
+        "source_scopes": [
+          "crossref_doi_only_scope_excluded",
+          "doi"
+        ]
+      },
+      "openalex": {
+        "canonical_candidate_rows": 842,
+        "drop_reason_counts": {
+          "self_loop": 16,
+          "target_identifier_outside_canonical_pool": 22641
+        },
+        "identity_collision_count": 0,
+        "internal_edge_count": 935,
+        "lookup_status_counts": {
+          "not_found": 31,
+          "resolved": 781,
+          "unavailable_no_identifier": 30
+        },
+        "provider": "openalex",
+        "reference_entry_count": 23592,
+        "reference_status_counts": {
+          "available": 554,
+          "empty": 227,
+          "unavailable": 61
+        },
+        "resolved_provider_record_count": 781,
+        "source_scopes": [
+          "doi",
+          "no_doi_provider_id"
+        ]
+      },
+      "semantic-scholar": {
+        "canonical_candidate_rows": 842,
+        "drop_reason_counts": {
+          "missing_or_unusable_target_identifier": 3228,
+          "target_identifier_outside_canonical_pool": 20424
+        },
+        "identity_collision_count": 0,
+        "internal_edge_count": 1134,
+        "lookup_status_counts": {
+          "not_found": 80,
+          "resolved": 758,
+          "unavailable_no_identifier": 4
+        },
+        "provider": "semantic-scholar",
+        "reference_entry_count": 24786,
+        "reference_status_counts": {
+          "available": 49,
+          "empty": 48,
+          "partial": 425,
+          "unavailable": 320
+        },
+        "resolved_provider_record_count": 758,
+        "source_scopes": [
+          "doi",
+          "no_doi_provider_id"
+        ]
+      }
+    },
+    "schema_version": 1
+  },
+  "validation_report": "validation-report.json"
+}

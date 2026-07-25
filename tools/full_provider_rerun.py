@@ -34,7 +34,11 @@ from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE_ROOT = REPO_ROOT / "evidence" / "induced-citation-network" / "full-provider-rerun"
+DEFAULT_EVIDENCE_ROOT = REPO_ROOT / "evidence" / "induced-citation-network" / "full-provider-rerun"
+# The normal final package stays at DEFAULT_EVIDENCE_ROOT.  A controller may
+# select a second, repository-contained root for a separately auditable source
+# capture without mutating this default or the canonical 804-DOI input.
+EVIDENCE_ROOT = DEFAULT_EVIDENCE_ROOT
 INPUT_PATH = REPO_ROOT / "data" / "induced-citation-network" / "input" / "doi_set.txt"
 ENV_PATH = Path("/Users/xjp/Desktop/Paper_DB/API/.env")
 RUNTIME_SCRIPTS = Path("/Users/xjp/.codex/skills/scholarly-api-runtime/scripts")
@@ -46,6 +50,10 @@ EXPECTED_INPUT_SHA256 = "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096
 EXPECTED_INPUT_COUNT = 804
 CROSSREF_EFFECTIVE_MAILTO = "syasyunjyo@gmail.com"
 PROVIDER_LANES = ("semantic-scholar", "crossref", "openalex")
+PROVIDER_SELECTIONS = {
+    "all": list(PROVIDER_LANES),
+    "s2-openalex": ["semantic-scholar", "openalex"],
+}
 OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT = ".capture-incidents/openalex-concurrent-process-overlap"
 
 S2_METADATA_FIELDS = [
@@ -144,6 +152,23 @@ def canonical_json_bytes(value: Any, *, pretty: bool = False) -> bytes:
 
 def relpath(path: Path) -> str:
     return path.resolve().relative_to(EVIDENCE_ROOT.resolve()).as_posix()
+
+
+def configure_evidence_root(value: str | Path) -> Path:
+    """Select a stable, repository-contained evidence root for this process.
+
+    This is intentionally process-local: a second capture cannot silently
+    redirect the historical default package, and any caller must make the new
+    root explicit in its command line and final manifest.
+    """
+    candidate = Path(value).expanduser().resolve()
+    try:
+        candidate.relative_to(REPO_ROOT.resolve())
+    except ValueError as exc:
+        raise RunError("evidence root must remain inside this repository") from exc
+    global EVIDENCE_ROOT
+    EVIDENCE_ROOT = candidate
+    return candidate
 
 
 def ensure_parent(path: Path) -> None:
@@ -3066,7 +3091,14 @@ def root_run_info(providers: list[str] | None = None) -> None:
     run_path = EVIDENCE_ROOT / "run-info.json"
     existing = read_json(run_path) if run_path.exists() else {}
     captured = [provider for provider in PROVIDER_LANES if (EVIDENCE_ROOT / provider / "checkpoint-state.json").exists()]
-    provider_lanes = providers if providers is not None else (captured or existing.get("provider_lanes") or ["semantic-scholar", "crossref"])
+    if providers is not None:
+        # Preserve already captured lanes when this command adds a second
+        # provider to a partial source root.  This keeps run-info honest for
+        # the S2/OpenAlex DOI rerun executed as two guarded processes.
+        selected_or_captured = set(captured) | set(providers)
+        provider_lanes = [provider for provider in PROVIDER_LANES if provider in selected_or_captured]
+    else:
+        provider_lanes = captured or existing.get("provider_lanes") or ["semantic-scholar", "crossref"]
     if not existing:
         existing = {
             "schema_version": 1,
@@ -3207,7 +3239,7 @@ def generate_integrity_files() -> None:
 
 def secret_scan(
     *,
-    scan_root: Path = EVIDENCE_ROOT,
+    scan_root: Path | None = None,
     excluded_paths: set[str] | None = None,
 ) -> dict[str, Any]:
     """Scan a durable evidence collection without exposing any secret value.
@@ -3245,6 +3277,7 @@ def secret_scan(
     ]
     hits: list[dict[str, Any]] = []
     checked = 0
+    scan_root = scan_root or EVIDENCE_ROOT
     resolved_scan_root = scan_root.resolve()
     exclusions = excluded_paths or set()
     for path in sorted(scan_root.rglob("*")):
@@ -3488,7 +3521,11 @@ def preflight() -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=(*PROVIDER_LANES, "all"), default="all")
+    parser.add_argument("--provider", choices=(*PROVIDER_LANES, *PROVIDER_SELECTIONS), default="all")
+    parser.add_argument(
+        "--evidence-root",
+        help="stable repository-relative or absolute evidence root for this process; defaults to the canonical final package",
+    )
     parser.add_argument("--run", action="store_true", help="perform guarded live API work")
     parser.add_argument("--replay", action="store_true", help="perform network-free raw-body replay and finalize artifacts")
     parser.add_argument("--rebaseline-normalized", action="store_true", help="replace normalized output only during an explicitly recorded network-free rebaseline")
@@ -3502,6 +3539,8 @@ def main() -> int:
     if args.archive_openalex_overlap_incident and any((args.run, args.replay, args.preflight, args.rebaseline_normalized)):
         parser.error("--archive-openalex-overlap-incident is a standalone recovery action")
     try:
+        if args.evidence_root:
+            configure_evidence_root(args.evidence_root)
         dois = load_canonical_input()
         if args.archive_openalex_overlap_incident:
             archive_openalex_overlap_incident()
@@ -3509,9 +3548,14 @@ def main() -> int:
             return 0
         if args.preflight:
             print(json.dumps(preflight(), sort_keys=True))
-        selected = list(PROVIDER_LANES) if args.provider == "all" else [args.provider]
+        selected = PROVIDER_SELECTIONS.get(args.provider, [args.provider])
         if args.run:
-            root_run_info()
+            # A deliberately partial source capture (for example the fresh
+            # DOI-only S2/OpenAlex rerun used by the canonical-candidate
+            # integration) must describe only the lanes it will actually
+            # execute.  Do not let the historical default imply a Crossref
+            # capture that did not occur in this evidence root.
+            root_run_info(selected)
             for provider in selected:
                 try:
                     if provider == "semantic-scholar":

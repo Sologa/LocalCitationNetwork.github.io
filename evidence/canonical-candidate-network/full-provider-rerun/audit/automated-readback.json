@@ -1,0 +1,122 @@
+{
+  "category_checks": {
+    "crossref": {
+      "expected": 842,
+      "lookup_category_union": 842,
+      "matches": true
+    },
+    "openalex": {
+      "expected": 842,
+      "lookup_category_union": 842,
+      "matches": true
+    },
+    "semantic-scholar": {
+      "expected": 842,
+      "lookup_category_union": 842,
+      "matches": true
+    }
+  },
+  "checks": {
+    "all_edge_endpoints_are_canonical_candidates": true,
+    "all_source_raw_responses_reachable_and_verified": true,
+    "deduplicated_edge_pairs": true,
+    "each_provider_has_842_final_rows": true,
+    "exactly_842_ordered_nodes": true,
+    "identity_collisions_empty": true,
+    "lookup_categories_reconcile": true,
+    "no_self_loops": true,
+    "offline_replay_byte_for_byte": true,
+    "replay_tree_exists": true,
+    "source_terminal_statuses_have_no_disallowed_failure": true
+  },
+  "edge_count": 1482,
+  "kind": "canonical-candidate-offline-readback",
+  "network_calls": 0,
+  "node_count": 842,
+  "passed": true,
+  "provider_status_counts": {
+    "crossref": {
+      "not_found": 175,
+      "resolved": 629,
+      "unavailable_no_identifier": 38
+    },
+    "openalex": {
+      "not_found": 31,
+      "resolved": 781,
+      "unavailable_no_identifier": 30
+    },
+    "semantic-scholar": {
+      "not_found": 80,
+      "resolved": 758,
+      "unavailable_no_identifier": 4
+    }
+  },
+  "receipt_checks": [
+    {
+      "descriptor_count": 1720,
+      "descriptor_failures": [],
+      "missing_raw_response_paths": [],
+      "passed": true,
+      "provider": "semantic-scholar",
+      "raw_response_file_count": 859,
+      "raw_response_receipt_reference_count": 859,
+      "receipt_count": 859,
+      "scope": "doi",
+      "source_root": "/Users/xjp/.codex/worktrees/16c6/LocalCitationNetwork.github.io/evidence/canonical-candidate-network/sources/doi-s2-openalex-rerun",
+      "unreachable_raw_response_paths": []
+    },
+    {
+      "descriptor_count": 75,
+      "descriptor_failures": [],
+      "missing_raw_response_paths": [],
+      "passed": true,
+      "provider": "semantic-scholar",
+      "raw_response_file_count": 37,
+      "raw_response_receipt_reference_count": 37,
+      "receipt_count": 37,
+      "scope": "no_doi_provider_id",
+      "source_root": "/Users/xjp/.codex/worktrees/16c6/LocalCitationNetwork.github.io/evidence/canonical-candidate-network/sources/no-doi-provider-rerun",
+      "unreachable_raw_response_paths": []
+    },
+    {
+      "descriptor_count": 1612,
+      "descriptor_failures": [],
+      "missing_raw_response_paths": [],
+      "passed": true,
+      "provider": "crossref",
+      "raw_response_file_count": 806,
+      "raw_response_receipt_reference_count": 806,
+      "receipt_count": 806,
+      "scope": "doi",
+      "source_root": "/Users/xjp/.codex/worktrees/16c6/LocalCitationNetwork.github.io/evidence/canonical-candidate-network/sources/crossref-doi-rerun",
+      "unreachable_raw_response_paths": []
+    },
+    {
+      "descriptor_count": 34,
+      "descriptor_failures": [],
+      "missing_raw_response_paths": [],
+      "passed": true,
+      "provider": "openalex",
+      "raw_response_file_count": 17,
+      "raw_response_receipt_reference_count": 17,
+      "receipt_count": 17,
+      "scope": "doi",
+      "source_root": "/Users/xjp/.codex/worktrees/16c6/LocalCitationNetwork.github.io/evidence/canonical-candidate-network/sources/doi-s2-openalex-rerun",
+      "unreachable_raw_response_paths": []
+    },
+    {
+      "descriptor_count": 16,
+      "descriptor_failures": [],
+      "missing_raw_response_paths": [],
+      "passed": true,
+      "provider": "openalex",
+      "raw_response_file_count": 8,
+      "raw_response_receipt_reference_count": 8,
+      "receipt_count": 8,
+      "scope": "no_doi_provider_id",
+      "source_root": "/Users/xjp/.codex/worktrees/16c6/LocalCitationNetwork.github.io/evidence/canonical-candidate-network/sources/no-doi-provider-rerun",
+      "unreachable_raw_response_paths": []
+    }
+  ],
+  "schema_version": 1
+}

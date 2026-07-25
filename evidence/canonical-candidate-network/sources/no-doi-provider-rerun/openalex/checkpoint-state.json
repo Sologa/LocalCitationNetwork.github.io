@@ -1,0 +1,130 @@
+{
+  "created_at": "2026-07-25T21:53:30.403Z",
+  "input_count": 38,
+  "input_sha256": "a4dc52ecb70fbf26c70865ac2b96e9914534d6cc7f3dfb6b212774e36e95083d",
+  "metadata": {
+    "openalex-no-doi-work-0004-id-01": {
+      "canonical_candidate_id": "cand_full_02008",
+      "final_receipt_id": "openalex-no-doi-work-0004-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0004-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 4,
+      "openalex_id": "W2964468115",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0005-id-01": {
+      "canonical_candidate_id": "cand_full_02692",
+      "final_receipt_id": "openalex-no-doi-work-0005-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0005-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 5,
+      "openalex_id": "W1550963065",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0008-id-01": {
+      "canonical_candidate_id": "cand_full_03492",
+      "final_receipt_id": "openalex-no-doi-work-0008-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0008-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 8,
+      "openalex_id": "W2159521370",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0018-id-01": {
+      "canonical_candidate_id": "cand_full_03027",
+      "final_receipt_id": "openalex-no-doi-work-0018-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0018-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 18,
+      "openalex_id": "W2951370937",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0032-id-01": {
+      "canonical_candidate_id": "rescue_new_00541",
+      "final_receipt_id": "openalex-no-doi-work-0032-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0032-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 32,
+      "openalex_id": "W2966553691",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0036-id-01": {
+      "canonical_candidate_id": "rescue_new_01747",
+      "final_receipt_id": "openalex-no-doi-work-0036-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0036-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 36,
+      "openalex_id": "W3164908464",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0037-id-01": {
+      "canonical_candidate_id": "rescue_new_02607",
+      "final_receipt_id": "openalex-no-doi-work-0037-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0037-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 37,
+      "openalex_id": "W62810358",
+      "retry_number": 0,
+      "status": "complete"
+    },
+    "openalex-no-doi-work-0038-id-01": {
+      "canonical_candidate_id": "rescue_new_03035",
+      "final_receipt_id": "openalex-no-doi-work-0038-id-01:attempt-0001",
+      "kind": "exact_provider_id_work",
+      "logical_id": "openalex-no-doi-work-0038-id-01",
+      "next_eligible_at": null,
+      "no_doi_index": 38,
+      "openalex_id": "W1510951099",
+      "retry_number": 0,
+      "status": "complete"
+    }
+  },
+  "provider": "openalex",
+  "provider_details": {
+    "api": "OpenAlex REST /works/{work_id}",
+    "api_key_loaded": true,
+    "api_key_persisted": false,
+    "authentication": "in-memory credential only; never persisted",
+    "canonical_identifier": "canonical_candidate_id",
+    "credential_loader": "OA_KEY then OPENALEX_API_KEY from approved .env",
+    "field_names": [
+      "id",
+      "doi",
+      "title",
+      "publication_year",
+      "authorships",
+      "primary_location",
+      "type",
+      "publication_date",
+      "referenced_works",
+      "referenced_works_count"
+    ],
+    "guard": "api_guard",
+    "guard_concurrency": 1,
+    "guard_interval_seconds": 1.0,
+    "input_count": 38,
+    "input_path": "data/canonical-candidate-network/input/no_doi_seed_manifest.jsonl",
+    "input_sha256": "a4dc52ecb70fbf26c70865ac2b96e9914534d6cc7f3dfb6b212774e36e95083d",
+    "private_tmp_is_not_a_canonical_locator": true,
+    "raw_request_payloads_retained": true,
+    "raw_response_bodies_retained": true,
+    "scope_mode": "canonical-candidate-no-doi-provider-id"
+  },
+  "references": {},
+  "schema_version": 1,
+  "terminal": true,
+  "updated_at": "2026-07-25T21:53:37.955Z"
+}

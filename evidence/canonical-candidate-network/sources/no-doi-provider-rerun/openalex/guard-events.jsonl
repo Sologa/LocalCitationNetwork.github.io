@@ -1,0 +1,16 @@
+{"action":"config_warning","host":"api.openalex.org","method":"GET","missing_env":"OA_KEY","path":"/works/W2964468115","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:30.472225Z"}
+{"action":"sent","elapsed_ms":622,"host":"api.openalex.org","method":"GET","path":"/works/W2964468115","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:31.094467Z"}
+{"action":"delayed","delay_seconds":0.37269595797988586,"host":"api.openalex.org","method":"GET","path":"/works/W1550963065","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:31.099650Z"}
+{"action":"sent","elapsed_ms":643,"host":"api.openalex.org","method":"GET","path":"/works/W1550963065","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:32.119895Z"}
+{"action":"delayed","delay_seconds":0.34795787499751896,"host":"api.openalex.org","method":"GET","path":"/works/W2159521370","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:32.124366Z"}
+{"action":"sent","elapsed_ms":557,"host":"api.openalex.org","method":"GET","path":"/works/W2159521370","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:33.040455Z"}
+{"action":"delayed","delay_seconds":0.4267770829901565,"host":"api.openalex.org","method":"GET","path":"/works/W2951370937","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:33.045527Z"}
+{"action":"sent","elapsed_ms":442,"host":"api.openalex.org","method":"GET","path":"/works/W2951370937","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:33.917900Z"}
+{"action":"delayed","delay_seconds":0.5488486670074053,"host":"api.openalex.org","method":"GET","path":"/works/W2966553691","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:33.923437Z"}
+{"action":"sent","elapsed_ms":443,"host":"api.openalex.org","method":"GET","path":"/works/W2966553691","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:34.926297Z"}
+{"action":"delayed","delay_seconds":0.5411844580085017,"host":"api.openalex.org","method":"GET","path":"/works/W3164908464","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:34.931075Z"}
+{"action":"sent","elapsed_ms":441,"host":"api.openalex.org","method":"GET","path":"/works/W3164908464","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:35.923915Z"}
+{"action":"delayed","delay_seconds":0.540924000000814,"host":"api.openalex.org","method":"GET","path":"/works/W62810358","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:35.931319Z"}
+{"action":"sent","elapsed_ms":450,"host":"api.openalex.org","method":"GET","path":"/works/W62810358","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:36.930422Z"}
+{"action":"delayed","delay_seconds":0.537151458003791,"host":"api.openalex.org","method":"GET","path":"/works/W1510951099","provider":"openalex","transport":"requests","ts":"2026-07-25T21:53:36.935063Z"}
+{"action":"sent","elapsed_ms":470,"host":"api.openalex.org","method":"GET","path":"/works/W1510951099","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T21:53:37.953290Z"}

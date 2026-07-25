@@ -1,0 +1,242 @@
+[
+  {
+    "canonical_candidate_id": "rescue_new_04666",
+    "canonical_candidate_index": 11,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06451",
+    "canonical_candidate_index": 14,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01465",
+    "canonical_candidate_index": 15,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03451",
+    "canonical_candidate_index": 21,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01434",
+    "canonical_candidate_index": 28,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08166",
+    "canonical_candidate_index": 34,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06603",
+    "canonical_candidate_index": 37,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01108",
+    "canonical_candidate_index": 38,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01863",
+    "canonical_candidate_index": 40,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00107",
+    "canonical_candidate_index": 51,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_04924",
+    "canonical_candidate_index": 69,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_a1_048",
+    "canonical_candidate_index": 120,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05629",
+    "canonical_candidate_index": 129,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00362",
+    "canonical_candidate_index": 133,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07301",
+    "canonical_candidate_index": 147,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00132",
+    "canonical_candidate_index": 148,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01892",
+    "canonical_candidate_index": 151,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04850",
+    "canonical_candidate_index": 153,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01202",
+    "canonical_candidate_index": 154,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00269",
+    "canonical_candidate_index": 180,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07898",
+    "canonical_candidate_index": 203,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_02699",
+    "canonical_candidate_index": 205,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05200",
+    "canonical_candidate_index": 207,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_04643",
+    "canonical_candidate_index": 208,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06995",
+    "canonical_candidate_index": 238,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_02041",
+    "canonical_candidate_index": 240,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03197",
+    "canonical_candidate_index": 243,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06280",
+    "canonical_candidate_index": 255,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_00856",
+    "canonical_candidate_index": 286,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07861",
+    "canonical_candidate_index": 288,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_00848",
+    "canonical_candidate_index": 290,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05208",
+    "canonical_candidate_index": 302,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04759",
+    "canonical_candidate_index": 346,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_04954",
+    "canonical_candidate_index": 347,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06124",
+    "canonical_candidate_index": 351,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06177",
+    "canonical_candidate_index": 352,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00277",
+    "canonical_candidate_index": 354,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06076",
+    "canonical_candidate_index": 367,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01641",
+    "canonical_candidate_index": 426,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_a1_026",
+    "canonical_candidate_index": 508,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07868",
+    "canonical_candidate_index": 578,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06101",
+    "canonical_candidate_index": 597,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01132",
+    "canonical_candidate_index": 615,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07738",
+    "canonical_candidate_index": 616,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_a1_065",
+    "canonical_candidate_index": 667,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_a1_032",
+    "canonical_candidate_index": 668,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "rescue_a1_034",
+    "canonical_candidate_index": 669,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03694",
+    "canonical_candidate_index": 764,
+    "reason": "provider_reported_zero_and_returned_zero"
+  }
+]

@@ -5,3 +5,12 @@
 evidence/induced-citation-network/full-provider-rerun/** -text
 # Historical evidence retains its own checksum manifests after a recoverable move.
 evidence/induced-citation-network/.archived-pre-final/** -text
+# The canonical-candidate collection carries byte-level receipt and inventory
+# checksums, so Git must not rewrite CSV/JSON line endings while staging it.
+evidence/canonical-candidate-network/** -text -whitespace
+evidence/induced-citation-network/.archived-pre-canonical-candidate-rerun/** -text -whitespace
+# These two immutable Sheet-source artifacts intentionally retain the exact
+# capture bytes, including their final blank line.  Do not flag that byte-level
+# provenance choice as a formatting error during `git diff --check`.
+data/canonical-candidate-network/input/no_doi_seed_manifest.jsonl -whitespace
+data/canonical-candidate-network/input/no_doi_seed_source_receipt.json -whitespace

@@ -1,0 +1,402 @@
+[
+  {
+    "canonical_candidate_id": "cand_full_04684",
+    "canonical_candidate_index": 6,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_03034",
+    "canonical_candidate_index": 23,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06489",
+    "canonical_candidate_index": 24,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_00003",
+    "canonical_candidate_index": 41,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_00839",
+    "canonical_candidate_index": 42,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00353",
+    "canonical_candidate_index": 43,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_04469",
+    "canonical_candidate_index": 44,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01436",
+    "canonical_candidate_index": 45,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00301",
+    "canonical_candidate_index": 46,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08229",
+    "canonical_candidate_index": 47,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04757",
+    "canonical_candidate_index": 48,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01066",
+    "canonical_candidate_index": 113,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00156",
+    "canonical_candidate_index": 116,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01110",
+    "canonical_candidate_index": 124,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00407",
+    "canonical_candidate_index": 157,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05432",
+    "canonical_candidate_index": 170,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_00141",
+    "canonical_candidate_index": 184,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07611",
+    "canonical_candidate_index": 186,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03569",
+    "canonical_candidate_index": 190,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05493",
+    "canonical_candidate_index": 191,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03537",
+    "canonical_candidate_index": 192,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01605",
+    "canonical_candidate_index": 193,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04780",
+    "canonical_candidate_index": 194,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_02435",
+    "canonical_candidate_index": 195,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_02597",
+    "canonical_candidate_index": 196,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07840",
+    "canonical_candidate_index": 197,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00192",
+    "canonical_candidate_index": 198,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_03714",
+    "canonical_candidate_index": 199,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01183",
+    "canonical_candidate_index": 234,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03202",
+    "canonical_candidate_index": 246,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01496",
+    "canonical_candidate_index": 257,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07719",
+    "canonical_candidate_index": 266,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01721",
+    "canonical_candidate_index": 276,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03469",
+    "canonical_candidate_index": 277,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_01230",
+    "canonical_candidate_index": 278,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05844",
+    "canonical_candidate_index": 284,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03717",
+    "canonical_candidate_index": 294,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00388",
+    "canonical_candidate_index": 297,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00395",
+    "canonical_candidate_index": 300,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05960",
+    "canonical_candidate_index": 301,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00445",
+    "canonical_candidate_index": 303,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06925",
+    "canonical_candidate_index": 307,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00071",
+    "canonical_candidate_index": 308,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08117",
+    "canonical_candidate_index": 309,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03869",
+    "canonical_candidate_index": 313,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05416",
+    "canonical_candidate_index": 314,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06506",
+    "canonical_candidate_index": 316,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06608",
+    "canonical_candidate_index": 318,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00361",
+    "canonical_candidate_index": 320,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07863",
+    "canonical_candidate_index": 321,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_02846",
+    "canonical_candidate_index": 322,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05264",
+    "canonical_candidate_index": 324,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07473",
+    "canonical_candidate_index": 325,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03719",
+    "canonical_candidate_index": 326,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07843",
+    "canonical_candidate_index": 331,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08614",
+    "canonical_candidate_index": 342,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00611",
+    "canonical_candidate_index": 349,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00258",
+    "canonical_candidate_index": 353,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01725",
+    "canonical_candidate_index": 361,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06996",
+    "canonical_candidate_index": 362,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08421",
+    "canonical_candidate_index": 363,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_03651",
+    "canonical_candidate_index": 379,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_03489",
+    "canonical_candidate_index": 418,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06450",
+    "canonical_candidate_index": 478,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_01681",
+    "canonical_candidate_index": 496,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07019",
+    "canonical_candidate_index": 611,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07272",
+    "canonical_candidate_index": 648,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04738",
+    "canonical_candidate_index": 655,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_02526",
+    "canonical_candidate_index": 688,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07153",
+    "canonical_candidate_index": 693,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06385",
+    "canonical_candidate_index": 696,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_02452",
+    "canonical_candidate_index": 733,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00371",
+    "canonical_candidate_index": 737,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03295",
+    "canonical_candidate_index": 739,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00339",
+    "canonical_candidate_index": 753,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00134",
+    "canonical_candidate_index": 758,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_00076",
+    "canonical_candidate_index": 759,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06882",
+    "canonical_candidate_index": 761,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_05868",
+    "canonical_candidate_index": 762,
+    "reason": "batch_null"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03848",
+    "canonical_candidate_index": 804,
+    "reason": "batch_null"
+  }
+]

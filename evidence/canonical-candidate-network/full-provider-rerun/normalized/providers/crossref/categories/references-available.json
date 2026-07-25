@@ -1,0 +1,67 @@
+[
+  {
+    "canonical_candidate_id": "rescue_a1_051",
+    "canonical_candidate_index": 20,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03330",
+    "canonical_candidate_index": 30,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08610",
+    "canonical_candidate_index": 200,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_04879",
+    "canonical_candidate_index": 201,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08020",
+    "canonical_candidate_index": 210,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_06349",
+    "canonical_candidate_index": 242,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_03525",
+    "canonical_candidate_index": 493,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "rescue_a1_001",
+    "canonical_candidate_index": 502,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07523",
+    "canonical_candidate_index": 601,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "rescue_new_04906",
+    "canonical_candidate_index": 639,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_08684",
+    "canonical_candidate_index": 705,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_02315",
+    "canonical_candidate_index": 742,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "canonical_candidate_id": "cand_full_07016",
+    "canonical_candidate_index": 788,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  }
+]

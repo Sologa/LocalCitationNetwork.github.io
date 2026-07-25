@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "exactly_804_final_rows": true,
+    "no_terminal_lookup_failure_or_collision": true,
+    "offline_replay_byte_for_byte": true,
+    "resolved_reference_transport_complete": true,
+    "retry_exhausted_empty": true
+  },
+  "lookup_status_counts": {
+    "not_found": 80,
+    "resolved": 724
+  },
+  "passed": true,
+  "provider": "semantic-scholar",
+  "reference_status_counts": {
+    "available": 45,
+    "empty": 48,
+    "partial": 425,
+    "unavailable": 286
+  },
+  "resolved_reference_availability_limit_count": 631,
+  "resolved_reference_transport_failure_count": 0
+}

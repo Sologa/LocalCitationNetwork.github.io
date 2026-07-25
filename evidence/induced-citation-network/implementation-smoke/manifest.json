@@ -1,0 +1,51 @@
+{
+  "schema_version": "implementation-smoke/v1",
+  "captured_at": "2026-07-25T06:24:21.442996Z",
+  "source": {
+    "repository": "https://github.com/Sologa/LocalCitationNetwork.github.io.git",
+    "source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93"
+  },
+  "scope": {
+    "kind": "bounded_provider_and_app_path_smoke",
+    "input_doi_count": 3,
+    "input_order_is_canonical": true,
+    "outbound_references_only": true,
+    "node_universe": "input_only",
+    "external_nodes_allowed": false,
+    "external_edges_allowed": false,
+    "top_or_all_expansion": false,
+    "openalex_cites_expansion": false,
+    "provider_fallback": false,
+    "full_804_run": false
+  },
+  "credential_handling": {
+    "config_source": "exact local path loaded transiently; path not persisted",
+    "loaders": {
+      "semantic_scholar": "load_s2_api_key",
+      "openalex": "load_openalex_api_key",
+      "crossref": "load_crossref_config"
+    },
+    "values_persisted": false,
+    "values_logged": false,
+    "values_in_urls": false,
+    "crossref_plus_auth_used": false
+  },
+  "network_controls": {
+    "provider_lanes_serial": true,
+    "concurrency": 1,
+    "minimum_start_interval_seconds": 1,
+    "guard_max_retries": 0,
+    "unexpected_scholarly_requests": 0
+  },
+  "live_layers": {
+    "wrapper_conformance": "guarded live wrapper calls where configuration permitted",
+    "application_code_path": "session-only JavaScript adapter request construction, reconciliation, and induction replayed from bounded live response material",
+    "crossref_limitation": "required exact-path configuration missing; no Crossref transmission or app replay"
+  },
+  "artifacts": [
+    "README.md",
+    "runs.json",
+    "guard-events.jsonl",
+    "receipt.json"
+  ]
+}

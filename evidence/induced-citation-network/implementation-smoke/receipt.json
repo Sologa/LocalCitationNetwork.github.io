@@ -1,0 +1,52 @@
+{
+  "artifacts": [
+    {
+      "byte_size": 3383,
+      "path": "README.md",
+      "sha256": "fa05d791c3e343cfa777893b784404b151cb7e0d8a60af350f05e8dc27e6d85c"
+    },
+    {
+      "byte_size": 1743,
+      "path": "manifest.json",
+      "sha256": "57acc4219dfce6cdf73ec8d91b733065f00920647636967203c70244a3f054d9"
+    },
+    {
+      "byte_size": 7873,
+      "path": "runs.json",
+      "sha256": "c0cd8fbda37f36f8688d43c1631af3ff2b8b9517654c85b7dbda7ecdfe6cebdd"
+    },
+    {
+      "byte_size": 422,
+      "path": "guard-events.jsonl",
+      "sha256": "e42668da006404d433e658b499b887dc0e0f92294b8fe3fdb68b2f397ab26ff5"
+    }
+  ],
+  "captured_at": "2026-07-25T06:34:13.881711Z",
+  "readback": {
+    "credential_or_identity_value_persisted": false,
+    "guard_event_count": 2,
+    "local_head_at_finalize": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+    "manifest_source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+    "raw_provider_payload_persisted": false,
+    "runs_source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+    "source_commit_match": true
+  },
+  "request_counts": {
+    "crossref": 0,
+    "openalex": 1,
+    "semantic_scholar": 1,
+    "total": 2
+  },
+  "schema_version": "implementation-smoke-receipt/v1",
+  "source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+  "status_summary": {
+    "app_harness": "ok",
+    "crossref": "blocked_missing_config",
+    "openalex": "ok_http_200",
+    "semantic_scholar": "throttled_http_429"
+  },
+  "warnings": [
+    "Semantic Scholar returned HTTP 429 for the single allowed live batch; no retry or fallback was sent.",
+    "Crossref was not called because the required exact-path loader did not provide CROSSREF_MAILTO."
+  ]
+}

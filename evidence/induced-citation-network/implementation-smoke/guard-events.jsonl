@@ -1,0 +1,2 @@
+{"action":"sent","elapsed_ms":591,"host":"api.semanticscholar.org","method":"POST","path":"/graph/v1/paper/batch","provider":"s2","retry_count":0,"status":429,"transport":"httpx_async","ts":"2026-07-25T06:21:28.567959Z"}
+{"action":"sent","elapsed_ms":768,"host":"api.openalex.org","method":"GET","path":"/works","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-07-25T06:21:47.179087Z"}

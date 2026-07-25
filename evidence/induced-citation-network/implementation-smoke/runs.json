@@ -1,0 +1,261 @@
+{
+  "app_harness": {
+    "captured_at": "2026-07-25T06:24:21.442739Z",
+    "code_path_layer": "session-only JavaScript adapter request construction, reconciliation, and induction using bounded live wrapper response material",
+    "credential_values_logged": false,
+    "credential_values_persisted": false,
+    "credentials_runtime_injected_via": [
+      "load_s2_api_key",
+      "load_openalex_api_key"
+    ],
+    "crossref": {
+      "reason": "CROSSREF_MAILTO was not available through the required exact-path loader; no provider or app request was attempted.",
+      "status": "not_run"
+    },
+    "crossref_config": {
+      "required_config": "CROSSREF_MAILTO",
+      "status": "missing_required_config"
+    },
+    "openalex": {
+      "induction": {
+        "canonical_node_count": 3,
+        "canonical_order_preserved": true,
+        "edge_direction_verified": true,
+        "external_edges": 0,
+        "external_nodes": 0,
+        "status_summary": {
+          "authorizationBlocked": 0,
+          "duplicateDropped": 0,
+          "excludedNoDoi": 0,
+          "externalDropped": 125,
+          "identityCollision": 0,
+          "inputRows": 3,
+          "internalEdges": 0,
+          "notFound": 0,
+          "nullOrUnusableDropped": 0,
+          "referencesAvailable": 3,
+          "referencesEmpty": 0,
+          "referencesMissing": 0,
+          "referencesPartial": 0,
+          "referencesUnavailable": 0,
+          "resolved": 3,
+          "retryExhausted": 0,
+          "selfLoopDropped": 0,
+          "uniqueIncludedDoi": 3
+        }
+      },
+      "live_response_replayed": {
+        "http_status": 200,
+        "record_count": 3,
+        "records_reordered_before_app_reconciliation": true
+      },
+      "provider_run": {
+        "chunk_count": 1,
+        "request_count": 1,
+        "status": "complete"
+      },
+      "request": {
+        "cites_expansion": false,
+        "credential_header_matches_loaded_session_value": true,
+        "credential_in_url": false,
+        "host": "api.openalex.org",
+        "item_count": 3,
+        "method": "GET",
+        "path": "/works",
+        "per_page": "100",
+        "root_select_present": true
+      },
+      "status": "ok"
+    },
+    "s2": {
+      "induction": {
+        "canonical_node_count": 3,
+        "canonical_order_preserved": true,
+        "edge_direction_verified": true,
+        "external_edges": 0,
+        "external_nodes": 0,
+        "status_summary": {
+          "authorizationBlocked": 0,
+          "duplicateDropped": 0,
+          "excludedNoDoi": 0,
+          "externalDropped": 0,
+          "identityCollision": 0,
+          "inputRows": 3,
+          "internalEdges": 0,
+          "notFound": 0,
+          "nullOrUnusableDropped": 0,
+          "referencesAvailable": 0,
+          "referencesEmpty": 0,
+          "referencesMissing": 0,
+          "referencesPartial": 0,
+          "referencesUnavailable": 3,
+          "resolved": 0,
+          "retryExhausted": 3,
+          "selfLoopDropped": 0,
+          "uniqueIncludedDoi": 3
+        }
+      },
+      "live_response_replayed": {
+        "http_status": 429,
+        "response_body_available": false
+      },
+      "note": "The actual guarded S2 429 was replayed through the app adapter without a second live request.",
+      "request": {
+        "cites_expansion": false,
+        "credential_header_matches_loaded_session_value": true,
+        "credential_in_url": false,
+        "field_names_present": true,
+        "host": "api.semanticscholar.org",
+        "ids_match_input": true,
+        "method": "POST",
+        "path": "/graph/v1/paper/batch"
+      },
+      "status": "ok"
+    },
+    "status": "ok",
+    "unexpected_scholarly_requests": 0
+  },
+  "captured_at": "2026-07-25T06:34:13.866828Z",
+  "network_controls": {
+    "concurrency": 1,
+    "guard_max_retries": 0,
+    "lanes_serial": true,
+    "minimum_start_interval_seconds": 1,
+    "provider_fallback": "disabled"
+  },
+  "providers": {
+    "crossref": {
+      "captured_at": "2026-07-25T06:21:52.731654Z",
+      "code_path_layer": "guarded_wrapper_conformance",
+      "credential_loader": "load_crossref_config",
+      "credential_values_logged": false,
+      "credential_values_persisted": false,
+      "error_classification": "required_exact_path_configuration_missing",
+      "error_type": "RuntimeError",
+      "fallback": "disabled",
+      "guard": {
+        "guard_event_count": 0,
+        "http_429_count": 0,
+        "paths": [],
+        "retry_event_count": 0,
+        "sent_request_count": 0,
+        "status_counts": {}
+      },
+      "rate_headers": {
+        "status": "not_available_no_request"
+      },
+      "request": {
+        "maximum_singleton_requests": 3,
+        "method": "GET",
+        "path": "/works/{doi}",
+        "planned_singleton_requests": 3,
+        "plus_auth": "not used"
+      },
+      "required_config": "CROSSREF_MAILTO",
+      "status": "blocked_missing_config"
+    },
+    "openalex": {
+      "auth_transport": "Authorization Bearer header",
+      "captured_at": "2026-07-25T06:21:46.409674Z",
+      "code_path_layer": "guarded_wrapper_conformance",
+      "credential_loader": "load_openalex_api_key",
+      "credential_values_logged": false,
+      "credential_values_persisted": false,
+      "fallback": "disabled",
+      "guard": {
+        "guard_event_count": 1,
+        "http_429_count": 0,
+        "paths": [
+          "/works"
+        ],
+        "retry_event_count": 0,
+        "sent_request_count": 1,
+        "status_counts": {
+          "200": 1
+        }
+      },
+      "request": {
+        "filter": "doi OR list",
+        "item_count": 3,
+        "max_items": 100,
+        "max_retries": 0,
+        "method": "GET",
+        "path": "/works",
+        "per_page": 100,
+        "root_select": [
+          "id",
+          "doi",
+          "title",
+          "publication_year",
+          "authorships",
+          "primary_location",
+          "type",
+          "publication_date",
+          "referenced_works",
+          "referenced_works_count"
+        ]
+      },
+      "response_summary": {
+        "resolved_count": 3
+      },
+      "status": "ok",
+      "wrapper": "pyalex.Works.filter_or(...).select(...).get",
+      "wrapper_versions": {
+        "pyalex": "0.21"
+      }
+    },
+    "s2": {
+      "auth_transport": "x-api-key header",
+      "authenticated_live_request_attempted": true,
+      "captured_at": "2026-07-25T06:21:27.918677Z",
+      "code_path_layer": "guarded_wrapper_conformance",
+      "credential_loader": "load_s2_api_key",
+      "credential_values_logged": false,
+      "credential_values_persisted": false,
+      "error_classification": "provider_rate_limited",
+      "error_type": "RetryError",
+      "fallback": "disabled",
+      "guard": {
+        "guard_event_count": 1,
+        "http_429_count": 1,
+        "paths": [
+          "/graph/v1/paper/batch"
+        ],
+        "retry_event_count": 0,
+        "sent_request_count": 1,
+        "status_counts": {
+          "429": 1
+        }
+      },
+      "http_status": 429,
+      "request": {
+        "batch_size": 3,
+        "fields": [
+          "paperId",
+          "externalIds",
+          "title",
+          "year",
+          "authors",
+          "referenceCount",
+          "references.paperId"
+        ],
+        "max_batch": 500,
+        "method": "POST",
+        "path": "/graph/v1/paper/batch",
+        "return_not_found": true
+      },
+      "status": "throttled"
+    }
+  },
+  "schema_version": 1,
+  "smoke_dois": [
+    "10.7759/cureus.90026",
+    "10.7717/peerj.8871",
+    "10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6"
+  ],
+  "source_commit": "ce959895d4df6a78f1a97998b33faa01d1e24b93",
+  "warnings": [
+    "Semantic Scholar returned HTTP 429 for the single allowed live batch; no retry or fallback was sent.",
+    "Crossref was not called because the required exact-path loader did not provide CROSSREF_MAILTO."
+  ]
+}

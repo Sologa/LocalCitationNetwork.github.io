@@ -674,7 +674,7 @@ function s2RecoveryGroups (entries, referenceBudget = 8000) {
 
 function semanticScholarInducedAdapter (runtime) {
   const fields = ['paperId', 'externalIds', 'title', 'year', 'authors', 'referenceCount', 'references.paperId']
-  const minIntervalMs = 1100
+  const minIntervalMs = 1200
   const batchUrl = function () {
     const url = new URL('https://api.semanticscholar.org/graph/v1/paper/batch')
     url.searchParams.set('fields', fields.join(','))

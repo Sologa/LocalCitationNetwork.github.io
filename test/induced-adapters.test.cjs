@@ -95,7 +95,7 @@ test('S2 induced adapter plans 500 + 304 chunks and has a receipt without an API
   })
   const chunks = adapter.buildChunks(nodes(804))
   assert.deepEqual(chunks.map(chunk => chunk.items.length), [500, 304])
-  assert.equal(adapter.minIntervalMs, 1100)
+  assert.equal(adapter.minIntervalMs, 1200)
   assert.equal(JSON.stringify(chunks).includes('fixture-s2-key'), false)
   await adapter.execute(chunks[0])
   assert.equal(calls.length, 1)
@@ -216,7 +216,7 @@ test('S2 recovers only incomplete DOI records and records batch, singleton, and 
   assert.equal(run.providerRun.adapterVersion, 'input-induced-v2')
   assert.equal(run.providerRun.status, 'complete')
   assert.equal(run.providerRun.requestCount, 5)
-  assert.deepEqual(calls.map(call => call.startedAt), [0, 1100, 2200, 3300, 4400])
+  assert.deepEqual(calls.map(call => call.startedAt), [0, 1200, 2400, 3600, 4800])
   assert.equal(calls[1].ids.join(','), 'DOI:10.1000/a,DOI:10.1000/c')
   assert.equal(calls[2].ids.join(','), 'DOI:10.1000/a')
   assert.equal(calls[3].ids.join(','), 'DOI:10.1000/c')
@@ -1131,7 +1131,7 @@ test('canonical 804 DOI plan uses provider-specific bounds without loss', () => 
   assert.ok(openAlexChunks.every(chunk => chunk.items.length <= 100 && !chunk.blocked && chunk.finalRequestUrlLength <= 7500))
   assert.equal(crossrefChunks.length, 804)
   assert.ok(crossrefChunks.every(chunk => chunk.items.length === 1))
-  assert.equal(s2.minIntervalMs, 1100)
+  assert.equal(s2.minIntervalMs, 1200)
   assert.equal(openAlex.minIntervalMs, 1000)
   assert.equal(crossref.minIntervalMs, 1000)
 })
@@ -1282,12 +1282,14 @@ test('S2 adapter follows Retry-After and completes without provider fallback', a
   assert.equal(run.records[0].provider, 'Semantic Scholar')
 })
 
-test('S2 full-run scheduler spaces the 500 and 304 chunk starts', async () => {
+test('S2 full-run scheduler preserves a 1100ms observed fetch gap despite pre-fetch instrumentation skew', async () => {
   let clock = 0
   const starts = []
+  let fetchCalls = 0
   const runtime = {
     semanticScholarAPIKey: 'fixture-s2-key',
     fetchImpl: async (url, init) => {
+      if (fetchCalls++ === 0) clock += 100
       starts.push(clock)
       return jsonResponse(JSON.parse(init.body).ids.map(() => null))
     },
@@ -1300,7 +1302,8 @@ test('S2 full-run scheduler spaces the 500 and 304 chunk starts', async () => {
   const { getAdapter, runAdapter } = loadAdapterSurface()
   const model = InducedNetwork.buildInputLedger(Array.from({ length: 804 }, (_, index) => `10.1234/paced-${index + 1}`))
   const run = await runAdapter(getAdapter('Semantic Scholar', runtime), model, runtime)
-  assert.deepEqual(starts, [0, 1100])
+  assert.deepEqual(starts, [100, 1200])
+  assert.ok(starts[1] - starts[0] >= 1100)
   assert.equal(run.providerRun.status, 'complete')
   assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [500, 304])
 })

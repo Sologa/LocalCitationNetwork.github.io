@@ -864,7 +864,7 @@ ChunkReceipt {
 - Canonical 804 run：`500 + 304`。
 - Request IDs：`DOI:<normalized-doi>`
 - Default scheduler concurrency：`1`
-- Default S2 lane pacing：at least `1100ms` between request starts across initial、recovery、pagination and retry attempts, leaving a safety margin below the documented 1 request/second key limit。
+- Default S2 scheduler pacing：`1200ms` between scheduler dispatch starts across initial、recovery、pagination and retry attempts. The extra `100ms` instrumentation margin is required so guarded network-start evidence remains at least `1100ms`, safely above the documented 1 request/second key limit。
 
 Required fields：
 
@@ -933,7 +933,7 @@ Recovery order：
 7. Require every recovery batch record to retain the initial S2 `paperId`；a changed provider identity becomes fail-closed `identity_collision`。
 8. A repeated/invalid offset、premature end、null identities or final count mismatch never becomes complete。
 
-Every stage uses the same API key、AbortSignal、`1100ms` S2 lane pacing and retry policy. A 429 retries the same logical request until success or explicit cancellation；it never becomes `empty` and never triggers provider fallback.
+Every stage uses the same API key、AbortSignal、`1200ms` S2 scheduler pacing and retry policy；acceptance requires the redacted live guard to show at least `1100ms` between observed network starts. A 429 retries the same logical request until success or explicit cancellation；it never becomes `empty` and never triggers provider fallback.
 
 #### Probe interpretation
 

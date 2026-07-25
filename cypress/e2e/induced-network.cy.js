@@ -21,12 +21,14 @@ describe('Input-induced DOI network (fixture-only)', () => {
         const ids = JSON.parse(init.body).ids
         return jsonResponse(Array(ids.length).fill(null))
       }
-      const vm = win.app.__vue__
-      vm.inputInducedSemanticScholarAPIKey = 'fixture-s2-key'
-      return vm.createInputInducedNetwork(fakeDois(804), 'Semantic Scholar').then(() => {
-        expect(calls).to.have.length(2)
-        expect(calls.map(call => JSON.parse(call.init.body).ids.length)).to.deep.equal([500, 304])
-        expect(vm.currentGraph.seedArticles).to.have.length(804)
+        const vm = win.app.__vue__
+        vm.inputInducedSemanticScholarAPIKey = 'fixture-s2-key'
+        return vm.createInputInducedNetwork(fakeDois(804), 'Semantic Scholar').then(() => {
+          expect(calls).to.have.length(2)
+          expect(calls.map(call => JSON.parse(call.init.body).ids.length)).to.deep.equal([500, 304])
+          expect(calls.every(call => call.init.headers['x-api-key'] === 'fixture-s2-key')).to.equal(true)
+          expect(calls.some(call => call.url.includes('fixture-s2-key'))).to.equal(false)
+          expect(vm.currentGraph.seedArticles).to.have.length(804)
         expect(vm.currentGraph.edges).to.have.length(0)
         expect(vm.currentGraph.statusSummary.notFound).to.equal(804)
         expect(vm.currentGraph.scopeMode).to.equal('input-induced')

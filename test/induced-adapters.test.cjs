@@ -10,6 +10,7 @@ function loadAdapterSurface (options = {}) {
   Vue.use = () => {}
   Vue.config = {}
   const browserWindow = { location: { origin: 'https://example.test', pathname: '/index.html' } }
+  const localStorage = {}
   const sandbox = {
     URL,
     URLSearchParams,
@@ -17,7 +18,7 @@ function loadAdapterSurface (options = {}) {
     Vue,
     Buefy: {},
     fetch: options.fetchImpl || (async () => { throw new Error('Unexpected live fetch') }),
-    localStorage: {},
+    localStorage,
     Blob: function () {},
     vis: {},
     document: { getElementById: () => null, createElement: () => ({}) },
@@ -37,8 +38,12 @@ function loadAdapterSurface (options = {}) {
     linkToShareAppendix: nodeVm.runInContext('vm.computed.linkToShareAppendix', context),
     vueErrorHandler: nodeVm.runInContext('Vue.config.errorHandler', context),
     applyInputInducedBuild: nodeVm.runInContext('vm.methods.applyInputInducedBuild', context),
+    createInputInducedNetwork: nodeVm.runInContext('vm.methods.createInputInducedNetwork', context),
     retryFailedInputInducedChunks: nodeVm.runInContext('vm.methods.retryFailedInputInducedChunks', context),
-    inputFileDois: nodeVm.runInContext('inputFileDois', context)
+    inputFileDois: nodeVm.runInContext('inputFileDois', context),
+    inputInducedPreflightReason: nodeVm.runInContext('vm.methods.inputInducedPreflightReason', context),
+    saveState: nodeVm.runInContext('vm.methods.saveState', context),
+    localStorage
   }
 }
 
@@ -60,7 +65,7 @@ test('S2 induced adapter plans 500 + 304 chunks and has a receipt without an API
   const calls = []
   const controller = new AbortController()
   const adapter = getAdapter('Semantic Scholar', {
-    semanticScholarAPIKey: 'secret-key',
+    semanticScholarAPIKey: 'fixture-s2-key',
     signal: controller.signal,
     fetchImpl: async (url, init) => {
       calls.push({ url, init })
@@ -69,7 +74,7 @@ test('S2 induced adapter plans 500 + 304 chunks and has a receipt without an API
   })
   const chunks = adapter.buildChunks(nodes(804))
   assert.deepEqual(chunks.map(chunk => chunk.items.length), [500, 304])
-  assert.equal(JSON.stringify(chunks).includes('secret-key'), false)
+  assert.equal(JSON.stringify(chunks).includes('fixture-s2-key'), false)
   await adapter.execute(chunks[0])
   assert.equal(calls.length, 1)
   assert.equal(calls[0].init.method, 'POST')
@@ -77,11 +82,11 @@ test('S2 induced adapter plans 500 + 304 chunks and has a receipt without an API
   assert.equal(calls[0].init.signal, controller.signal)
 })
 
-test('OpenAlex induced adapter uses encoded DOI OR batches and never a cites expansion', async () => {
+test('OpenAlex induced adapter uses encoded DOI OR batches, runtime-only auth, and never a cites expansion', async () => {
   const { getAdapter } = loadAdapterSurface()
   const calls = []
   const controller = new AbortController()
-  const adapter = getAdapter('OpenAlex', { signal: controller.signal, fetchImpl: async (url, init) => {
+  const adapter = getAdapter('OpenAlex', { openAlexAPIKey: 'fixture-oa-key', signal: controller.signal, fetchImpl: async (url, init) => {
     calls.push({ url, init })
     return jsonResponse({ results: [] })
   } })
@@ -92,8 +97,89 @@ test('OpenAlex induced adapter uses encoded DOI OR batches and never a cites exp
   assert.ok(chunks.every(chunk => chunk.items.length <= 100 && (chunk.blocked || chunk.finalRequestUrlLength <= 7500)))
   assert.ok(chunks.every(chunk => !chunk.url.includes('cites%3A') && !decodeURIComponent(chunk.url).includes('cites:')))
   assert.ok(chunks.some(chunk => chunk.url.includes('%3C')))
+  assert.equal(JSON.stringify(chunks).includes('fixture-oa-key'), false)
   await adapter.execute(chunks[0])
   assert.equal(calls[0].init.signal, controller.signal)
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer fixture-oa-key')
+  assert.equal(calls[0].url.includes('fixture-oa-key'), false)
+})
+
+test('input-induced API credentials are session-only and required for S2/OpenAlex requests', () => {
+  const { inputInducedPreflightReason, saveState, localStorage } = loadAdapterSurface()
+  const app = {
+    autosaveResults: true,
+    graphs: [],
+    API: 'OpenAlex',
+    retrieveCitedArticles: 10,
+    retrieveCitingArticles: 10,
+    semanticScholarAPIKey: 'fixture-s2-key',
+    openAlexAPIKey: 'fixture-oa-key',
+    customListScopeMode: 'input-induced',
+    errorMessage: message => { throw new Error(message) }
+  }
+  saveState.call(app, false, true)
+  assert.equal(localStorage.semanticScholarAPIKey, undefined)
+  assert.equal(localStorage.openAlexAPIKey, undefined)
+  assert.equal(inputInducedPreflightReason.call({ semanticScholarAPIKey: '', openAlexAPIKey: '', crossrefPreflightReason: () => null }, 'Semantic Scholar'), 'semantic_scholar_api_key_missing')
+  assert.equal(inputInducedPreflightReason.call({ semanticScholarAPIKey: '', openAlexAPIKey: '', crossrefPreflightReason: () => null }, 'OpenAlex'), 'openalex_api_key_missing')
+  assert.equal(inputInducedPreflightReason.call({ semanticScholarAPIKey: 'fixture-s2-key', openAlexAPIKey: 'fixture-oa-key', crossrefPreflightReason: () => null }, 'OpenAlex'), null)
+})
+
+test('missing session credentials block S2/OpenAlex starts and retries before fetch', async () => {
+  for (const API of ['Semantic Scholar', 'OpenAlex']) {
+    let fetchCalls = 0
+    const { applyInputInducedBuild, createInputInducedNetwork, retryFailedInputInducedChunks, inputInducedPreflightReason } = loadAdapterSurface({
+      fetchImpl: async () => {
+        fetchCalls++
+        throw new Error('Unexpected provider request')
+      }
+    })
+    const app = {
+      API,
+      semanticScholarAPIKey: '',
+      openAlexAPIKey: '',
+      crossrefMailto: '',
+      listName: undefined,
+      bookmarkletURL: undefined,
+      isLoading: false,
+      isLoadingIndex: 0,
+      isLoadingTotal: 0,
+      graphs: [],
+      currentGraph: null,
+      $set: (target, key, value) => { target[key] = value },
+      pushGraph: function (graph) { this.graphs.push(graph); this.currentGraph = graph },
+      init: () => {},
+      saveState: () => {},
+      errorMessage: function (message) { this.lastError = message },
+      crossrefPreflightReason: () => null,
+      inputInducedPreflightReason: function (provider) { return inputInducedPreflightReason.call(this, provider) },
+      applyInputInducedBuild: function (...args) { return applyInputInducedBuild.call(this, ...args) }
+    }
+    const started = await createInputInducedNetwork.call(app, ['10.1000/a'], API)
+    assert.equal(started, false)
+    assert.equal(fetchCalls, 0)
+    assert.equal(app.currentGraph.providerRun.status, 'blocked_authorization')
+
+    const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+    const built = InducedNetwork.buildInputInducedGraph(model, [{ doi: '10.1000/a', terminalStatus: 'retry_exhausted', lookupFailureReason: 'http_500' }])
+    const retryGraph = {
+      scopeMode: 'input-induced', API, inputLedger: model.inputLedger,
+      seedArticles: built.seedArticles, edges: built.edges, statusSummary: built.statusSummary,
+      citedArticles: [], citingArticles: [],
+      providerRun: {
+        provider: API, scopeMode: 'input-induced', status: 'partial', requestCount: 1,
+        chunks: [{ chunkId: 'retryable', inputStart: 1, inputEnd: 1, itemCount: 1, status: 'retry_exhausted' }],
+        failedChunkIds: ['retryable'], cancelledChunkIds: []
+      }
+    }
+    Object.defineProperty(retryGraph, '_inducedRecords', {
+      value: [{ doi: '10.1000/a', terminalStatus: 'retry_exhausted', lookupFailureReason: 'http_500' }], configurable: true
+    })
+    app.currentGraph = retryGraph
+    const retried = await retryFailedInputInducedChunks.call(app)
+    assert.equal(retried, false)
+    assert.equal(fetchCalls, 0)
+  }
 })
 
 test('Crossref induced adapter is singleton list-filter only and keeps mailto out of the descriptor', async () => {
@@ -304,6 +390,7 @@ test('retry resumes only failed items, preserves resolved records, and appends r
     init: () => {},
     saveState: () => {},
     errorMessage: message => { throw new Error(message) },
+    inputInducedPreflightReason: () => null,
     crossrefPreflightReason: () => null,
     applyInputInducedBuild: function (...args) { return applyInputInducedBuild.call(this, ...args) }
   }
@@ -354,9 +441,11 @@ test('retry uses exact receipt positions for non-contiguous OpenAlex chunks', as
   Object.defineProperty(graph, '_inducedRecords', { value: records, writable: true, configurable: true })
   const app = {
     currentGraph: graph,
+    openAlexAPIKey: 'fixture-oa-key',
     $set: (target, key, value) => { target[key] = value },
     init: () => {}, saveState: () => {},
     errorMessage: message => { throw new Error(message) },
+    inputInducedPreflightReason: () => null,
     crossrefPreflightReason: () => null,
     applyInputInducedBuild: function (...args) { return applyInputInducedBuild.call(this, ...args) }
   }

@@ -681,7 +681,8 @@ function openAlexInducedAdapter (runtime) {
       return chunks
     },
     execute: async function (chunk) {
-      const response = await runtime.fetchImpl(chunk.url, { signal: runtime.signal })
+      const headers = runtime.openAlexAPIKey ? { Authorization: 'Bearer ' + runtime.openAlexAPIKey } : undefined
+      const response = await runtime.fetchImpl(chunk.url, { headers, signal: runtime.signal })
       if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
       const data = await response.json()
       if (!Array.isArray(data?.results)) throw inducedProtocolError('openalex_results_not_array', response.status)
@@ -1354,7 +1355,9 @@ const vm = new Vue({
   data: {
     // Settings
     API: 'OpenAlex', // Options: 'OpenAlex', 'Semantic Scholar', 'OpenCitations', 'Crossref'
+    // Provider keys are session-only and never exported, serialized, or saved.
     semanticScholarAPIKey: '',
+    openAlexAPIKey: '',
     retrieveCitedArticles: 10,
     retrieveCitingArticles: 10,
     enableInputInduced: ENABLE_INPUT_INDUCED,
@@ -1852,6 +1855,12 @@ const vm = new Vue({
       if (!this.crossrefIdentityApproved || this.crossrefApprovedMailto !== mailto) return 'crossref_identity_declined'
       return null
     },
+    inputInducedPreflightReason: function (API) {
+      if (API === 'Semantic Scholar' && !this.semanticScholarAPIKey.trim()) return 'semantic_scholar_api_key_missing'
+      if (API === 'OpenAlex' && !this.openAlexAPIKey.trim()) return 'openalex_api_key_missing'
+      if (API === 'Crossref') return this.crossrefPreflightReason()
+      return null
+    },
     approveCrossrefIdentity: function () {
       const reason = this.crossrefPreflightReason()
       if (reason === 'crossref_mailto_missing' || reason === 'crossref_mailto_invalid') {
@@ -1923,12 +1932,12 @@ const vm = new Vue({
       this.isLoadingIndex = 0
       this.isLoadingTotal = 0
 
-      const blockedReason = API === 'Crossref' ? this.crossrefPreflightReason() : null
+      const blockedReason = this.inputInducedPreflightReason(API)
       if (blockedReason) {
         const blocked = InducedNetwork.buildInputInducedGraph(model, [], { blockedAuthorizationReason: blockedReason })
         providerRun.status = 'blocked_authorization'
         providerRun.finishedAt = new Date().toISOString()
-        providerRun.crossrefIdentityApproval = false
+        providerRun.crossrefIdentityApproval = API === 'Crossref' ? false : null
         this.applyInputInducedBuild(graph, blocked, providerRun)
         this.isLoading = false
         this.isLoadingTotal = 0
@@ -1942,6 +1951,7 @@ const vm = new Vue({
         const runtime = {
           fetchImpl: fetch,
           semanticScholarAPIKey: this.semanticScholarAPIKey,
+          openAlexAPIKey: API === 'OpenAlex' ? this.openAlexAPIKey.trim() : null,
           crossrefMailto: API === 'Crossref' ? this.crossrefMailto.trim() : null,
           signal: abortController.signal
         }
@@ -1990,8 +2000,8 @@ const vm = new Vue({
         this.errorMessage('This saved run can be inspected and exported, but retry requires an in-session run receipt. Start a new run to retry.')
         return false
       }
-      if (graph.API === 'Crossref' && this.crossrefPreflightReason()) {
-        this.errorMessage('A new valid Crossref session approval is required before retrying failed chunks.')
+      if (this.inputInducedPreflightReason(graph.API)) {
+        this.errorMessage('A current session API authorization is required before retrying failed chunks.')
         return false
       }
       const model = InducedNetwork.buildInputLedger(graph.inputLedger)
@@ -2006,7 +2016,13 @@ const vm = new Vue({
       this.inputInducedAbortController = abortController
       this.isLoading = true
       try {
-        const runtime = { fetchImpl: fetch, semanticScholarAPIKey: this.semanticScholarAPIKey, crossrefMailto: graph.API === 'Crossref' ? this.crossrefMailto.trim() : null, signal: abortController.signal }
+        const runtime = {
+          fetchImpl: fetch,
+          semanticScholarAPIKey: this.semanticScholarAPIKey,
+          openAlexAPIKey: graph.API === 'OpenAlex' ? this.openAlexAPIKey.trim() : null,
+          crossrefMailto: graph.API === 'Crossref' ? this.crossrefMailto.trim() : null,
+          signal: abortController.signal
+        }
         const adapter = getInputInducedAdapter(graph.API, runtime)
         const resumeAttemptCount = (graph.providerRun.resumeAttemptCount || 0) + 1
         const retry = await runInputInducedAdapter(adapter, model, runtime, retryDois, {
@@ -2483,7 +2499,6 @@ const vm = new Vue({
           localStorage.API = this.API
           localStorage.retrieveCitedArticles = this.retrieveCitedArticles
           localStorage.retrieveCitingArticles = this.retrieveCitingArticles
-          localStorage.semanticScholarAPIKey = this.semanticScholarAPIKey
           localStorage.customListScopeMode = this.customListScopeMode
         }
       } else {
@@ -2788,7 +2803,7 @@ const vm = new Vue({
       if (localStorage.API && possibleAPIs.includes(localStorage.API)) this.API = localStorage.API
       if (!isNaN(Number(localStorage.retrieveCitedArticles))) this.retrieveCitedArticles = Number(localStorage.retrieveCitedArticles)
       if (!isNaN(Number(localStorage.retrieveCitingArticles))) this.retrieveCitingArticles = Number(localStorage.retrieveCitingArticles)
-      if (localStorage.semanticScholarAPIKey) this.semanticScholarAPIKey = localStorage.semanticScholarAPIKey
+      localStorage.removeItem('semanticScholarAPIKey')
       if (this.enableInputInduced && ['input-induced', 'legacy-expanded'].includes(localStorage.customListScopeMode)) this.customListScopeMode = localStorage.customListScopeMode
 
       if (localStorage.graphs) this.addGraphs(JSON.parse(localStorage.graphs))

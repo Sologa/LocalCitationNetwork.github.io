@@ -22,6 +22,7 @@ describe('Input-induced DOI network (fixture-only)', () => {
         return jsonResponse(Array(ids.length).fill(null))
       }
       const vm = win.app.__vue__
+      vm.semanticScholarAPIKey = 'fixture-s2-key'
       return vm.createInputInducedNetwork(fakeDois(804), 'Semantic Scholar').then(() => {
         expect(calls).to.have.length(2)
         expect(calls.map(call => JSON.parse(call.init.body).ids.length)).to.deep.equal([500, 304])
@@ -42,9 +43,10 @@ describe('Input-induced DOI network (fixture-only)', () => {
           if (!String(url).includes('api.semanticscholar.org/graph/v1/paper/batch')) throw new Error('Unexpected provider request: ' + url)
           expect(JSON.parse(init.body).ids).to.deep.equal(['DOI:10.1000/a', 'DOI:10.1000/b', 'DOI:10.1000/c'])
           return jsonResponse(fixture)
-        }
-        const vm = win.app.__vue__
-        return vm.createInputInducedNetwork(['10.1000/a', '10.1000/b', '10.1000/c'], 'Semantic Scholar').then(() => {
+      }
+      const vm = win.app.__vue__
+      vm.semanticScholarAPIKey = 'fixture-s2-key'
+      return vm.createInputInducedNetwork(['10.1000/a', '10.1000/b', '10.1000/c'], 'Semantic Scholar').then(() => {
           expect(calls).to.have.length(1)
           expect(vm.currentGraph.seedArticles.map(node => node.id)).to.deep.equal(['doi:10.1000/a', 'doi:10.1000/b', 'doi:10.1000/c'])
           expect(vm.currentGraph.edges).to.deep.equal([{ source: 'doi:10.1000/a', target: 'doi:10.1000/b' }])
@@ -67,9 +69,10 @@ describe('Input-induced DOI network (fixture-only)', () => {
           expect(parsed.searchParams.get('filter')).to.not.include('cites:')
           expect(String(url)).to.not.include('cites%3A')
           return jsonResponse(fixture)
-        }
-        const vm = win.app.__vue__
-        return vm.createInputInducedNetwork(['10.1000/a', '10.1000/b'], 'OpenAlex').then(() => {
+      }
+      const vm = win.app.__vue__
+      vm.openAlexAPIKey = 'fixture-oa-key'
+      return vm.createInputInducedNetwork(['10.1000/a', '10.1000/b'], 'OpenAlex').then(() => {
           expect(calls).to.have.length(1)
           expect(calls[0].searchParams.get('filter')).to.equal('doi:10.1000/a|10.1000/b')
           expect(vm.currentGraph.edges).to.deep.equal([{ source: 'doi:10.1000/a', target: 'doi:10.1000/b' }])

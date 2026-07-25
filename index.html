@@ -2038,8 +2038,11 @@
                 </b-select>
               </b-field>
             </b-field>
-            <b-field label="Semantic Scholar (S2) API Key:" v-if="API === 'Semantic Scholar'">
-              <b-input v-model="semanticScholarAPIKey"></b-input>
+            <b-field label="Semantic Scholar (S2) API Key (session only):" v-if="API === 'Semantic Scholar'">
+              <b-input v-model="semanticScholarAPIKey" type="password"></b-input>
+            </b-field>
+            <b-field label="OpenAlex (OA) API Key (session only):" v-if="API === 'OpenAlex' && enableInputInduced">
+              <b-input v-model="openAlexAPIKey" type="password"></b-input>
             </b-field>
           </div>
         </div>

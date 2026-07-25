@@ -7,18 +7,31 @@
     "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954",
     "source_order_preserved": true
   },
+  "capture_incidents": [
+    ".capture-incidents/openalex-concurrent-process-overlap/incident-manifest.json"
+  ],
   "crossref": {
     "effective_mailto": "syasyunjyo@gmail.com"
   },
   "inventory": "file-inventory.jsonl",
   "kind": "full-provider-rerun",
   "normalization_rebaseline": "audit/normalization-rebaseline.json",
+  "normalization_rebaselines": [
+    "audit/normalization-rebaseline.json",
+    "audit/openalex-project-graph-rebaseline.json"
+  ],
   "offline_replay_comparison": "replay-comparison.json",
-  "openalex_called": false,
+  "openalex_called": true,
   "private_tmp_is_not_a_canonical_locator": true,
+  "provider_lanes": [
+    "semantic-scholar",
+    "crossref",
+    "openalex"
+  ],
   "provider_run_manifests": [
     "semantic-scholar/run-manifest.json",
-    "crossref/run-manifest.json"
+    "crossref/run-manifest.json",
+    "openalex/run-manifest.json"
   ],
   "root_checksums": "root-checksums.sha256",
   "schema_version": 1,

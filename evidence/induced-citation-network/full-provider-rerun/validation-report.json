@@ -49,19 +49,42 @@
         },
         "resolved_reference_availability_limit_count": 616,
         "resolved_reference_transport_failure_count": 0
+      },
+      {
+        "checks": {
+          "exactly_804_final_rows": true,
+          "no_terminal_lookup_failure_or_collision": true,
+          "offline_replay_byte_for_byte": true,
+          "resolved_reference_transport_complete": true,
+          "retry_exhausted_empty": true
+        },
+        "lookup_status_counts": {
+          "not_found": 31,
+          "resolved": 773
+        },
+        "passed": true,
+        "provider": "openalex",
+        "reference_status_counts": {
+          "available": 548,
+          "empty": 225,
+          "unavailable": 31
+        },
+        "resolved_reference_availability_limit_count": 0,
+        "resolved_reference_transport_failure_count": 0
       }
     ],
     "required_providers": [
       "semantic-scholar",
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "schema_version": 1,
     "seal_state": "secret_scan_complete",
     "secret_scan_zero_hits": true
   },
   "checks_failed": 0,
-  "checks_passed": 5161,
-  "checks_total": 5161,
+  "checks_passed": 5313,
+  "checks_total": 5313,
   "findings": [],
   "independently_recomputed_provider_gates": {
     "crossref": {
@@ -71,8 +94,18 @@
         "resolved": 629
       },
       "passed": true,
-      "replay_hashes_match": true,
-      "semantic_scholar_reference_transport_failure_count": 0
+      "reference_transport_failure_count": 0,
+      "replay_hashes_match": true
+    },
+    "openalex": {
+      "lookup_failure_count": 0,
+      "lookup_status_counts": {
+        "not_found": 31,
+        "resolved": 773
+      },
+      "passed": true,
+      "reference_transport_failure_count": 0,
+      "replay_hashes_match": true
     },
     "semantic-scholar": {
       "lookup_failure_count": 0,
@@ -81,8 +114,8 @@
         "resolved": 724
       },
       "passed": true,
-      "replay_hashes_match": true,
-      "semantic_scholar_reference_transport_failure_count": 0
+      "reference_transport_failure_count": 0,
+      "replay_hashes_match": true
     }
   },
   "live_api_calls": 0,
@@ -101,6 +134,20 @@
         "missing": 151,
         "partial": 465,
         "unavailable": 175
+      }
+    },
+    "openalex": {
+      "edges": 924,
+      "final_rows": 804,
+      "lookup_status_counts": {
+        "not_found": 31,
+        "resolved": 773
+      },
+      "nodes": 804,
+      "reference_status_counts": {
+        "available": 548,
+        "empty": 225,
+        "unavailable": 31
       }
     },
     "semantic-scholar": {
@@ -128,6 +175,14 @@
         "200": 629,
         "301": 2,
         "404": 175
+      }
+    },
+    "openalex": {
+      "receipt_count": 17,
+      "response_count": 17,
+      "response_uncompressed_bytes": 7237480,
+      "status_counts": {
+        "200": 17
       }
     },
     "semantic-scholar": {

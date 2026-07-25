@@ -49,11 +49,34 @@
         },
         "resolved_reference_availability_limit_count": 616,
         "resolved_reference_transport_failure_count": 0
+      },
+      {
+        "checks": {
+          "exactly_804_final_rows": true,
+          "no_terminal_lookup_failure_or_collision": true,
+          "offline_replay_byte_for_byte": true,
+          "resolved_reference_transport_complete": true,
+          "retry_exhausted_empty": true
+        },
+        "lookup_status_counts": {
+          "not_found": 31,
+          "resolved": 773
+        },
+        "passed": true,
+        "provider": "openalex",
+        "reference_status_counts": {
+          "available": 548,
+          "empty": 225,
+          "unavailable": 31
+        },
+        "resolved_reference_availability_limit_count": 0,
+        "resolved_reference_transport_failure_count": 0
       }
     ],
     "required_providers": [
       "semantic-scholar",
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "schema_version": 1,
     "seal_state": "secret_scan_complete",
@@ -111,17 +134,41 @@
           "unavailable": 175
         }
       }
+    },
+    {
+      "offline_replay_byte_for_byte_match": true,
+      "provider": "openalex",
+      "summary": {
+        "drop_reason_counts": {
+          "self_loop": 16,
+          "target_identifier_outside_resolved_closed_pool": 22543
+        },
+        "identity_alias_count": 4,
+        "input_rows": 804,
+        "internal_edges": 924,
+        "lookup_status_counts": {
+          "not_found": 31,
+          "resolved": 773
+        },
+        "nodes": 804,
+        "reference_status_counts": {
+          "available": 548,
+          "empty": 225,
+          "unavailable": 31
+        }
+      }
     }
   ],
   "schema_version": 1,
   "secret_scan": {
-    "checked_file_count": 3518,
+    "checked_file_count": 3704,
     "excluded_paths": [
-      "secret-scan.json"
+      "full-provider-rerun/secret-scan.json"
     ],
     "hit_count": 0,
     "hits": [],
-    "secret_value_count": 1
+    "scan_root": "evidence/induced-citation-network",
+    "secret_value_count": 2
   },
   "status": "ready_for_offline_audit"
 }

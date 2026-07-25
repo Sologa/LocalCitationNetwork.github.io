@@ -1,0 +1,19 @@
+{
+  "drop_reason_counts": {
+    "self_loop": 16,
+    "target_identifier_outside_resolved_closed_pool": 22543
+  },
+  "identity_alias_count": 4,
+  "input_rows": 804,
+  "internal_edges": 924,
+  "lookup_status_counts": {
+    "not_found": 31,
+    "resolved": 773
+  },
+  "nodes": 804,
+  "reference_status_counts": {
+    "available": 548,
+    "empty": 225,
+    "unavailable": 31
+  }
+}

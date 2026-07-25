@@ -3,3 +3,5 @@
 *.gz -text
 # The provider evidence package has a byte-level checksum manifest.
 evidence/induced-citation-network/full-provider-rerun/** -text
+# Historical evidence retains its own checksum manifests after a recoverable move.
+evidence/induced-citation-network/.archived-pre-final/** -text

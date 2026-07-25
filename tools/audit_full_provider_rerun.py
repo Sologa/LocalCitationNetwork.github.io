@@ -10,13 +10,14 @@ import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 INPUT_PATH = REPO_ROOT / "data" / "induced-citation-network" / "input" / "doi_set.txt"
 EXPECTED_SHA256 = "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954"
 EXPECTED_COUNT = 804
-PROVIDERS = ("semantic-scholar", "crossref")
+PROVIDERS = ("semantic-scholar", "crossref", "openalex")
 SELF_REFERENTIAL_INTEGRITY_FILES = {"file-inventory.jsonl", "root-checksums.sha256"}
 
 
@@ -101,7 +102,11 @@ def audit_receipts(root: Path, provider: str, checks: list[dict[str, Any]]) -> d
     request_body_paths: set[str] = set()
     no_secret = True
     canonical_paths_ok = True
-    expected_host = "api.semanticscholar.org" if provider == "semantic-scholar" else "api.crossref.org"
+    expected_host = {
+        "semantic-scholar": "api.semanticscholar.org",
+        "crossref": "api.crossref.org",
+        "openalex": "api.openalex.org",
+    }[provider]
     for receipt in receipts:
         response = receipt.get("response_body")
         if receipt.get("http_status") is not None:
@@ -141,6 +146,47 @@ def audit_receipts(root: Path, provider: str, checks: list[dict[str, Any]]) -> d
             elif provider == "crossref":
                 encoded = request.get("encoded_doi_path_segment")
                 canonical_paths_ok = canonical_paths_ok and receipt.get("path") == f"/works/{encoded}"
+            elif provider == "openalex":
+                kind = receipt.get("logical_request_kind")
+                if kind in {"batch_works", "split_work_batch"}:
+                    positions = request.get("input_positions")
+                    requested_dois = request.get("dois")
+                    request_length = request.get("final_request_url_length")
+                    canonical_paths_ok = canonical_paths_ok and (
+                        receipt.get("path") == "/works"
+                        and request.get("route_variant") == "batch_doi_or_filter"
+                        and isinstance(positions, list)
+                        and isinstance(requested_dois, list)
+                        and 1 <= len(positions) <= 100
+                        and len(positions) == len(requested_dois)
+                        and isinstance(request_length, int)
+                        and request_length <= 7500
+                        and request.get("field_names")
+                        == [
+                            "id",
+                            "doi",
+                            "title",
+                            "publication_year",
+                            "authorships",
+                            "primary_location",
+                            "type",
+                            "publication_date",
+                            "referenced_works",
+                            "referenced_works_count",
+                        ]
+                    )
+                elif kind == "exact_doi_identity":
+                    doi = request.get("doi")
+                    expected_path = "/works/" + quote("https://doi.org/" + doi, safe="") if isinstance(doi, str) else None
+                    canonical_paths_ok = canonical_paths_ok and (
+                        receipt.get("path") == expected_path
+                        and request.get("route_variant") == "exact_doi_identity"
+                        and request.get("encoded_doi_path_segment") == str(expected_path).rsplit("/", 1)[-1]
+                    )
+                else:
+                    canonical_paths_ok = False
+                if response is not None:
+                    canonical_paths_ok = canonical_paths_ok and response.get("capture_mode") == "requests response.content with Accept-Encoding: identity"
         else:
             canonical_paths_ok = False
         redirect = receipt.get("redirect_target")
@@ -180,6 +226,114 @@ def audit_receipts(root: Path, provider: str, checks: list[dict[str, Any]]) -> d
         ),
         "status_counts": dict(sorted(Counter(str(row.get("http_status")) for row in receipts).items())),
     }
+
+
+def audit_openalex_overlap_incident(root: Path, checks: list[dict[str, Any]]) -> None:
+    """Verify retained non-canonical attempts from the controller overlap incident.
+
+    This incident is intentionally separate from the clean final OpenAlex lane.
+    Its raw receipts retain their original ``openalex/`` artifact locators, so
+    the incident manifest supplies an explicit relocation rule for offline
+    verification without mutating historical receipt bytes.
+    """
+    incident_relative = ".capture-incidents/openalex-concurrent-process-overlap"
+    incident_root = root / incident_relative
+    manifest_path = incident_root / "incident-manifest.json"
+    if not manifest_path.is_file():
+        return
+    manifest = read_json(manifest_path)
+    receipt_file = manifest.get("receipt_file") if isinstance(manifest, dict) else {}
+    receipt_path = incident_root / "request-attempt-receipts.jsonl"
+    retained_files = manifest.get("retained_files") if isinstance(manifest, dict) else []
+    expected_retained = {
+        item.get("relocated_path"): item
+        for item in retained_files
+        if isinstance(item, dict) and isinstance(item.get("relocated_path"), str)
+    }
+    actual_retained = {
+        f"{incident_relative}/{path.relative_to(incident_root).as_posix()}": path
+        for path in incident_root.rglob("*")
+        if path.is_file() and path.name != "incident-manifest.json" and not path.name.endswith(".tmp")
+    }
+    retained_integrity = set(expected_retained) == set(actual_retained)
+    if retained_integrity:
+        retained_integrity = all(
+            digest(path.read_bytes()) == item.get("sha256") and len(path.read_bytes()) == item.get("byte_count")
+            for located_path, path in actual_retained.items()
+            for item in [expected_retained[located_path]]
+        )
+    add(
+        checks,
+        "openalex-incident:retained-file-hashes",
+        retained_integrity,
+        f"manifest={len(expected_retained)} actual={len(actual_retained)}",
+    )
+    receipt_file_ok = (
+        receipt_path.is_file()
+        and isinstance(receipt_file, dict)
+        and digest(receipt_path.read_bytes()) == receipt_file.get("sha256")
+        and len(receipt_path.read_bytes()) == receipt_file.get("byte_count")
+    )
+    add(checks, "openalex-incident:original-receipt-file-retained", receipt_file_ok, "original receipt bytes are unchanged after relocation")
+    if not receipt_file_ok:
+        return
+    receipts = read_jsonl(receipt_path)
+    descriptor_relocations = manifest.get("descriptor_relocations") if isinstance(manifest, dict) else []
+    relocation_by_original = {
+        item.get("original_artifact_path"): item
+        for item in descriptor_relocations
+        if isinstance(item, dict) and isinstance(item.get("original_artifact_path"), str)
+    }
+    referenced_requests: set[str] = set()
+    referenced_responses: set[str] = set()
+    descriptors_ok = True
+    for receipt in receipts:
+        for descriptor_name, expected_set in (("raw_request_payload", referenced_requests), ("response_body", referenced_responses)):
+            descriptor = receipt.get(descriptor_name)
+            if descriptor is None:
+                continue
+            original_path = descriptor.get("artifact_path") if isinstance(descriptor, dict) else None
+            relocation = relocation_by_original.get(original_path)
+            if not isinstance(descriptor, dict) or not isinstance(relocation, dict) or relocation.get("descriptor") != descriptor:
+                descriptors_ok = False
+                continue
+            relocated_path = relocation.get("relocated_artifact_path")
+            if not isinstance(relocated_path, str):
+                descriptors_ok = False
+                continue
+            effective_descriptor = {**descriptor, "artifact_path": relocated_path}
+            verify_file(effective_descriptor, root, checks, f"openalex-incident:{descriptor_name}:{receipt.get('receipt_id')}")
+            expected_set.add(relocated_path)
+    add(checks, "openalex-incident:descriptor-relocation-map", descriptors_ok, f"receipts={len(receipts)}")
+    raw_requests = {
+        f"{incident_relative}/{path.relative_to(incident_root).as_posix()}"
+        for path in (incident_root / "raw" / "requests").rglob("*.gz")
+    }
+    raw_responses = {
+        f"{incident_relative}/{path.relative_to(incident_root).as_posix()}"
+        for path in (incident_root / "raw" / "responses").rglob("*.gz")
+    }
+    add(checks, "openalex-incident:all-request-raw-reachable", raw_requests == referenced_requests, f"raw={len(raw_requests)} receipts={len(referenced_requests)}")
+    add(checks, "openalex-incident:all-response-raw-reachable", raw_responses == referenced_responses, f"raw={len(raw_responses)} receipts={len(referenced_responses)}")
+    duplicate_ids = {
+        receipt_id: count
+        for receipt_id, count in Counter(str(receipt.get("receipt_id")) for receipt in receipts).items()
+        if count > 1
+    }
+    add(
+        checks,
+        "openalex-incident:duplicate-receipts-explicit",
+        duplicate_ids == manifest.get("duplicate_receipt_ids"),
+        f"duplicates={len(duplicate_ids)}",
+    )
+    add(
+        checks,
+        "openalex-incident:excluded-from-canonical-graph",
+        manifest.get("canonical_final_provider_root") == "openalex/"
+        and manifest.get("provider") == "openalex"
+        and isinstance(manifest.get("resolution"), str),
+        "the final normalized graph is reconstructed only from the fresh canonical openalex/ lane",
+    )
 
 
 def membership(path: Path) -> list[tuple[int, str]]:
@@ -398,6 +552,33 @@ def audit_derived(root: Path, provider: str, input_dois: list[str], checks: list
             read_json(category_root / "references-without-doi-or-unstructured.json") == expected_without_doi,
             f"expected={len(expected_without_doi)}",
         )
+    if provider == "openalex":
+        add(
+            checks,
+            "openalex:category:references-with-work-id",
+            read_json(category_root / "references-with-work-id.json") == usable_identifiers,
+            f"expected={len(usable_identifiers)}",
+        )
+        expected_without_work_id = [
+            row for row in drop_rows if row.get("drop_reason") == "missing_or_unusable_target_identifier"
+        ]
+        add(
+            checks,
+            "openalex:category:references-without-work-id",
+            read_json(category_root / "references-without-work-id.json") == expected_without_work_id,
+            f"expected={len(expected_without_work_id)}",
+        )
+        openalex_identity_ok = all(
+            row.get("terminal_lookup_status") != "resolved"
+            or (isinstance(row.get("openalex_id"), str) and row["openalex_id"].startswith("W"))
+            for row in rows
+        )
+        add(
+            checks,
+            "openalex:resolved-work-identities",
+            openalex_identity_ok,
+            "each resolved DOI retains a normalized OpenAlex Work identifier",
+        )
     comparison = read_json(root / provider / "replay-comparison.json")
     normalized_hashes = directory_hashes(normalized)
     replay_hashes = directory_hashes(root / provider / "replay")
@@ -510,7 +691,7 @@ def independently_recomputed_provider_gate(root: Path, provider: str) -> tuple[b
         lookup_counts.get(status, 0)
         for status in ("retry_exhausted", "identity_collision", "authorization_blocked", "terminal_failure", "invalid_input")
     )
-    s2_transport_failures = sum(
+    reference_transport_failures = sum(
         1
         for row in rows
         if row.get("terminal_lookup_status") == "resolved" and row.get("reference_transport_complete") is not True
@@ -523,12 +704,12 @@ def independently_recomputed_provider_gate(root: Path, provider: str) -> tuple[b
         and comparison.get("network_calls") == 0
         and comparison.get("byte_for_byte_match") is True
         and replay_equal
-        and (provider != "semantic-scholar" or s2_transport_failures == 0)
+        and (provider not in {"semantic-scholar", "openalex"} or reference_transport_failures == 0)
     )
     return passed, {
         "lookup_status_counts": dict(sorted(lookup_counts.items())),
         "lookup_failure_count": lookup_failures,
-        "semantic_scholar_reference_transport_failure_count": s2_transport_failures,
+        "reference_transport_failure_count": reference_transport_failures,
         "replay_hashes_match": replay_equal,
     }
 
@@ -551,6 +732,7 @@ def audit(root: Path) -> dict[str, Any]:
     add(checks, "input:canonical-source-order-and-hash", input_ok, f"count={len(source_dois)}")
     receipt_summary = {provider: audit_receipts(root, provider, checks) for provider in PROVIDERS}
     derived_summary = {provider: audit_derived(root, provider, source_dois, checks) for provider in PROVIDERS}
+    audit_openalex_overlap_incident(root, checks)
     acceptance = read_json(root / "acceptance.json")
     secret = read_json(root / "secret-scan.json")
     independently_recomputed = {
@@ -585,40 +767,69 @@ def audit(root: Path) -> dict[str, Any]:
         "root acceptance equals independent row/replay/transport and secret-scan recomputation",
     )
     root_manifest = read_json(root / "manifest.json")
+    expected_capture_incidents = [".capture-incidents/openalex-concurrent-process-overlap/incident-manifest.json"] if (root / ".capture-incidents" / "openalex-concurrent-process-overlap" / "incident-manifest.json").is_file() else []
     add(
         checks,
         "manifest:canonical-scope-and-crossref-mailto",
         root_manifest.get("canonical_input", {}).get("count") == EXPECTED_COUNT
         and root_manifest.get("canonical_input", {}).get("sha256") == EXPECTED_SHA256
         and root_manifest.get("crossref", {}).get("effective_mailto") == "syasyunjyo@gmail.com"
-        and root_manifest.get("openalex_called") is False,
-        "root manifest preserves the fixed pool, requested mailto, and no-OpenAlex scope",
+        and root_manifest.get("provider_lanes") == list(PROVIDERS)
+        and root_manifest.get("capture_incidents") == expected_capture_incidents
+        and root_manifest.get("openalex_called") is True,
+        "root manifest preserves the fixed pool, requested mailto, and all three provider lanes",
     )
     rebaseline_locator = root_manifest.get("normalization_rebaseline")
     rebaseline_path = root / rebaseline_locator if isinstance(rebaseline_locator, str) else None
     rebaseline = read_json(rebaseline_path) if rebaseline_path and rebaseline_path.is_file() else {}
+    openalex_rebaseline_locator = "audit/openalex-project-graph-rebaseline.json"
+    openalex_rebaseline_path = root / openalex_rebaseline_locator
+    openalex_rebaseline = read_json(openalex_rebaseline_path) if openalex_rebaseline_path.is_file() else {}
+    expected_rebaseline_locators = [
+        locator
+        for locator in ("audit/normalization-rebaseline.json", openalex_rebaseline_locator)
+        if (root / locator).is_file()
+    ]
     add(
         checks,
         "rebaseline:network-free-record",
         isinstance(rebaseline_locator, str)
         and rebaseline.get("mode") == "network-free normalized-output rebaseline"
         and rebaseline.get("live_api_calls") == 0
-        and {item.get("provider") for item in rebaseline.get("providers", []) if isinstance(item, dict)} == set(PROVIDERS),
-        "documented normalized-output replacement is raw-body-only and covers both provider lanes",
+        and {item.get("provider") for item in rebaseline.get("providers", []) if isinstance(item, dict)} == {"semantic-scholar", "crossref"},
+        "documented normalized-output replacement is raw-body-only and is limited to the two pre-OpenAlex lanes",
+    )
+    add(
+        checks,
+        "rebaseline:locator-list",
+        root_manifest.get("normalization_rebaselines") == expected_rebaseline_locators,
+        "manifest lists every recorded network-free normalized-output rebaseline",
+    )
+    add(
+        checks,
+        "rebaseline:openalex-project-graph-record",
+        openalex_rebaseline_path.is_file()
+        and openalex_rebaseline.get("mode") == "network-free normalized-output rebaseline"
+        and openalex_rebaseline.get("live_api_calls") == 0
+        and {item.get("provider") for item in openalex_rebaseline.get("providers", []) if isinstance(item, dict)} == {"openalex"},
+        "OpenAlex Work URL to Work ID adapter correction is separately documented as raw-body-only",
     )
     independent_note = root / "audit" / "independent-readback.md"
     add(
         checks,
         "audit:independent-readback-recorded",
-        independent_note.is_file() and "Verdict: PASS" in independent_note.read_text(encoding="utf-8"),
-        "durable no-live independent reviewer verdict",
+        independent_note.is_file()
+        and "Verdict: PASS" in independent_note.read_text(encoding="utf-8")
+        and f"Package manifest SHA256: `{digest((root / 'manifest.json').read_bytes())}`" in independent_note.read_text(encoding="utf-8"),
+        "durable no-live independent reviewer verdict bound to this package manifest",
     )
     add(checks, "secret-scan:zero-hits", secret.get("hit_count") == 0, f"hits={secret.get('hit_count')}")
     add(
         checks,
         "secret-scan:scope",
-        secret.get("excluded_paths") == ["secret-scan.json"],
-        "the scan covers every other durable artifact; only its self-result is excluded",
+        secret.get("scan_root") == "evidence/induced-citation-network"
+        and secret.get("excluded_paths") == ["full-provider-rerun/secret-scan.json"],
+        "the scan covers the canonical package and hidden archived evidence; only its self-result is excluded",
     )
     audit_inventory(root, checks)
     failures = [check for check in checks if not check["passed"]]

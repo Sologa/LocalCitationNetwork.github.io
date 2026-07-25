@@ -258,6 +258,129 @@ class FullProviderRerunTests(unittest.TestCase):
             graph = rerun.read_json(Path(temporary) / "induced-graph-js.json")
             self.assertEqual(graph["edges"], [{"source": "doi:10.1000/a", "target": "doi:10.1000/b"}])
 
+    def test_openalex_list_parser_detects_truncation_and_preserves_duplicate_candidates(self) -> None:
+        payload = {
+            "meta": {"count": 3},
+            "results": [
+                {"id": "https://openalex.org/W1", "doi": "https://doi.org/10.1000/a"},
+                {"id": "https://openalex.org/W2", "doi": "10.1000/a"},
+            ],
+        }
+        parsed = rerun.openalex_parse_list_payload(payload, [1, 2], ["10.1000/a", "10.1000/b"])
+        self.assertTrue(parsed["truncated"])
+        self.assertEqual(parsed["candidate_ids_by_input_index"], {1: ["W1", "W2"]})
+        self.assertEqual(parsed["missing_positions"], [2])
+
+    def test_openalex_target_only_alias_remains_an_internal_closed_set_edge(self) -> None:
+        dois = ["10.1000/a", "10.1000/b"]
+        derived = {
+            "provider": "openalex",
+            "rows": [
+                {
+                    "input_index": 1,
+                    "doi": "10.1000/a",
+                    "terminal_lookup_status": "resolved",
+                    "lookup_reason": None,
+                    "reference_count_reported": 1,
+                    "reference_transport_complete": True,
+                },
+                {
+                    "input_index": 2,
+                    "doi": "10.1000/b",
+                    "terminal_lookup_status": "resolved",
+                    "lookup_reason": "openalex_exact_doi_identity_selected",
+                    "reference_count_reported": 0,
+                    "reference_transport_complete": True,
+                },
+            ],
+            "records": [
+                {
+                    "doi": "10.1000/a",
+                    "provider": "OpenAlex",
+                    "providerId": "W1",
+                    "providerIdAliases": [],
+                    "referenceFieldPresent": True,
+                },
+                {
+                    "doi": "10.1000/b",
+                    "provider": "OpenAlex",
+                    "providerId": "W2",
+                    "providerIdAliases": ["W200"],
+                    "referenceFieldPresent": True,
+                },
+            ],
+            "reference_entries": [
+                {
+                    "source_input_index": 1,
+                    "source_doi": "10.1000/a",
+                    "entry_index": 0,
+                    "reference": "https://openalex.org/W200",
+                }
+            ],
+        }
+        result = rerun.derive_graph_and_ledgers(derived, dois)
+        self.assertEqual(
+            result["edges"],
+            [{"provider": "openalex", "source": "doi:10.1000/a", "target": "doi:10.1000/b", "source_input_index": 1, "target_input_index": 2}],
+        )
+
+    def test_openalex_project_replay_normalizes_work_url_references(self) -> None:
+        dois = ["10.1000/a", "10.1000/b"]
+        derived = {
+            "provider": "openalex",
+            "rows": [
+                {"input_index": 1, "doi": dois[0], "terminal_lookup_status": "resolved", "lookup_reason": None, "reference_count_reported": 1, "reference_transport_complete": True},
+                {"input_index": 2, "doi": dois[1], "terminal_lookup_status": "resolved", "lookup_reason": None, "reference_count_reported": 0, "reference_transport_complete": True},
+            ],
+            "records": [
+                {"doi": dois[0], "provider": "OpenAlex", "providerId": "W1", "providerIdAliases": [], "referenceFieldPresent": True, "outboundReferences": ["https://openalex.org/W2"]},
+                {"doi": dois[1], "provider": "OpenAlex", "providerId": "W2", "providerIdAliases": [], "referenceFieldPresent": True, "outboundReferences": []},
+            ],
+            "reference_entries": [{"source_input_index": 1, "source_doi": dois[0], "entry_index": 0, "reference": "https://openalex.org/W2"}],
+        }
+        result = rerun.derive_graph_and_ledgers(derived, dois)
+        with TemporaryDirectory() as temporary:
+            rerun.write_derived("openalex", derived, result, Path(temporary), dois)
+            graph = rerun.read_json(Path(temporary) / "induced-graph-js.json")
+            self.assertEqual(graph["edges"], [{"source": "doi:10.1000/a", "target": "doi:10.1000/b"}])
+
+    def test_openalex_overlap_incident_is_recoverably_relocated_with_original_receipts(self) -> None:
+        with TemporaryDirectory() as temporary:
+            original_root = rerun.EVIDENCE_ROOT
+            rerun.EVIDENCE_ROOT = Path(temporary) / "evidence"
+            try:
+                source = rerun.EVIDENCE_ROOT / "openalex"
+                request = rerun.gzip_write(source / "raw" / "requests" / "openalex-work-batch-0001" / "attempt-0001.json.gz", b'{"dois":["10.1000/a"]}')
+                response = rerun.gzip_write(source / "raw" / "responses" / "openalex-work-batch-0001" / "attempt-0001.body.gz", b'{"meta":{"count":1},"results":[]}')
+                request_descriptor = rerun.request_file_dict(request)
+                response_descriptor = rerun.response_file_dict(response)
+                receipts = [
+                    {
+                        "receipt_id": "openalex-work-batch-0001:attempt-0001",
+                        "logical_request_id": "openalex-work-batch-0001",
+                        "raw_request_payload": request_descriptor,
+                        "response_body": None,
+                    },
+                    {
+                        "receipt_id": "openalex-work-batch-0001:attempt-0001",
+                        "logical_request_id": "openalex-work-batch-0001",
+                        "raw_request_payload": request_descriptor,
+                        "response_body": response_descriptor,
+                    },
+                ]
+                rerun.write_jsonl(source / "request-attempt-receipts.jsonl", receipts)
+                rerun.write_json(source / "checkpoint-state.json", {"provider": "openalex"})
+                rerun.archive_openalex_overlap_incident()
+                incident = rerun.EVIDENCE_ROOT / rerun.OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT
+                self.assertFalse(source.exists())
+                self.assertTrue((incident / "request-attempt-receipts.jsonl").is_file())
+                manifest = rerun.read_json(incident / "incident-manifest.json")
+                self.assertEqual(manifest["receipt_count"], 2)
+                self.assertEqual(manifest["duplicate_receipt_ids"], {"openalex-work-batch-0001:attempt-0001": 2})
+                self.assertTrue((incident / "raw" / "responses" / "openalex-work-batch-0001" / "attempt-0001.body.gz").is_file())
+            finally:
+                rerun.EVIDENCE_ROOT = original_root
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,13 +11,14 @@
     "effective_mailto": "syasyunjyo@gmail.com"
   },
   "kind": "full-provider-rerun",
-  "openalex_called": false,
+  "openalex_called": true,
   "private_tmp_canonical_locator": false,
   "provider_lanes": [
     "semantic-scholar",
-    "crossref"
+    "crossref",
+    "openalex"
   ],
   "schema_version": 1,
   "scope_mode": "input-induced",
-  "updated_at": "2026-07-25T19:04:13.927Z"
+  "updated_at": "2026-07-25T20:41:19.578Z"
 }

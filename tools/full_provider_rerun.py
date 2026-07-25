@@ -24,13 +24,13 @@ import re
 import subprocess
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Iterable
-from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -40,10 +40,13 @@ ENV_PATH = Path("/Users/xjp/Desktop/Paper_DB/API/.env")
 RUNTIME_SCRIPTS = Path("/Users/xjp/.codex/skills/scholarly-api-runtime/scripts")
 S2_SCRIPTS = Path("/Users/xjp/.codex/skills/semantic-scholar-api-wrapper/scripts")
 CROSSREF_SCRIPTS = Path("/Users/xjp/.codex/skills/crossref-api-wrapper/scripts")
+OPENALEX_SCRIPTS = Path("/Users/xjp/.codex/skills/openalex-api-wrapper/scripts")
 
 EXPECTED_INPUT_SHA256 = "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954"
 EXPECTED_INPUT_COUNT = 804
 CROSSREF_EFFECTIVE_MAILTO = "syasyunjyo@gmail.com"
+PROVIDER_LANES = ("semantic-scholar", "crossref", "openalex")
+OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT = ".capture-incidents/openalex-concurrent-process-overlap"
 
 S2_METADATA_FIELDS = [
     "paperId",
@@ -65,12 +68,30 @@ CROSSREF_FIELDS = [
     "reference-count",
     "type",
 ]
+OPENALEX_FIELDS = [
+    "id",
+    "doi",
+    "title",
+    "publication_year",
+    "authorships",
+    "primary_location",
+    "type",
+    "publication_date",
+    "referenced_works",
+    "referenced_works_count",
+]
+OPENALEX_BATCH_LIMIT = 100
+OPENALEX_MAX_URL_LENGTH = 7500
 ALLOWLISTED_RESPONSE_HEADERS = {
     "retry-after",
     "x-rate-limit-limit",
     "x-rate-limit-interval",
     "x-concurrency-limit",
     "x-api-pool",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-credits-used",
+    "x-ratelimit-reset",
     "content-type",
     "content-length",
 }
@@ -196,6 +217,17 @@ def normalize_doi(value: Any) -> str | None:
     doi = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", doi, flags=re.IGNORECASE)
     doi = doi.strip().lower()
     return doi or None
+
+
+def normalize_openalex_work_id(value: Any) -> str | None:
+    """Normalize an OpenAlex Work identifier without accepting arbitrary IDs."""
+    if value is None:
+        return None
+    work_id = str(value).strip()
+    work_id = re.sub(r"^https?://openalex\.org/", "", work_id, flags=re.IGNORECASE)
+    if not re.fullmatch(r"W\d+", work_id, flags=re.IGNORECASE):
+        return None
+    return work_id.upper()
 
 
 def valid_doi(value: str | None) -> bool:
@@ -356,6 +388,103 @@ class ProviderStore:
         return gzip_write(path, body)
 
 
+def archive_openalex_overlap_incident() -> None:
+    """Recoverably archive a known concurrent-process OpenAlex capture incident.
+
+    The initial sandbox process continued after its controller session was lost,
+    then overlapped with the authorized network process.  Its attempts cannot
+    be silently deleted or mixed into the canonical final lane: duplicate
+    logical/attempt IDs would make the receipt contract ambiguous.  This helper
+    moves the exact unmodified capture below a stable hidden audit root and
+    records lossless relocation/checksum metadata before a clean single-process
+    recapture is started at ``openalex/``.
+    """
+    source = EVIDENCE_ROOT / "openalex"
+    incident_root = EVIDENCE_ROOT / OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT
+    receipts_path = source / "request-attempt-receipts.jsonl"
+    if not source.is_dir() or not receipts_path.is_file():
+        raise RunError("openalex_overlap_incident_source_missing")
+    if incident_root.exists():
+        raise RunError("openalex_overlap_incident_destination_already_exists")
+    receipts = read_jsonl(receipts_path)
+    if not receipts:
+        raise RunError("openalex_overlap_incident_has_no_receipts")
+    original_files = [path for path in sorted(source.rglob("*")) if path.is_file() and not path.name.endswith(".tmp")]
+    retained_files: list[dict[str, Any]] = []
+    for path in original_files:
+        relative = path.relative_to(source).as_posix()
+        retained_files.append(
+            {
+                "original_path": f"openalex/{relative}",
+                "relocated_path": f"{OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT}/{relative}",
+                "sha256": sha256_bytes(path.read_bytes()),
+                "byte_count": path.stat().st_size,
+            }
+        )
+    descriptor_paths: dict[str, dict[str, Any]] = {}
+    receipt_descriptor_counts: Counter[str] = Counter()
+    for receipt in receipts:
+        for descriptor_name in ("raw_request_payload", "raw_request_body", "response_body"):
+            descriptor = receipt.get(descriptor_name)
+            if descriptor is None:
+                continue
+            if not isinstance(descriptor, dict) or not isinstance(descriptor.get("artifact_path"), str):
+                raise RunError("openalex_overlap_incident_invalid_descriptor")
+            original_path = descriptor["artifact_path"]
+            if not original_path.startswith("openalex/"):
+                raise RunError("openalex_overlap_incident_descriptor_prefix_mismatch")
+            path = EVIDENCE_ROOT / original_path
+            if not path.is_file():
+                raise RunError("openalex_overlap_incident_descriptor_file_missing")
+            previous = descriptor_paths.get(original_path)
+            if previous is not None and previous != descriptor:
+                raise RunError("openalex_overlap_incident_descriptor_collision")
+            descriptor_paths[original_path] = descriptor
+            receipt_descriptor_counts[original_path] += 1
+    duplicate_receipt_ids = {
+        receipt_id: count
+        for receipt_id, count in Counter(str(receipt.get("receipt_id")) for receipt in receipts).items()
+        if count > 1
+    }
+    if not duplicate_receipt_ids:
+        raise RunError("openalex_overlap_incident_requires_duplicate_receipts")
+    incident_root.parent.mkdir(parents=True, exist_ok=True)
+    source.rename(incident_root)
+    write_json(
+        incident_root / "incident-manifest.json",
+        {
+            "schema_version": 1,
+            "kind": "openalex-concurrent-process-overlap",
+            "provider": "openalex",
+            "canonical_final_provider_root": "openalex/",
+            "incident_root": OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT,
+            "original_artifact_path_prefix": "openalex/",
+            "relocation_rule": "replace original openalex/ prefix with incident_root/; source bytes are unmodified",
+            "reason": "controller session loss allowed a sandbox process and the authorized network process to overlap; duplicate logical request and attempt identifiers make this capture non-canonical",
+            "resolution": "all attempts and raw artifacts are retained here; a new single-process OpenAlex capture at canonical_final_provider_root is required before finalization",
+            "receipt_file": {
+                "original_path": "openalex/request-attempt-receipts.jsonl",
+                "relocated_path": f"{OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT}/request-attempt-receipts.jsonl",
+                "sha256": sha256_bytes((incident_root / "request-attempt-receipts.jsonl").read_bytes()),
+                "byte_count": (incident_root / "request-attempt-receipts.jsonl").stat().st_size,
+            },
+            "receipt_count": len(receipts),
+            "http_status_counts": count_values(receipts, "http_status"),
+            "duplicate_receipt_ids": duplicate_receipt_ids,
+            "descriptor_relocations": [
+                {
+                    "original_artifact_path": original_path,
+                    "relocated_artifact_path": f"{OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT}/{original_path.removeprefix('openalex/')}",
+                    "receipt_reference_count": receipt_descriptor_counts[original_path],
+                    "descriptor": descriptor_paths[original_path],
+                }
+                for original_path in sorted(descriptor_paths)
+            ],
+            "retained_files": retained_files,
+        },
+    )
+
+
 def append_sys_path(path: Path) -> None:
     text = str(path)
     if text not in sys.path:
@@ -424,6 +553,7 @@ def make_receipt(
     retry_delay: float | None,
     exception_type: str | None = None,
     redirect_target: dict[str, str] | None = None,
+    response_capture_mode: str = "httpx response.content with Accept-Encoding: identity",
 ) -> dict[str, Any]:
     request_info = store.request_artifact(logical_id, attempt, request_payload)
     request_body: dict[str, Any] | None = None
@@ -438,7 +568,7 @@ def make_receipt(
         response_info = store.response_artifact(logical_id, attempt, body)
         response = {
             **response_file_dict(response_info),
-            "capture_mode": "httpx response.content with Accept-Encoding: identity",
+            "capture_mode": response_capture_mode,
         }
     receipt = {
         "schema_version": 1,
@@ -772,6 +902,83 @@ def send_crossref_attempt(
         redirect_target=redirect_target,
     )
     return AttemptResult(receipt=receipt, status=status, body=response_body, redirect_url=redirect_url)
+
+
+def openalex_list_query(dois: list[str]) -> dict[str, str]:
+    return {
+        "filter": "doi:" + "|".join(dois),
+        "select": ",".join(OPENALEX_FIELDS),
+        "per-page": str(OPENALEX_BATCH_LIMIT),
+    }
+
+
+def openalex_list_url_length(dois: list[str]) -> int:
+    return len("https://api.openalex.org/works?" + urlencode(openalex_list_query(dois)))
+
+
+def openalex_exact_path(doi: str) -> str:
+    return "/works/" + quote("https://doi.org/" + doi, safe="")
+
+
+def send_openalex_attempt(
+    *,
+    store: ProviderStore,
+    requests: Any,
+    logical_id: str,
+    logical_kind: str,
+    path: str,
+    params: dict[str, str],
+    headers: dict[str, str],
+    request_payload: dict[str, Any],
+    retry_number: int,
+) -> AttemptResult:
+    """Capture one guarded OpenAlex attempt without persisting auth material."""
+    attempt = store.next_attempt(logical_id)
+    start = utc_now()
+    status: int | None = None
+    response_headers: dict[str, str] = {}
+    response_body: bytes | None = None
+    exception_type: str | None = None
+    try:
+        # api_guard patches requests.sessions.Session.request before requests is
+        # imported below.  Authorization stays only in this in-memory header.
+        response = requests.get(
+            "https://api.openalex.org" + path,
+            params=params,
+            headers=headers,
+            timeout=30.0,
+            allow_redirects=False,
+        )
+        status = int(response.status_code)
+        response_headers = allowlisted_headers(response.headers)
+        response_body = bytes(response.content)
+    except Exception as exc:  # transport errors are still durable receipts
+        exception_type = type(exc).__name__
+    end = utc_now()
+    action, delay = outcome_for_status(status, retry_number)
+    if action.startswith("requeued_"):
+        delay = retry_after_seconds(response_headers, retry_number)
+    receipt = make_receipt(
+        store=store,
+        logical_id=logical_id,
+        logical_kind=logical_kind,
+        attempt=attempt,
+        method="GET",
+        host="api.openalex.org",
+        path=path,
+        request_payload=request_payload,
+        start=start,
+        end=end,
+        status=status,
+        headers=response_headers,
+        wire_request_body=None,
+        body=response_body,
+        retry_action=action,
+        retry_delay=delay,
+        exception_type=exception_type,
+        response_capture_mode="requests response.content with Accept-Encoding: identity",
+    )
+    return AttemptResult(receipt=receipt, status=status, body=response_body)
 
 
 def s2_metadata_tasks(state: dict[str, Any], dois: list[str]) -> list[dict[str, Any]]:
@@ -1273,6 +1480,370 @@ def run_crossref(dois: list[str]) -> None:
     store.save_state(state)
 
 
+def openalex_initial_tasks(state: dict[str, Any], dois: list[str]) -> list[dict[str, Any]]:
+    metadata = state.setdefault("metadata", {})
+    tasks: list[dict[str, Any]] = []
+    for chunk_number, start in enumerate(range(0, len(dois), OPENALEX_BATCH_LIMIT), start=1):
+        positions = list(range(start + 1, min(start + OPENALEX_BATCH_LIMIT, len(dois)) + 1))
+        logical_id = f"openalex-work-batch-{chunk_number:04d}"
+        task = metadata.get(logical_id)
+        if not isinstance(task, dict):
+            task = {
+                "logical_id": logical_id,
+                "kind": "batch_works",
+                "input_positions": positions,
+                "status": "pending",
+                "retry_number": 0,
+                "next_eligible_at": None,
+                "split_from_logical_id": None,
+                "split_depth": 0,
+            }
+            metadata[logical_id] = task
+        if task.get("input_positions") != positions or task.get("kind") not in {"batch_works", "split_work_batch"}:
+            raise RunError("openalex_initial_task_resume_contract_mismatch")
+        tasks.append(task)
+    return tasks
+
+
+def openalex_split_tasks(state: dict[str, Any], parent: dict[str, Any]) -> list[dict[str, Any]]:
+    positions = parent.get("input_positions")
+    if not isinstance(positions, list) or len(positions) < 2 or not all(isinstance(item, int) for item in positions):
+        raise RunError("openalex_truncated_singleton_or_invalid_positions")
+    midpoint = len(positions) // 2
+    children: list[dict[str, Any]] = []
+    metadata = state.setdefault("metadata", {})
+    for child_number, child_positions in enumerate((positions[:midpoint], positions[midpoint:]), start=1):
+        logical_id = f"{parent['logical_id']}-split-{child_number:02d}"
+        child = metadata.get(logical_id)
+        if not isinstance(child, dict):
+            child = {
+                "logical_id": logical_id,
+                "kind": "split_work_batch",
+                "input_positions": child_positions,
+                "status": "pending",
+                "retry_number": 0,
+                "next_eligible_at": None,
+                "split_from_logical_id": parent["logical_id"],
+                "split_depth": int(parent.get("split_depth", 0)) + 1,
+            }
+            metadata[logical_id] = child
+        if (
+            child.get("input_positions") != child_positions
+            or child.get("kind") != "split_work_batch"
+            or child.get("split_from_logical_id") != parent["logical_id"]
+        ):
+            raise RunError("openalex_split_task_resume_contract_mismatch")
+        children.append(child)
+    parent["child_logical_ids"] = [child["logical_id"] for child in children]
+    return children
+
+
+def openalex_parse_list_payload(payload: Any, positions: list[int], dois: list[str]) -> dict[str, Any]:
+    """Validate an OpenAlex list body against exactly one closed input chunk."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+        raise RunError("openalex_list_response_missing_results")
+    meta = payload.get("meta") if isinstance(payload.get("meta"), dict) else {}
+    meta_count = number_or_none(meta.get("count"))
+    if meta_count is None:
+        raise RunError("openalex_list_response_missing_meta_count")
+    results = payload["results"]
+    if meta_count < len(results):
+        raise RunError("openalex_list_meta_count_smaller_than_results")
+    expected_by_doi = {dois[input_index - 1]: input_index for input_index in positions}
+    records_by_input_index: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for raw in results:
+        if not isinstance(raw, dict):
+            raise RunError("openalex_list_result_not_object")
+        returned_doi = normalize_doi(raw.get("doi"))
+        returned_id = normalize_openalex_work_id(raw.get("id"))
+        if returned_doi is None:
+            raise RunError("openalex_returned_record_without_doi")
+        if returned_id is None:
+            raise RunError("openalex_returned_record_without_id")
+        input_index = expected_by_doi.get(returned_doi)
+        if input_index is None:
+            raise RunError("openalex_returned_unrequested_doi")
+        records_by_input_index[input_index].append(raw)
+    candidate_ids_by_input_index: dict[int, list[str]] = {}
+    for input_index, records in records_by_input_index.items():
+        candidate_id_set = {normalize_openalex_work_id(record.get("id")) for record in records}
+        if None in candidate_id_set:
+            raise RunError("openalex_returned_record_without_id")
+        candidate_ids_by_input_index[input_index] = sorted(item for item in candidate_id_set if isinstance(item, str))
+    truncated = meta_count > len(results)
+    if truncated and len(positions) < 2:
+        raise RunError("openalex_singleton_results_truncated")
+    missing_positions = [input_index for input_index in positions if input_index not in records_by_input_index]
+    return {
+        "meta_count": meta_count,
+        "returned_count": len(results),
+        "truncated": truncated,
+        "records_by_input_index": records_by_input_index,
+        "candidate_ids_by_input_index": candidate_ids_by_input_index,
+        "missing_positions": missing_positions,
+    }
+
+
+def openalex_checkpoint_analysis(parsed: dict[str, Any], positions: list[int]) -> dict[str, Any]:
+    candidates = parsed["candidate_ids_by_input_index"]
+    return {
+        "meta_count": parsed["meta_count"],
+        "returned_count": parsed["returned_count"],
+        "truncated": parsed["truncated"],
+        "resolved_count": sum(1 for input_index in positions if input_index in candidates),
+        "not_found_count": len(parsed["missing_positions"]),
+        "duplicate_input_positions": [
+            input_index for input_index in positions if len(candidates.get(input_index, [])) > 1
+        ],
+        "candidate_provider_ids": {
+            str(input_index): candidates[input_index]
+            for input_index in positions
+            if len(candidates.get(input_index, [])) > 1
+        },
+        "missing_input_positions": parsed["missing_positions"],
+    }
+
+
+def openalex_identity_task(state: dict[str, Any], parent: dict[str, Any], input_index: int, doi: str, candidates: list[str]) -> dict[str, Any]:
+    metadata = state.setdefault("metadata", {})
+    logical_id = f"openalex-identity-{input_index:04d}"
+    task = metadata.get(logical_id)
+    if not isinstance(task, dict):
+        task = {
+            "logical_id": logical_id,
+            "kind": "exact_doi_identity",
+            "input_index": input_index,
+            "doi": doi,
+            "candidate_provider_ids": candidates,
+            "parent_logical_id": parent["logical_id"],
+            "status": "pending",
+            "retry_number": 0,
+            "next_eligible_at": None,
+        }
+        metadata[logical_id] = task
+    if (
+        task.get("kind") != "exact_doi_identity"
+        or task.get("input_index") != input_index
+        or task.get("doi") != doi
+        or task.get("candidate_provider_ids") != candidates
+        or task.get("parent_logical_id") != parent["logical_id"]
+    ):
+        raise RunError("openalex_identity_task_resume_contract_mismatch")
+    return task
+
+
+def openalex_validate_exact_payload(payload: Any, doi: str, candidates: list[str]) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise RunError("openalex_identity_response_not_object")
+    returned_doi = normalize_doi(payload.get("doi"))
+    returned_id = normalize_openalex_work_id(payload.get("id"))
+    if returned_doi != doi or returned_id not in candidates:
+        raise RunError("openalex_identity_singleton_mismatch")
+    return {
+        "returned_doi": returned_doi,
+        "returned_provider_id": returned_id,
+        "candidate_provider_ids": candidates,
+    }
+
+
+def run_openalex(dois: list[str]) -> None:
+    append_sys_path(OPENALEX_SCRIPTS)
+    from openalex_env import load_openalex_api_key  # type: ignore
+
+    api_key = load_openalex_api_key(ENV_PATH, environ={})
+    store = ProviderStore("openalex", dois)
+    install_guard("openalex", store.guard_events_path, interval_seconds=1.0)
+    import requests  # imported only after api_guard installation
+
+    state = store.initialize(
+        {
+            "api": "OpenAlex REST /works",
+            "credential_loader": "OA_KEY then OPENALEX_API_KEY from approved .env",
+            "api_key_loaded": bool(api_key),
+            "api_key_persisted": False,
+            "authentication": "in-memory credential only; never persisted",
+            "guard": "api_guard",
+            "guard_interval_seconds": 1.0,
+            "guard_concurrency": 1,
+            "guard_level_retries": 0,
+            "field_names": OPENALEX_FIELDS,
+            "batch_limit": OPENALEX_BATCH_LIMIT,
+            "max_encoded_request_url_length": OPENALEX_MAX_URL_LENGTH,
+        }
+    )
+    openalex_initial_tasks(state, dois)
+    if state.get("terminal"):
+        return
+    store.save_state(state)
+    headers = {
+        "Accept": "application/json",
+        "Accept-Encoding": "identity",
+        "Authorization": "Bearer " + api_key,
+        "User-Agent": "LocalCitationNetwork-full-provider-rerun/1.1",
+    }
+
+    def execute_primary(task: dict[str, Any]) -> None:
+        positions = task.get("input_positions")
+        if not isinstance(positions, list) or not positions or not all(isinstance(item, int) and 1 <= item <= len(dois) for item in positions):
+            raise RunError("openalex_primary_task_positions_invalid")
+        chunk_dois = [dois[input_index - 1] for input_index in positions]
+        if len(chunk_dois) > OPENALEX_BATCH_LIMIT or openalex_list_url_length(chunk_dois) > OPENALEX_MAX_URL_LENGTH:
+            raise RunError("openalex_chunk_plan_exceeds_bound")
+        while True:
+            sleep_until(task.get("next_eligible_at"))
+            request_payload = {
+                "input_positions": positions,
+                "dois": chunk_dois,
+                "field_names": OPENALEX_FIELDS,
+                "query_parameter_names": ["filter", "select", "per-page"],
+                "filter_kind": "doi_or",
+                "route_variant": "batch_doi_or_filter",
+                "split_from_logical_id": task.get("split_from_logical_id"),
+                "split_depth": task.get("split_depth", 0),
+                "final_request_url_length": openalex_list_url_length(chunk_dois),
+            }
+            result = send_openalex_attempt(
+                store=store,
+                requests=requests,
+                logical_id=task["logical_id"],
+                logical_kind=task["kind"],
+                path="/works",
+                params=openalex_list_query(chunk_dois),
+                headers=headers,
+                request_payload=request_payload,
+                retry_number=int(task.get("retry_number", 0)),
+            )
+            action = result.receipt["retry_action"]
+            if action.startswith("requeued_"):
+                task["retry_number"] = int(task.get("retry_number", 0)) + 1
+                task["next_eligible_at"] = result.receipt["next_eligible_at"]
+                task["last_receipt_id"] = result.receipt["receipt_id"]
+                store.save_state(state)
+                continue
+            task["final_receipt_id"] = result.receipt["receipt_id"]
+            task["next_eligible_at"] = None
+            if action != "terminal_success":
+                task["status"] = "authorization_blocked" if action == "terminal_authorization_blocked" else "terminal_failure"
+                task["failure_reason"] = action
+                store.save_state(state)
+                return
+            try:
+                parsed = json.loads((result.body or b"").decode("utf-8"))
+                analysis = openalex_parse_list_payload(parsed, positions, dois)
+            except (UnicodeDecodeError, json.JSONDecodeError, RunError) as exc:
+                task["status"] = "terminal_failure"
+                task["failure_reason"] = str(exc)
+                store.save_state(state)
+                return
+            task["analysis"] = openalex_checkpoint_analysis(analysis, positions)
+            if analysis["truncated"]:
+                task["status"] = "partial_truncated"
+                task["split_reason"] = "openalex_results_truncated"
+                openalex_split_tasks(state, task)
+            else:
+                task["status"] = "complete"
+            store.save_state(state)
+            return
+
+    while True:
+        pending = [
+            task
+            for task in state.get("metadata", {}).values()
+            if isinstance(task, dict)
+            and task.get("kind") in {"batch_works", "split_work_batch"}
+            and task.get("status") == "pending"
+        ]
+        if not pending:
+            break
+        for task in sorted(pending, key=lambda item: str(item.get("logical_id"))):
+            execute_primary(task)
+
+    for task in sorted(
+        [
+            item
+            for item in state.get("metadata", {}).values()
+            if isinstance(item, dict)
+            and item.get("kind") in {"batch_works", "split_work_batch"}
+            and item.get("status") == "complete"
+        ],
+        key=lambda item: str(item.get("logical_id")),
+    ):
+        analysis = task.get("analysis") if isinstance(task.get("analysis"), dict) else {}
+        candidates = analysis.get("candidate_provider_ids") if isinstance(analysis.get("candidate_provider_ids"), dict) else {}
+        for raw_index, raw_candidates in candidates.items():
+            try:
+                input_index = int(raw_index)
+            except (TypeError, ValueError):
+                raise RunError("openalex_identity_candidate_index_invalid")
+            if not isinstance(raw_candidates, list) or len(raw_candidates) < 2 or not all(isinstance(item, str) for item in raw_candidates):
+                raise RunError("openalex_identity_candidates_invalid")
+            openalex_identity_task(state, task, input_index, dois[input_index - 1], sorted(raw_candidates))
+    store.save_state(state)
+
+    for task in sorted(
+        [
+            item
+            for item in state.get("metadata", {}).values()
+            if isinstance(item, dict) and item.get("kind") == "exact_doi_identity" and item.get("status") == "pending"
+        ],
+        key=lambda item: int(item.get("input_index", 0)),
+    ):
+        while True:
+            sleep_until(task.get("next_eligible_at"))
+            doi = task["doi"]
+            path = openalex_exact_path(doi)
+            request_payload = {
+                "input_index": task["input_index"],
+                "doi": doi,
+                "candidate_provider_ids": task["candidate_provider_ids"],
+                "parent_logical_id": task["parent_logical_id"],
+                "field_names": OPENALEX_FIELDS,
+                "query_parameter_names": ["select"],
+                "route_variant": "exact_doi_identity",
+                "encoded_doi_path_segment": path.rsplit("/", 1)[-1],
+            }
+            result = send_openalex_attempt(
+                store=store,
+                requests=requests,
+                logical_id=task["logical_id"],
+                logical_kind="exact_doi_identity",
+                path=path,
+                params={"select": ",".join(OPENALEX_FIELDS)},
+                headers=headers,
+                request_payload=request_payload,
+                retry_number=int(task.get("retry_number", 0)),
+            )
+            action = result.receipt["retry_action"]
+            if action.startswith("requeued_"):
+                task["retry_number"] = int(task.get("retry_number", 0)) + 1
+                task["next_eligible_at"] = result.receipt["next_eligible_at"]
+                task["last_receipt_id"] = result.receipt["receipt_id"]
+                store.save_state(state)
+                continue
+            task["final_receipt_id"] = result.receipt["receipt_id"]
+            task["next_eligible_at"] = None
+            if action == "terminal_success":
+                try:
+                    parsed = json.loads((result.body or b"").decode("utf-8"))
+                    validation = openalex_validate_exact_payload(parsed, doi, task["candidate_provider_ids"])
+                except (UnicodeDecodeError, json.JSONDecodeError, RunError) as exc:
+                    task["status"] = "identity_collision"
+                    task["failure_reason"] = str(exc)
+                else:
+                    task["status"] = "complete"
+                    task["validation"] = validation
+            elif action == "terminal_authorization_blocked":
+                task["status"] = "authorization_blocked"
+                task["failure_reason"] = action
+            else:
+                task["status"] = "terminal_failure"
+                task["failure_reason"] = action
+            store.save_state(state)
+            break
+    state["terminal"] = True
+    store.save_state(state)
+
+
 def reference_status(
     *,
     lookup_status: str,
@@ -1711,6 +2282,293 @@ def crossref_derived(dois: list[str]) -> dict[str, Any]:
     return {"provider": "crossref", "rows": rows, "records": records, "reference_entries": ref_entries, "receipts": receipts}
 
 
+def openalex_status_from_attempts(attempts: list[dict[str, Any]]) -> tuple[str, str]:
+    if any(item.get("retry_action") == "terminal_authorization_blocked" for item in attempts):
+        return "authorization_blocked", "openalex_auth_or_access_block"
+    statuses = [item.get("http_status") for item in attempts]
+    if 400 in statuses:
+        return "invalid_input", "openalex_http_400"
+    return "terminal_failure", "openalex_no_valid_terminal_success"
+
+
+def openalex_derived(dois: list[str]) -> dict[str, Any]:
+    """Rebuild OpenAlex rows strictly from captured receipt bodies and descriptors."""
+    provider_root = EVIDENCE_ROOT / "openalex"
+    receipts = read_jsonl(provider_root / "request-attempt-receipts.jsonl")
+    grouped = latest_receipt_by_logical(receipts)
+    primary_attempts_by_index: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    identity_attempts_by_index: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    active_by_index: dict[int, dict[str, Any]] = {}
+    failures_by_index: dict[int, tuple[str, str]] = {}
+    invalid_active_positions: set[int] = set()
+
+    for logical_id, attempts in grouped.items():
+        if not attempts or attempts[0].get("logical_request_kind") not in {"batch_works", "split_work_batch"}:
+            continue
+        request = attempts[0].get("sanitized_request")
+        positions = request.get("input_positions") if isinstance(request, dict) else None
+        if not isinstance(positions, list) or not positions or not all(isinstance(item, int) and 1 <= item <= len(dois) for item in positions):
+            continue
+        for input_index in positions:
+            primary_attempts_by_index[input_index].extend(attempts)
+        success = last_success(attempts)
+        if success is None:
+            status, reason = openalex_status_from_attempts(attempts)
+            for input_index in positions:
+                failures_by_index.setdefault(input_index, (status, reason))
+            continue
+        try:
+            parsed = openalex_parse_list_payload(parse_json_body(success), positions, dois)
+        except RunError as exc:
+            for input_index in positions:
+                failures_by_index.setdefault(input_index, ("terminal_failure", str(exc)))
+            continue
+        if parsed["truncated"]:
+            continue
+        for input_index in positions:
+            if input_index in active_by_index:
+                invalid_active_positions.add(input_index)
+            active_by_index[input_index] = {
+                "logical_id": logical_id,
+                "success": success,
+                "parsed": parsed,
+            }
+
+    for logical_id, attempts in grouped.items():
+        if not attempts or attempts[0].get("logical_request_kind") != "exact_doi_identity":
+            continue
+        request = attempts[0].get("sanitized_request")
+        input_index = request.get("input_index") if isinstance(request, dict) else None
+        if isinstance(input_index, int) and 1 <= input_index <= len(dois):
+            identity_attempts_by_index[input_index].extend(attempts)
+
+    rows: list[dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
+    ref_entries: list[dict[str, Any]] = []
+    for input_index, doi in enumerate(dois, start=1):
+        metadata_attempts = sorted(
+            primary_attempts_by_index.get(input_index, []) + identity_attempts_by_index.get(input_index, []),
+            key=lambda item: (str(item.get("started_at")), str(item.get("receipt_id"))),
+        )
+        common = {
+            "input_index": input_index,
+            "doi": doi,
+            "metadata_attempt_receipt_ids": [item.get("receipt_id") for item in metadata_attempts],
+            "metadata_final_receipt_id": None,
+            "had_requeue": any(str(item.get("retry_action", "")).startswith("requeued_") for item in metadata_attempts),
+            "openalex_id": None,
+            "external_ids": None,
+        }
+        active = active_by_index.get(input_index)
+        if input_index in invalid_active_positions:
+            rows.append(
+                {
+                    **common,
+                    "terminal_lookup_status": "terminal_failure",
+                    "lookup_reason": "openalex_active_batch_coverage_overlap",
+                    "reference_count_reported": None,
+                    "reference_pages_attempted": 0,
+                    "reference_pages_completed": 0,
+                    "reference_response_locators": [],
+                    "usable_target_identifier_count": 0,
+                    "reference_transport_complete": False,
+                    "reference_transport_reason": "lookup_not_resolved",
+                    "reference_data_state": "lookup_not_resolved",
+                    "reference_completeness_classification": "unavailable",
+                    "reference_completeness_reason": "lookup_not_resolved",
+                }
+            )
+            continue
+        if active is None:
+            lookup_status, reason = failures_by_index.get(input_index, ("terminal_failure", "openalex_active_batch_coverage_missing"))
+            rows.append(
+                {
+                    **common,
+                    "terminal_lookup_status": lookup_status,
+                    "lookup_reason": reason,
+                    "reference_count_reported": None,
+                    "reference_pages_attempted": 0,
+                    "reference_pages_completed": 0,
+                    "reference_response_locators": [],
+                    "usable_target_identifier_count": 0,
+                    "reference_transport_complete": False,
+                    "reference_transport_reason": "lookup_not_resolved",
+                    "reference_data_state": "lookup_not_resolved",
+                    "reference_completeness_classification": "unavailable",
+                    "reference_completeness_reason": "lookup_not_resolved",
+                }
+            )
+            continue
+        parsed = active["parsed"]
+        candidates = parsed["candidate_ids_by_input_index"].get(input_index, [])
+        candidate_records = parsed["records_by_input_index"].get(input_index, [])
+        if not candidates:
+            rows.append(
+                {
+                    **common,
+                    "terminal_lookup_status": "not_found",
+                    "lookup_reason": "openalex_batch_no_matching_work",
+                    "metadata_final_receipt_id": active["success"].get("receipt_id"),
+                    "reference_count_reported": None,
+                    "reference_pages_attempted": 0,
+                    "reference_pages_completed": 0,
+                    "reference_response_locators": [],
+                    "usable_target_identifier_count": 0,
+                    "reference_transport_complete": False,
+                    "reference_transport_reason": "lookup_not_resolved",
+                    "reference_data_state": "lookup_not_resolved",
+                    "reference_completeness_classification": "unavailable",
+                    "reference_completeness_reason": "lookup_not_resolved",
+                }
+            )
+            continue
+        selected_work: dict[str, Any] | None = None
+        selected_receipt = active["success"]
+        selected_id: str | None = None
+        aliases: list[str] = []
+        lookup_reason: str | None = None
+        if len(candidates) == 1:
+            selected_id = candidates[0]
+            selected_work = next(
+                (record for record in candidate_records if normalize_openalex_work_id(record.get("id")) == selected_id),
+                None,
+            )
+        else:
+            identity_logical_id = f"openalex-identity-{input_index:04d}"
+            identity_attempts = grouped.get(identity_logical_id, [])
+            identity_success = last_success(identity_attempts)
+            if identity_success is None:
+                lookup_status, reason = openalex_status_from_attempts(identity_attempts)
+                rows.append(
+                    {
+                        **common,
+                        "terminal_lookup_status": lookup_status,
+                        "lookup_reason": "openalex_identity_resolution_" + reason,
+                        "reference_count_reported": None,
+                        "reference_pages_attempted": 0,
+                        "reference_pages_completed": 0,
+                        "reference_response_locators": [],
+                        "usable_target_identifier_count": 0,
+                        "reference_transport_complete": False,
+                        "reference_transport_reason": "lookup_not_resolved",
+                        "reference_data_state": "lookup_not_resolved",
+                        "reference_completeness_classification": "unavailable",
+                        "reference_completeness_reason": "lookup_not_resolved",
+                    }
+                )
+                continue
+            try:
+                candidate = parse_json_body(identity_success)
+                validation = openalex_validate_exact_payload(candidate, doi, candidates)
+            except RunError as exc:
+                rows.append(
+                    {
+                        **common,
+                        "terminal_lookup_status": "identity_collision",
+                        "lookup_reason": str(exc),
+                        "reference_count_reported": None,
+                        "reference_pages_attempted": 0,
+                        "reference_pages_completed": 0,
+                        "reference_response_locators": [],
+                        "usable_target_identifier_count": 0,
+                        "reference_transport_complete": False,
+                        "reference_transport_reason": "lookup_not_resolved",
+                        "reference_data_state": "lookup_not_resolved",
+                        "reference_completeness_classification": "unavailable",
+                        "reference_completeness_reason": "lookup_not_resolved",
+                    }
+                )
+                continue
+            selected_work = candidate
+            selected_receipt = identity_success
+            selected_id = validation["returned_provider_id"]
+            aliases = [candidate_id for candidate_id in candidates if candidate_id != selected_id]
+            lookup_reason = "openalex_exact_doi_identity_selected"
+        if selected_work is None or selected_id is None:
+            rows.append(
+                {
+                    **common,
+                    "terminal_lookup_status": "terminal_failure",
+                    "lookup_reason": "openalex_selected_work_missing_from_raw_response",
+                    "reference_count_reported": None,
+                    "reference_pages_attempted": 0,
+                    "reference_pages_completed": 0,
+                    "reference_response_locators": [],
+                    "usable_target_identifier_count": 0,
+                    "reference_transport_complete": False,
+                    "reference_transport_reason": "lookup_not_resolved",
+                    "reference_data_state": "lookup_not_resolved",
+                    "reference_completeness_classification": "unavailable",
+                    "reference_completeness_reason": "lookup_not_resolved",
+                }
+            )
+            continue
+        reference_present = isinstance(selected_work.get("referenced_works"), list)
+        raw_references = selected_work.get("referenced_works") if reference_present else []
+        reported = number_or_none(selected_work.get("referenced_works_count"))
+        locator = {
+            "receipt_id": selected_receipt.get("receipt_id"),
+            "response_artifact": selected_receipt.get("response_body", {}).get("artifact_path"),
+            "reference_field_present": reference_present,
+            "reference_entry_count": len(raw_references),
+            "source": "exact_doi_identity" if selected_receipt is not active["success"] else "batch_doi_or_filter",
+        }
+        row = {
+            **common,
+            "terminal_lookup_status": "resolved",
+            "lookup_reason": lookup_reason,
+            "openalex_id": selected_id,
+            "external_ids": {"doi": normalize_doi(selected_work.get("doi"))},
+            "metadata_final_receipt_id": selected_receipt.get("receipt_id"),
+            "reference_count_reported": reported,
+            "reference_field_present": reference_present,
+            "reference_pages_attempted": len(metadata_attempts),
+            "reference_pages_completed": 1,
+            "reference_response_locators": [locator],
+            "usable_target_identifier_count": sum(1 for item in raw_references if normalize_openalex_work_id(item)),
+            "reference_transport_complete": True,
+            "reference_transport_reason": "work_record_captured",
+            "reference_data_state": "list" if reference_present else "provider_response_missing_or_nonlist_reference_field",
+            "reference_completeness_classification": "pending_normalization",
+            "reference_completeness_reason": "pending_normalization",
+        }
+        rows.append(row)
+        records.append(
+            {
+                "doi": doi,
+                "provider": "OpenAlex",
+                "providerId": selected_id,
+                "providerIdAliases": aliases,
+                "title": selected_work.get("title"),
+                "authors": selected_work.get("authorships") if isinstance(selected_work.get("authorships"), list) else [],
+                "year": number_or_none(selected_work.get("publication_year")),
+                "date": selected_work.get("publication_date"),
+                "type": selected_work.get("type"),
+                "referenceCounts": {"providerReported": reported},
+                "referenceFieldPresent": reference_present,
+                "referenceIdentityKind": "provider-id",
+                "outboundReferences": raw_references,
+                "providerMetadata": {
+                    "metadataReceiptId": selected_receipt.get("receipt_id"),
+                    "batchReceiptId": active["success"].get("receipt_id"),
+                    "candidateProviderIds": candidates,
+                    "identitySelection": "exact_doi_identity" if aliases else "unique_batch_candidate",
+                },
+            }
+        )
+        for entry_index, raw_reference in enumerate(raw_references):
+            ref_entries.append(
+                {
+                    "source_input_index": input_index,
+                    "source_doi": doi,
+                    "entry_index": entry_index,
+                    "raw_response_receipt_id": selected_receipt.get("receipt_id"),
+                    "reference": raw_reference,
+                }
+            )
+    return {"provider": "openalex", "rows": rows, "records": records, "reference_entries": ref_entries, "receipts": receipts}
+
+
 def derive_graph_and_ledgers(derived: dict[str, Any], dois: list[str]) -> dict[str, Any]:
     provider = derived["provider"]
     rows = derived["rows"]
@@ -1799,6 +2657,9 @@ def derive_graph_and_ledgers(derived: dict[str, Any], dois: list[str]) -> dict[s
                     if provider == "semantic-scholar":
                         target_identifier = raw.get("paperId") if isinstance(raw, dict) else None
                         target_kind = "s2_paper_id"
+                    elif provider == "openalex":
+                        target_identifier = normalize_openalex_work_id(raw.get("id") if isinstance(raw, dict) else raw)
+                        target_kind = "openalex_work_id"
                     else:
                         target_identifier = normalize_doi(raw.get("DOI")) if isinstance(raw, dict) else None
                         target_kind = "doi"
@@ -1946,6 +2807,11 @@ def categories_for(provider: str, result: dict[str, Any]) -> dict[str, list[dict
         categories["references-without-doi-or-unstructured"] = [
             item for item in result["drops"] if item.get("drop_reason") == "missing_or_unusable_target_identifier"
         ]
+    if provider == "openalex":
+        categories["references-with-work-id"] = list(result["usable_identifiers"])
+        categories["references-without-work-id"] = [
+            item for item in result["drops"] if item.get("drop_reason") == "missing_or_unusable_target_identifier"
+        ]
     return categories
 
 
@@ -2005,6 +2871,10 @@ def write_derived(provider: str, derived: dict[str, Any], result: dict[str, Any]
         "reference_completeness_reason",
         "had_requeue",
     ]
+    # Preserve the already-sealed S2/Crossref CSV byte schema. OpenAlex has a
+    # provider-specific Work identifier, so only its new lane gets this column.
+    if provider == "openalex":
+        csv_fields.insert(csv_fields.index("reference_count_reported"), "openalex_id")
     write_csv(directory / "per-doi-status.csv", rows, csv_fields)
     write_jsonl(directory / "provider-records.jsonl", derived["records"])
     records_by_doi = {record.get("doi"): record for record in derived["records"] if isinstance(record.get("doi"), str)}
@@ -2034,7 +2904,20 @@ def write_derived(provider: str, derived: dict[str, Any], result: dict[str, Any]
     write_jsonl(directory / "usable-target-identifiers.jsonl", result["usable_identifiers"])
     write_json(directory / "identity-collisions.json", result["identity_collisions"])
     write_json(directory / "summary.json", result["summary"])
-    graph_records = list(derived["records"])
+    graph_records = [dict(record) for record in derived["records"]]
+    # The browser graph adapter maps provider IDs, while OpenAlex returns
+    # referenced_works as canonical Work URLs. Keep the lossless provider
+    # record unchanged above, but normalize only this adapter input to the
+    # same W… identity representation used by its providerId map.
+    if provider == "openalex":
+        for record in graph_records:
+            raw_references = record.get("outboundReferences")
+            if not isinstance(raw_references, list):
+                continue
+            record["outboundReferences"] = [
+                normalize_openalex_work_id(item.get("id") if isinstance(item, dict) else item) or item
+                for item in raw_references
+            ]
     graph_records.extend(
         {
             "doi": row["doi"],
@@ -2095,6 +2978,11 @@ def provider_manifest(provider: str, result: dict[str, Any], derived: dict[str, 
         if isinstance(receipt.get("response_body"), dict)
     )
     metadata = read_json(EVIDENCE_ROOT / provider / "checkpoint-state.json").get("provider_details", {})
+    capture_mode = (
+        "requests response.content with Accept-Encoding: identity"
+        if provider == "openalex"
+        else "httpx response.content with Accept-Encoding: identity"
+    )
     return {
         "schema_version": 1,
         "provider": provider,
@@ -2120,7 +3008,7 @@ def provider_manifest(provider: str, result: dict[str, Any], derived: dict[str, 
         "artifact_contract": {
             "raw_response_bodies_retained": True,
             "raw_request_payloads_retained": True,
-            "raw_response_capture_mode": "httpx response.content with Accept-Encoding: identity",
+            "raw_response_capture_mode": capture_mode,
             "private_tmp_is_not_a_canonical_locator": True,
         },
     }
@@ -2130,16 +3018,16 @@ def write_audit_guide() -> None:
     path = EVIDENCE_ROOT / "AUDIT_GUIDE_zh-TW.md"
     text = """# Full provider rerun 稽核指南
 
-這個資料夾保存同一組固定 804 DOI 的 `Semantic Scholar` 與 `Crossref` 完整 provider run。canonical input 是 `input/input-manifest.json`；其中的 DOI 順序、數量與 SHA256 必須等於 `data/induced-citation-network/input/doi_set.txt`。
+這個資料夾保存同一組固定 804 DOI 的 `Semantic Scholar`、`Crossref` 與 `OpenAlex` 完整 provider run。canonical input 是 `input/input-manifest.json`；其中的 DOI 順序、數量與 SHA256 必須等於 `data/induced-citation-network/input/doi_set.txt`。
 
 ## 請分開讀四個層次
 
 1. **Request completion**：每個 provider 的 `request-attempt-receipts.jsonl` 是逐次 HTTP attempt 的收據。每筆 `response_body.artifact_path` 都指到該次的 lossless gzip body；`guard-events.jsonl` 只是不含 secret 的額外 telemetry。
 2. **DOI resolution**：`normalized/per-doi-status.jsonl` 和 `.csv` 各有 804 個最後列。`resolved`、`not_found`、`identity_collision`、`authorization_blocked` 與 `terminal_failure` 是互斥的 DOI lookup 結果；不要把 `not_found` 當成移除 node。
-3. **Reference completeness**：`reference_transport_complete` 與 `reference_completeness_classification` 是兩個不同欄位。前者證明 request/pagination 已得到可判讀的 provider 結果；後者描述 reference 資料是否完整。`available` / `empty` 表示 page exhaustion 與 provider count 可對上；`partial`、`missing`、`unavailable` 會保留原因和 raw locator。`Semantic Scholar` 若回傳有效的 `data: null`，會標成 transport complete 但 `unavailable`，不會偽裝成空 reference。不能把 batch 的 nested `references` 當完整資料。
+3. **Reference completeness**：`reference_transport_complete` 與 `reference_completeness_classification` 是兩個不同欄位。前者證明 request/pagination 已得到可判讀的 provider 結果；後者描述 reference 資料是否完整。`available` / `empty` 表示 provider-reported count 與 captured entries 可對上；`partial`、`missing`、`unavailable` 會保留原因和 raw locator。`Semantic Scholar` 使用專用 relation endpoint，逐頁直到 exhaustion；不能把 batch 的 nested `references` 當完整資料。`OpenAlex` 使用 Work record 的 `referenced_works` 與 `referenced_works_count`，若 count 不相符、field 缺失或 target Work ID 不可用，就會誠實標記為 `partial` 或 `missing`。`Crossref` 的 reference metadata 若缺欄位，表示 metadata limitation，不會被偽裝成空 reference。
 4. **Induced-edge result**：`normalized/nodes.jsonl`、`edges.jsonl`、`reference-entries.jsonl`、`dropped-references.jsonl`、`usable-target-identifiers.jsonl` 保持 closed-set 限制。`identity-resolution-ledger.jsonl` 對每個 DOI 保存 provider identity、alias、external IDs 與 metadata receipt；`identity-aliases.jsonl` 只記錄有 provider redirect proof 的 alias。edge 的兩端都必須屬於 canonical 804 DOI；外部、無法用的、duplicate 和 self-loop reference 都在 ledger 中，不可被靜默丟棄。
 
-`Crossref` 的 `reference[].DOI` 只用來產生其自己的 outbound internal edge。`is-referenced-by-count` 與 OpenURL cited-by count 沒有被當成 incoming citation edge。
+`Crossref` 的 `reference[].DOI`、`Semantic Scholar` 的 outbound relation，以及 `OpenAlex` 的 `referenced_works`，各自只用來產生自己的 outbound internal edge。`is-referenced-by-count`、OpenAlex cited-by count 與 OpenURL cited-by count 都沒有被當成 incoming citation edge。
 
 ## 離線驗證
 
@@ -2158,16 +3046,18 @@ node --test test/induced-network.test.cjs test/induced-adapters.test.cjs
 - `manifest.json` 與 `run-info.json`：整體 scope、canonical input、明確設定的 Crossref `mailto` 與 provider manifest locator
 - `semantic-scholar/`：S2 raw request/response、attempt receipt、checkpoint、normalized/replay 輸出
 - `crossref/`：Crossref raw request/response、attempt receipt、checkpoint、normalized/replay 輸出
+- `openalex/`：OpenAlex `/works` batch、必要的 exact DOI identity request、raw request/response、attempt receipt、checkpoint、normalized/replay 輸出
 - `file-inventory.jsonl`：artifact path、provider、role、bytes、SHA256、record count
 - `root-checksums.sha256`：所有內容 artifact 的 checksum；它本身與 inventory 是 self-referential manifest exception，例外在檔案開頭明記
 - `validation-report.json` 和 `audit/`：controller 與獨立 readback 的結論
-- `audit/normalization-rebaseline.json`：若存在，記錄 network-free normalized output rebaseline 的原因、前後 hash 與零 live API call 證據
+- `audit/normalization-rebaseline.json` 與 `audit/openalex-project-graph-rebaseline.json`：若存在，分別記錄既有 Crossref closed-set 修正與 OpenAlex Work URL adapter 修正的 network-free normalized output rebaseline、前後 hash 與零 live API call 證據
 - `audit/independent-readback.md`：獨立 reviewer 的 no-live final verdict、範圍與 exact locator
+- `.capture-incidents/openalex-concurrent-process-overlap/`：若存在，保留已排除於 canonical graph 的 concurrent-process capture 及其 relocation/checksum incident manifest
 """
     write_atomic_bytes(path, text.encode("utf-8"))
 
 
-def root_run_info() -> None:
+def root_run_info(providers: list[str] | None = None) -> None:
     EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
     dois = load_canonical_input()
     input_dir = EVIDENCE_ROOT / "input"
@@ -2175,6 +3065,8 @@ def root_run_info() -> None:
     write_jsonl(input_dir / "ordered-dois.jsonl", [{"input_index": i, "doi": doi} for i, doi in enumerate(dois, start=1)])
     run_path = EVIDENCE_ROOT / "run-info.json"
     existing = read_json(run_path) if run_path.exists() else {}
+    captured = [provider for provider in PROVIDER_LANES if (EVIDENCE_ROOT / provider / "checkpoint-state.json").exists()]
+    provider_lanes = providers if providers is not None else (captured or existing.get("provider_lanes") or ["semantic-scholar", "crossref"])
     if not existing:
         existing = {
             "schema_version": 1,
@@ -2189,10 +3081,12 @@ def root_run_info() -> None:
                 "node_universe_expansion_allowed": False,
             },
             "crossref": {"effective_mailto": CROSSREF_EFFECTIVE_MAILTO},
-            "provider_lanes": ["semantic-scholar", "crossref"],
-            "openalex_called": False,
+            "provider_lanes": provider_lanes,
+            "openalex_called": "openalex" in captured,
             "private_tmp_canonical_locator": False,
         }
+    existing["provider_lanes"] = provider_lanes
+    existing["openalex_called"] = "openalex" in captured
     existing["updated_at"] = utc_now()
     write_json(run_path, existing)
 
@@ -2208,7 +3102,14 @@ def hash_directory(directory: Path) -> dict[str, str]:
 
 
 def rebuild_provider(provider: str, dois: list[str], *, rebaseline_normalized: bool = False) -> dict[str, Any]:
-    derived = s2_derived(dois) if provider == "semantic-scholar" else crossref_derived(dois)
+    if provider == "semantic-scholar":
+        derived = s2_derived(dois)
+    elif provider == "crossref":
+        derived = crossref_derived(dois)
+    elif provider == "openalex":
+        derived = openalex_derived(dois)
+    else:
+        raise RunError(f"unknown provider for rebuild: {provider}")
     result = derive_graph_and_ledgers(derived, dois)
     normalized = EVIDENCE_ROOT / provider / "normalized"
     replay_dir = EVIDENCE_ROOT / provider / "replay"
@@ -2224,7 +3125,12 @@ def rebuild_provider(provider: str, dois: list[str], *, rebaseline_normalized: b
         normalized_hashes = write_derived(provider, derived, result, normalized, dois)
     # Deliberately derive again from the captured raw bodies.  No state,
     # network, or provider client is consulted by this second construction.
-    replay_derived = s2_derived(dois) if provider == "semantic-scholar" else crossref_derived(dois)
+    if provider == "semantic-scholar":
+        replay_derived = s2_derived(dois)
+    elif provider == "crossref":
+        replay_derived = crossref_derived(dois)
+    else:
+        replay_derived = openalex_derived(dois)
     replay_result = derive_graph_and_ledgers(replay_derived, dois)
     replay_hashes = write_derived(provider, replay_derived, replay_result, replay_dir, dois)
     comparison = compare_derivations(provider, normalized_hashes, replay_hashes)
@@ -2299,13 +3205,30 @@ def generate_integrity_files() -> None:
     write_atomic_bytes(checksums_path, "".join(checksum_lines).encode("utf-8"))
 
 
-def secret_scan(*, excluded_paths: set[str] | None = None) -> dict[str, Any]:
+def secret_scan(
+    *,
+    scan_root: Path = EVIDENCE_ROOT,
+    excluded_paths: set[str] | None = None,
+) -> dict[str, Any]:
+    """Scan a durable evidence collection without exposing any secret value.
+
+    ``excluded_paths`` are relative to ``scan_root``.  The final seal uses the
+    parent evidence collection so the hidden, recoverably archived pre-final
+    material is held to the same no-secret standard as the canonical package.
+    """
     values: list[bytes] = []
     try:
         append_sys_path(S2_SCRIPTS)
         from s2_env import load_s2_api_key  # type: ignore
 
         values.append(load_s2_api_key(ENV_PATH, environ={}).encode("utf-8"))
+    except Exception:
+        pass
+    try:
+        append_sys_path(OPENALEX_SCRIPTS)
+        from openalex_env import load_openalex_api_key  # type: ignore
+
+        values.append(load_openalex_api_key(ENV_PATH, environ={}).encode("utf-8"))
     except Exception:
         pass
     try:
@@ -2322,11 +3245,13 @@ def secret_scan(*, excluded_paths: set[str] | None = None) -> dict[str, Any]:
     ]
     hits: list[dict[str, Any]] = []
     checked = 0
+    resolved_scan_root = scan_root.resolve()
     exclusions = excluded_paths or set()
-    for path in sorted(EVIDENCE_ROOT.rglob("*")):
+    for path in sorted(scan_root.rglob("*")):
         if not path.is_file() or path.name.endswith(".tmp"):
             continue
-        if relpath(path) in exclusions:
+        relative_path = path.resolve().relative_to(resolved_scan_root).as_posix()
+        if relative_path in exclusions:
             continue
         data = path.read_bytes()
         candidates = [data]
@@ -2334,14 +3259,15 @@ def secret_scan(*, excluded_paths: set[str] | None = None) -> dict[str, Any]:
             try:
                 candidates.append(gzip.decompress(data))
             except OSError:
-                hits.append({"path": relpath(path), "kind": "invalid_gzip"})
+                hits.append({"path": relative_path, "kind": "invalid_gzip"})
                 continue
         checked += 1
         if any(value and value in candidate for value in values for candidate in candidates):
-            hits.append({"path": relpath(path), "kind": "secret_value"})
+            hits.append({"path": relative_path, "kind": "secret_value"})
         if any(pattern.search(candidate) for pattern in forbidden_header_patterns for candidate in candidates):
-            hits.append({"path": relpath(path), "kind": "auth_header_literal"})
+            hits.append({"path": relative_path, "kind": "auth_header_literal"})
     return {
+        "scan_root": scan_root.resolve().relative_to(REPO_ROOT.resolve()).as_posix(),
         "checked_file_count": checked,
         "secret_value_count": len(values),
         "excluded_paths": sorted(exclusions),
@@ -2365,10 +3291,11 @@ def provider_acceptance(provider: str, result: dict[str, Any], comparison: dict[
         if row.get("terminal_lookup_status") == "resolved"
         and row.get("reference_transport_complete") is not True
     )
-    # S2's dedicated relation endpoint must be transport-complete for every
-    # resolved paper. Crossref may honestly omit a reference field, so that is
-    # retained as provider metadata incompleteness rather than an API failure.
-    reference_gate = resolved_reference_transport_failures == 0 if provider == "semantic-scholar" else True
+    # S2's dedicated relation endpoint and OpenAlex's selected Work record
+    # must be transport-complete for every resolved DOI. Crossref may honestly
+    # omit a reference field, so that remains metadata incompleteness rather
+    # than an API failure.
+    reference_gate = resolved_reference_transport_failures == 0 if provider in {"semantic-scholar", "openalex"} else True
     checks = {
         "exactly_804_final_rows": len(rows) == EXPECTED_INPUT_COUNT,
         "no_terminal_lookup_failure_or_collision": lookup_failures == 0,
@@ -2393,7 +3320,7 @@ def provider_acceptance(provider: str, result: dict[str, Any], comparison: dict[
 
 
 def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bool = False) -> None:
-    root_run_info()
+    root_run_info(providers)
     outputs = [
         rebuild_provider(provider, dois, rebaseline_normalized=rebaseline_normalized)
         for provider in providers
@@ -2401,10 +3328,10 @@ def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bo
     provider_gates = [provider_acceptance(output["provider"], output["result"], output["comparison"]) for output in outputs]
     for gate in provider_gates:
         write_json(EVIDENCE_ROOT / gate["provider"] / "acceptance.json", gate)
-    full_package = providers == ["semantic-scholar", "crossref"]
+    full_package = providers == list(PROVIDER_LANES)
     acceptance = {
         "schema_version": 1,
-        "required_providers": ["semantic-scholar", "crossref"],
+        "required_providers": list(PROVIDER_LANES),
         "final_package": full_package,
         "passed": False,
         "provider_gates": provider_gates,
@@ -2414,7 +3341,27 @@ def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bo
     }
     write_json(EVIDENCE_ROOT / "acceptance.json", acceptance)
     write_json(EVIDENCE_ROOT / "replay-comparison.json", {"providers": [output["comparison"] for output in outputs]})
-    if rebaseline_normalized:
+    if rebaseline_normalized and providers == ["openalex"]:
+        write_json(
+            EVIDENCE_ROOT / "audit" / "openalex-project-graph-rebaseline.json",
+            {
+                "schema_version": 1,
+                "performed_at": utc_now(),
+                "mode": "network-free normalized-output rebaseline",
+                "live_api_calls": 0,
+                "reason": "offline audit found the project graph adapter received OpenAlex referenced_works URLs while its provider-id map uses normalized Work IDs; the lossless provider records and raw-body-derived edge ledger are unchanged, and only the adapter replay representation is normalized",
+                "providers": [
+                    {
+                        "provider": output["provider"],
+                        "previous_normalized_hashes": output["normalization_rebaseline"]["previous_hashes"],
+                        "replacement_normalized_hashes": output["normalization_rebaseline"]["replacement_hashes"],
+                        "offline_replay_byte_for_byte_match": output["comparison"]["byte_for_byte_match"],
+                    }
+                    for output in outputs
+                ],
+            },
+        )
+    elif rebaseline_normalized:
         write_json(
             EVIDENCE_ROOT / "audit" / "normalization-rebaseline.json",
             {
@@ -2435,6 +3382,14 @@ def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bo
             },
         )
     write_audit_guide()
+    normalization_rebaselines = [
+        locator
+        for locator in (
+            "audit/normalization-rebaseline.json",
+            "audit/openalex-project-graph-rebaseline.json",
+        )
+        if (EVIDENCE_ROOT / locator).exists()
+    ]
     write_json(
         EVIDENCE_ROOT / "manifest.json",
         {
@@ -2449,6 +3404,7 @@ def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bo
                 "node_universe_expansion_allowed": False,
             },
             "crossref": {"effective_mailto": CROSSREF_EFFECTIVE_MAILTO},
+            "provider_lanes": providers,
             "provider_run_manifests": [f"{provider}/run-manifest.json" for provider in providers],
             "offline_replay_comparison": "replay-comparison.json",
             "acceptance": "acceptance.json",
@@ -2456,17 +3412,27 @@ def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bo
             "normalization_rebaseline": "audit/normalization-rebaseline.json"
             if (EVIDENCE_ROOT / "audit" / "normalization-rebaseline.json").exists()
             else None,
+            "normalization_rebaselines": normalization_rebaselines,
             "inventory": "file-inventory.jsonl",
             "root_checksums": "root-checksums.sha256",
-            "openalex_called": False,
+            "capture_incidents": [
+                f"{OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT}/incident-manifest.json"
+            ]
+            if (EVIDENCE_ROOT / OPENALEX_OVERLAP_INCIDENT_RELATIVE_ROOT / "incident-manifest.json").exists()
+            else [],
+            "openalex_called": "openalex" in providers,
             "private_tmp_is_not_a_canonical_locator": True,
         },
     )
-    # Scan all durable content after the human guide, manifest, and provisional
-    # acceptance exist. The scan result itself is the only excluded file: a
-    # result cannot recursively scan its own bytes. Inventory/checksum files
-    # are regenerated after this pass and contain only paths/digests.
-    scan = secret_scan(excluded_paths={"secret-scan.json"})
+    # Scan the complete tracked evidence collection after the human guide,
+    # manifest, and provisional acceptance exist.  This includes the hidden,
+    # recoverably archived pre-final results.  The result itself is the only
+    # excluded file: it cannot recursively scan its own bytes. Inventory and
+    # checksum files are regenerated after this pass and contain only
+    # paths/digests.
+    evidence_collection_root = EVIDENCE_ROOT.parent
+    secret_scan_exclusion = {f"{EVIDENCE_ROOT.name}/secret-scan.json"}
+    scan = secret_scan(scan_root=evidence_collection_root, excluded_paths=secret_scan_exclusion)
     acceptance["secret_scan_zero_hits"] = scan["hit_count"] == 0
     acceptance["passed"] = full_package and all(gate["passed"] for gate in provider_gates) and acceptance["secret_scan_zero_hits"]
     acceptance["seal_state"] = "secret_scan_complete"
@@ -2488,7 +3454,7 @@ def finalize(dois: list[str], providers: list[str], *, rebaseline_normalized: bo
         "acceptance": acceptance,
     }
     write_json(EVIDENCE_ROOT / "run-summary.json", summary)
-    final_scan = secret_scan(excluded_paths={"secret-scan.json"})
+    final_scan = secret_scan(scan_root=evidence_collection_root, excluded_paths=secret_scan_exclusion)
     if final_scan["hit_count"] != scan["hit_count"]:
         raise RunError("secret scan changed after acceptance sealing")
     write_json(EVIDENCE_ROOT / "secret-scan.json", final_scan)
@@ -2501,15 +3467,19 @@ def preflight() -> dict[str, Any]:
     dois = load_canonical_input()
     append_sys_path(S2_SCRIPTS)
     append_sys_path(CROSSREF_SCRIPTS)
+    append_sys_path(OPENALEX_SCRIPTS)
     from s2_env import load_s2_api_key  # type: ignore
     from crossref_env import load_crossref_config  # type: ignore
+    from openalex_env import load_openalex_api_key  # type: ignore
 
     s2_key = load_s2_api_key(ENV_PATH, environ={})
+    openalex_key = load_openalex_api_key(ENV_PATH, environ={})
     crossref = load_crossref_config(ENV_PATH, environ={"CROSSREF_MAILTO": CROSSREF_EFFECTIVE_MAILTO})
     return {
         "canonical_input_count": len(dois),
         "canonical_input_sha256_matches": sha256_bytes(INPUT_PATH.read_bytes()) == EXPECTED_INPUT_SHA256,
         "s2_key_loaded": bool(s2_key),
+        "openalex_key_loaded": bool(openalex_key),
         "crossref_config_loaded": bool(crossref.mailto),
         "crossref_effective_mailto": CROSSREF_EFFECTIVE_MAILTO,
         "optional_crossref_token_loaded": bool(crossref.api_token),
@@ -2518,29 +3488,38 @@ def preflight() -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=("semantic-scholar", "crossref", "all"), default="all")
+    parser.add_argument("--provider", choices=(*PROVIDER_LANES, "all"), default="all")
     parser.add_argument("--run", action="store_true", help="perform guarded live API work")
     parser.add_argument("--replay", action="store_true", help="perform network-free raw-body replay and finalize artifacts")
     parser.add_argument("--rebaseline-normalized", action="store_true", help="replace normalized output only during an explicitly recorded network-free rebaseline")
     parser.add_argument("--preflight", action="store_true", help="verify input and credentials without a network call")
+    parser.add_argument("--archive-openalex-overlap-incident", action="store_true", help="recoverably archive a known non-canonical concurrent-process OpenAlex capture before clean recapture")
     args = parser.parse_args()
-    if not any((args.run, args.replay, args.preflight)):
-        parser.error("choose at least one of --preflight, --run, or --replay")
+    if not any((args.run, args.replay, args.preflight, args.archive_openalex_overlap_incident)):
+        parser.error("choose at least one of --preflight, --run, --replay, or --archive-openalex-overlap-incident")
     if args.rebaseline_normalized and (not args.replay or args.run):
         parser.error("--rebaseline-normalized requires --replay and cannot accompany --run")
+    if args.archive_openalex_overlap_incident and any((args.run, args.replay, args.preflight, args.rebaseline_normalized)):
+        parser.error("--archive-openalex-overlap-incident is a standalone recovery action")
     try:
         dois = load_canonical_input()
+        if args.archive_openalex_overlap_incident:
+            archive_openalex_overlap_incident()
+            print("openalex_overlap_incident=archived")
+            return 0
         if args.preflight:
             print(json.dumps(preflight(), sort_keys=True))
-        selected = ["semantic-scholar", "crossref"] if args.provider == "all" else [args.provider]
+        selected = list(PROVIDER_LANES) if args.provider == "all" else [args.provider]
         if args.run:
             root_run_info()
             for provider in selected:
                 try:
                     if provider == "semantic-scholar":
                         asyncio.run(run_s2(dois))
-                    else:
+                    elif provider == "crossref":
                         run_crossref(dois)
+                    else:
+                        run_openalex(dois)
                 finally:
                     # api_guard's active runtime is process-global.  Clearing
                     # it here guarantees that a subsequent provider gets its

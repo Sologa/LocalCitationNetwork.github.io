@@ -1,0 +1,839 @@
+{
+  "canonical_final_provider_root": "openalex/",
+  "descriptor_relocations": [
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-identity-0237/attempt-0001.json.gz",
+        "stored_file_byte_count": 308,
+        "stored_file_sha256": "243547056235627ca953d2675500a787352625abb2d6affbbe9332ef96e0562d",
+        "uncompressed_body_byte_count": 450,
+        "uncompressed_body_sha256": "dd2b6c49f3c92aee6c19779431a23f7cdbf78b906bfeb1af496904687a0c8a8e"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-identity-0237/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0237/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-identity-0322/attempt-0001.json.gz",
+        "stored_file_byte_count": 322,
+        "stored_file_sha256": "c738760b85dc85b1a4533092bcd4dc877af1af6048803f268986b451cbd3a152",
+        "uncompressed_body_byte_count": 476,
+        "uncompressed_body_sha256": "b90ba2d1f4af3d68424a5bc55fbe8a5ccf04754b86b72b27469210bd080b9641"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-identity-0322/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0322/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-identity-0586/attempt-0001.json.gz",
+        "stored_file_byte_count": 321,
+        "stored_file_sha256": "8ab15e1eabc58e325327e90811e017913b2695fa79cf5d48a3d2de33abb9e18b",
+        "uncompressed_body_byte_count": 471,
+        "uncompressed_body_sha256": "69900d7f1c00b3096cb893de2482ef2933091e2d5189838266f6dc0a61868937"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-identity-0586/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0586/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-identity-0688/attempt-0001.json.gz",
+        "stored_file_byte_count": 323,
+        "stored_file_sha256": "61c45e53f4ae9f49f8dffe90cd05b13e7d054375d75df10cefb382dba719cff9",
+        "uncompressed_body_byte_count": 475,
+        "uncompressed_body_sha256": "a160a1e0de66d75277a19d071c9d8fb32091d6a3e5ebcdde962bd18106d4e4fc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-identity-0688/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0688/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0001.json.gz",
+        "stored_file_byte_count": 1226,
+        "stored_file_sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d",
+        "uncompressed_body_byte_count": 3440,
+        "uncompressed_body_sha256": "dec675dc4a5fe492115fbcb56d99fe56fc58ce73ded273e02e1bff7c6d9f5dfc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0002.json.gz",
+        "stored_file_byte_count": 1226,
+        "stored_file_sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d",
+        "uncompressed_body_byte_count": 3440,
+        "uncompressed_body_sha256": "dec675dc4a5fe492115fbcb56d99fe56fc58ce73ded273e02e1bff7c6d9f5dfc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0002.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0002.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0003.json.gz",
+        "stored_file_byte_count": 1226,
+        "stored_file_sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d",
+        "uncompressed_body_byte_count": 3440,
+        "uncompressed_body_sha256": "dec675dc4a5fe492115fbcb56d99fe56fc58ce73ded273e02e1bff7c6d9f5dfc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0003.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0003.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0004.json.gz",
+        "stored_file_byte_count": 1226,
+        "stored_file_sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d",
+        "uncompressed_body_byte_count": 3440,
+        "uncompressed_body_sha256": "dec675dc4a5fe492115fbcb56d99fe56fc58ce73ded273e02e1bff7c6d9f5dfc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0004.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0004.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0005.json.gz",
+        "stored_file_byte_count": 1226,
+        "stored_file_sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d",
+        "uncompressed_body_byte_count": 3440,
+        "uncompressed_body_sha256": "dec675dc4a5fe492115fbcb56d99fe56fc58ce73ded273e02e1bff7c6d9f5dfc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0005.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0005.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0006.json.gz",
+        "stored_file_byte_count": 1226,
+        "stored_file_sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d",
+        "uncompressed_body_byte_count": 3440,
+        "uncompressed_body_sha256": "dec675dc4a5fe492115fbcb56d99fe56fc58ce73ded273e02e1bff7c6d9f5dfc"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0006.json.gz",
+      "receipt_reference_count": 2,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0006.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0001.json.gz",
+        "stored_file_byte_count": 983,
+        "stored_file_sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758",
+        "uncompressed_body_byte_count": 3586,
+        "uncompressed_body_sha256": "67d523e2f782a9d97545cdf3ef458cb06372b442c98a0bd19a17aab2af72cf4a"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0001.json.gz",
+      "receipt_reference_count": 2,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0002.json.gz",
+        "stored_file_byte_count": 983,
+        "stored_file_sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758",
+        "uncompressed_body_byte_count": 3586,
+        "uncompressed_body_sha256": "67d523e2f782a9d97545cdf3ef458cb06372b442c98a0bd19a17aab2af72cf4a"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0002.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0002.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0003.json.gz",
+        "stored_file_byte_count": 983,
+        "stored_file_sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758",
+        "uncompressed_body_byte_count": 3586,
+        "uncompressed_body_sha256": "67d523e2f782a9d97545cdf3ef458cb06372b442c98a0bd19a17aab2af72cf4a"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0003.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0003.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0004.json.gz",
+        "stored_file_byte_count": 983,
+        "stored_file_sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758",
+        "uncompressed_body_byte_count": 3586,
+        "uncompressed_body_sha256": "67d523e2f782a9d97545cdf3ef458cb06372b442c98a0bd19a17aab2af72cf4a"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0004.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0004.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0005.json.gz",
+        "stored_file_byte_count": 983,
+        "stored_file_sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758",
+        "uncompressed_body_byte_count": 3586,
+        "uncompressed_body_sha256": "67d523e2f782a9d97545cdf3ef458cb06372b442c98a0bd19a17aab2af72cf4a"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0005.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0005.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0003/attempt-0001.json.gz",
+        "stored_file_byte_count": 1396,
+        "stored_file_sha256": "9d48bb9e99d9961924153ba0002961a00119aef5a1a1db5ac5ac17c2b1a977c3",
+        "uncompressed_body_byte_count": 3431,
+        "uncompressed_body_sha256": "08b52d29ca991e4dcd6d49c0e6add0ddd65ab3df83b289701bbb74817af2d8f4"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0003/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0003/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0004/attempt-0001.json.gz",
+        "stored_file_byte_count": 1259,
+        "stored_file_sha256": "69b78586a1663d0a8b8bb576f2ab2d37fd88d3f1c67e3f94df4b02abb2e0f6ea",
+        "uncompressed_body_byte_count": 3753,
+        "uncompressed_body_sha256": "c406d18feab784cb0d864cc8342779059f08ea6ad61b572eb9f3386cd9fac322"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0004/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0004/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0005/attempt-0001.json.gz",
+        "stored_file_byte_count": 1290,
+        "stored_file_sha256": "5394eb6d35cc76a84a941dbc2f1b2d9d2df1389200ed4964c0ba144a2ad8b13d",
+        "uncompressed_body_byte_count": 3368,
+        "uncompressed_body_sha256": "14f653b609ba503c18b7328001987d106d9e9cd13fde4930c45c9afc15b6513b"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0005/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0005/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0006-split-01/attempt-0001.json.gz",
+        "stored_file_byte_count": 913,
+        "stored_file_sha256": "7c7a04bff305a5a5129b1707ed7a825c8e42620cf7c8c3da1beea498ec2bb230",
+        "uncompressed_body_byte_count": 2080,
+        "uncompressed_body_sha256": "983cb1607ff94c9e53c60b5be1334daa9e0e2125180f01a2236fa6eb806c364f"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0006-split-01/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0006-split-01/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0006-split-02/attempt-0001.json.gz",
+        "stored_file_byte_count": 893,
+        "stored_file_sha256": "580cc537f1394f17a3f551a606004b060425c87c541dd3ea428c7449209218d3",
+        "uncompressed_body_byte_count": 2137,
+        "uncompressed_body_sha256": "7f14eed4560113fbe54fe99f2184e0838da0285eab1793e5378aaa802ace9afd"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0006-split-02/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0006-split-02/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0006/attempt-0001.json.gz",
+        "stored_file_byte_count": 1496,
+        "stored_file_sha256": "c4584a5f3d584a5f1c48e2f3dd4787c664668f77c61a4a8342156cb492488683",
+        "uncompressed_body_byte_count": 3792,
+        "uncompressed_body_sha256": "e882fe07a5cc834eae82b9fde95723911f4a2be9e84e1ab03dd34a7c25a7a098"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0006/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0006/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0007-split-01/attempt-0001.json.gz",
+        "stored_file_byte_count": 852,
+        "stored_file_sha256": "25fb21923a3219de3df876f2d5bde8780cd996ad4e25e7763902e71d851be2f1",
+        "uncompressed_body_byte_count": 1986,
+        "uncompressed_body_sha256": "d3d0c83528b18855017f6efd3e125fdcb1381642c74d1a1202a6b07dc9e4fea2"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0007-split-01/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0007-split-01/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0007-split-02/attempt-0001.json.gz",
+        "stored_file_byte_count": 814,
+        "stored_file_sha256": "6acf8b49de45f441322ad7c2113918c99abe05059787f4a182d837dbe550cb45",
+        "uncompressed_body_byte_count": 2126,
+        "uncompressed_body_sha256": "92e708f9399b5e93c4f29040a0ca23c4b54d03af77a9f3eef15a58042894ac73"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0007-split-02/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0007-split-02/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0007/attempt-0001.json.gz",
+        "stored_file_byte_count": 1357,
+        "stored_file_sha256": "fe2449a3d672c18fa8ac32ee8aec2d66127756dd4845bf1e4ce804a13ab46b18",
+        "uncompressed_body_byte_count": 3687,
+        "uncompressed_body_sha256": "6832daca747dad9040b99947ab83e1f2a19ab851eea61ca30c612cc0142d5271"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0007/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0007/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0008/attempt-0001.json.gz",
+        "stored_file_byte_count": 1185,
+        "stored_file_sha256": "0b4fa2b272d2935efc421d5af3260184179089b3a831bc353c7565f1bd374f2e",
+        "uncompressed_body_byte_count": 3640,
+        "uncompressed_body_sha256": "f00ae5b74ffe5629e862bbd901584530bf4319c88285a904193257ef4da17e7c"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0008/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0008/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/requests/openalex-work-batch-0009/attempt-0001.json.gz",
+        "stored_file_byte_count": 339,
+        "stored_file_sha256": "8836a9c91ec859b1f166e03ce056ceae659b1852671c19cba4abfa13a6f66d94",
+        "uncompressed_body_byte_count": 524,
+        "uncompressed_body_sha256": "506b49b868860b0772078f27a7f4aee03ff422796aa9679078655e3ca90d2b3b"
+      },
+      "original_artifact_path": "openalex/raw/requests/openalex-work-batch-0009/attempt-0001.json.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0009/attempt-0001.json.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-identity-0237/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 1182,
+        "stored_file_sha256": "c1009d2e9a251517ed903711ba76072d6c6508a0980e492b937f5d0047a6d668",
+        "uncompressed_body_byte_count": 5810,
+        "uncompressed_body_sha256": "9094487e1487e824fa48444b816be0e71e3be2461540a73c809d654a966de64e"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-identity-0237/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0237/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-identity-0322/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 1197,
+        "stored_file_sha256": "b78c3a95340c210e2cc4b36269ebc3d49e87527f48c5ab8d3cb9b80cdddb2fe7",
+        "uncompressed_body_byte_count": 5810,
+        "uncompressed_body_sha256": "e313822569e052889a425b5566fa2e623a456f5d7e65530102127572fc6d1ecb"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-identity-0322/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0322/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-identity-0586/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 1316,
+        "stored_file_sha256": "08467687c2f6566ef003d2575d366bb2920dde1409bf9c9d87dfd23d7eef449f",
+        "uncompressed_body_byte_count": 5466,
+        "uncompressed_body_sha256": "33b6b90d14880f63f5c094ce0fd3bc9e8e2e1fae1087abd4ba97c8f382161e41"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-identity-0586/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0586/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-identity-0688/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 638,
+        "stored_file_sha256": "abf523fc62899937e41d626357b3057d1e773b25cea7eaa34745f41d88a98a91",
+        "uncompressed_body_byte_count": 1325,
+        "uncompressed_body_sha256": "14be13e7476769c92018d90734cd34def29dc4b5102138de50af6b6cbb188c1d"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-identity-0688/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0688/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0001/attempt-0006.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 41407,
+        "stored_file_sha256": "7cc1647147c024c9f60cd5cb941d282a6a5a16a8123e243f85f37269bf79aaaf",
+        "uncompressed_body_byte_count": 373344,
+        "uncompressed_body_sha256": "81b506dc2634ec70a18f4c6bea3138892dfc3b1c5fcba00fcad691027b683415"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0001/attempt-0006.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0001/attempt-0006.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0002/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 27782,
+        "stored_file_sha256": "e89e63a9d4b012e215784c70b142043108d5da95885405aadb2c942a149338e2",
+        "uncompressed_body_byte_count": 268415,
+        "uncompressed_body_sha256": "b247f0389723bb45c088d97bf569e55a86e7ae6efcc509302dcba3a99e414af2"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0002/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0002/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0003/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 72190,
+        "stored_file_sha256": "0d1282e4064499787d5dc5f05435761f63eca5ad09e8eb2339a63b2eadccab90",
+        "uncompressed_body_byte_count": 619687,
+        "uncompressed_body_sha256": "dff0580ff03b2b0200e0370f6b35cb929d7ad96e27879ce57a5830b42f8615ad"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0003/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0003/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0004/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 79731,
+        "stored_file_sha256": "5f05492813622105fc67de737405481e60edaa1095db150bb06ad62bdf9976c8",
+        "uncompressed_body_byte_count": 673334,
+        "uncompressed_body_sha256": "8a160cef0c3d24552c4ec9531360e1a225f9baf6aa205e77440606693e32125f"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0004/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0004/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0005/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 87256,
+        "stored_file_sha256": "49d977bd0af22837b966e1bfe15c0c3af81187380db8c4125d40ac06f5717f7f",
+        "uncompressed_body_byte_count": 714440,
+        "uncompressed_body_sha256": "ed50e04749afc1ff32a5515c089aefe82e47650285da4339ffd2e967c7cb673e"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0005/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0005/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0006-split-01/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 43935,
+        "stored_file_sha256": "ab167fa6ae6d03453a68cc7f3b7f7bbaa80bf588402b9c551104cfeac6581222",
+        "uncompressed_body_byte_count": 370030,
+        "uncompressed_body_sha256": "162cb4f0ef78d6e7b80405906fa3a92116b8462d5608750894a44398785fc2b6"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0006-split-01/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0006-split-01/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0006-split-02/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 45800,
+        "stored_file_sha256": "f35447d8cd850b01ffb4612f9b78111ed66ba5381b011f11b59ad8297bed70f9",
+        "uncompressed_body_byte_count": 391282,
+        "uncompressed_body_sha256": "0eab3c7060636d1573deb337403a5f4df07e3065e00b6f30497fb1fbe956626c"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0006-split-02/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0006-split-02/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0006/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 90122,
+        "stored_file_sha256": "aa34ee892146710e04eb1595e3590b9bcbaaeae91550c4947c729c47019389e7",
+        "uncompressed_body_byte_count": 755311,
+        "uncompressed_body_sha256": "fa6c6b450a5593c25c120d87d8539e728530d6542fcd92ae4ccf24d2ce9c6fa3"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0006/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0006/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0007-split-01/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 69014,
+        "stored_file_sha256": "23d32cac740b258b5c0b35a515a2ac146fba0a5dfc9d0fab3321cd7e433a5910",
+        "uncompressed_body_byte_count": 658486,
+        "uncompressed_body_sha256": "464909d462bccfc6fa84c5bb0e16b224df273497a44539fbc16c3f671d0e5a84"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0007-split-01/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0007-split-01/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0007-split-02/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 61351,
+        "stored_file_sha256": "c0edd90e148d11477126c7de4ee008f2113fc95db5bbe3635dfcc523e97eeb9d",
+        "uncompressed_body_byte_count": 486308,
+        "uncompressed_body_sha256": "043c324c7cd6fe8ddc2e8c6a9d8b97ff6f3568acc1e0d5d39b75bd70c771df3e"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0007-split-02/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0007-split-02/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0007/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 130327,
+        "stored_file_sha256": "8d66b7618c7ee6045ac0a1fc9cab230467f40fa8ca58424ec872f41da82a31ed",
+        "uncompressed_body_byte_count": 1142147,
+        "uncompressed_body_sha256": "295509621addd0b5432c1284ccf804ca5f407fe0fecaede36c5f201b08a17fb3"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0007/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0007/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0008/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 77594,
+        "stored_file_sha256": "b58adf9b2432e38a823b1e1a9a1f0804795c713aad44b37827424f13f73b6203",
+        "uncompressed_body_byte_count": 739580,
+        "uncompressed_body_sha256": "07d54f1ea0b2810b03d06ca43d21770646e51867aaee005d29d9b548c115f611"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0008/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0008/attempt-0001.body.gz"
+    },
+    {
+      "descriptor": {
+        "artifact_path": "openalex/raw/responses/openalex-work-batch-0009/attempt-0001.body.gz",
+        "capture_mode": "requests response.content with Accept-Encoding: identity",
+        "stored_file_byte_count": 4525,
+        "stored_file_sha256": "8fd3bb7699cb77f245e79e44d66774d21e57a6adde429a1a764c62305eb0291e",
+        "uncompressed_body_byte_count": 26705,
+        "uncompressed_body_sha256": "534956c7c0f5579045023c5427606cc2bcce99c2b99abe8aa4e9c3a9f2ed9dc3"
+      },
+      "original_artifact_path": "openalex/raw/responses/openalex-work-batch-0009/attempt-0001.body.gz",
+      "receipt_reference_count": 1,
+      "relocated_artifact_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0009/attempt-0001.body.gz"
+    }
+  ],
+  "duplicate_receipt_ids": {
+    "openalex-work-batch-0001:attempt-0006": 2,
+    "openalex-work-batch-0002:attempt-0001": 2
+  },
+  "http_status_counts": {
+    "200": 17,
+    "None": 11
+  },
+  "incident_root": ".capture-incidents/openalex-concurrent-process-overlap",
+  "kind": "openalex-concurrent-process-overlap",
+  "original_artifact_path_prefix": "openalex/",
+  "provider": "openalex",
+  "reason": "controller session loss allowed a sandbox process and the authorized network process to overlap; duplicate logical request and attempt identifiers make this capture non-canonical",
+  "receipt_count": 28,
+  "receipt_file": {
+    "byte_count": 114907,
+    "original_path": "openalex/request-attempt-receipts.jsonl",
+    "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/request-attempt-receipts.jsonl",
+    "sha256": "fe2a17f2b503e6f0df4a5dad28ccf588e49463955948a293c525b033f7ec3e38"
+  },
+  "relocation_rule": "replace original openalex/ prefix with incident_root/; source bytes are unmodified",
+  "resolution": "all attempts and raw artifacts are retained here; a new single-process OpenAlex capture at canonical_final_provider_root is required before finalization",
+  "retained_files": [
+    {
+      "byte_count": 14304,
+      "original_path": "openalex/checkpoint-state.json",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/checkpoint-state.json",
+      "sha256": "9a208b331716a7411a35880a4b19c8d62fbde1947335509513261c11469512cf"
+    },
+    {
+      "byte_count": 7419,
+      "original_path": "openalex/guard-events.jsonl",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/guard-events.jsonl",
+      "sha256": "b1e6f7e0bdace8579519577c2d1c4fc7765196e094d11372c9faffc71bc81da2"
+    },
+    {
+      "byte_count": 308,
+      "original_path": "openalex/raw/requests/openalex-identity-0237/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0237/attempt-0001.json.gz",
+      "sha256": "243547056235627ca953d2675500a787352625abb2d6affbbe9332ef96e0562d"
+    },
+    {
+      "byte_count": 322,
+      "original_path": "openalex/raw/requests/openalex-identity-0322/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0322/attempt-0001.json.gz",
+      "sha256": "c738760b85dc85b1a4533092bcd4dc877af1af6048803f268986b451cbd3a152"
+    },
+    {
+      "byte_count": 321,
+      "original_path": "openalex/raw/requests/openalex-identity-0586/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0586/attempt-0001.json.gz",
+      "sha256": "8ab15e1eabc58e325327e90811e017913b2695fa79cf5d48a3d2de33abb9e18b"
+    },
+    {
+      "byte_count": 323,
+      "original_path": "openalex/raw/requests/openalex-identity-0688/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-identity-0688/attempt-0001.json.gz",
+      "sha256": "61c45e53f4ae9f49f8dffe90cd05b13e7d054375d75df10cefb382dba719cff9"
+    },
+    {
+      "byte_count": 1226,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0001.json.gz",
+      "sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d"
+    },
+    {
+      "byte_count": 1226,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0002.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0002.json.gz",
+      "sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d"
+    },
+    {
+      "byte_count": 1226,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0003.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0003.json.gz",
+      "sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d"
+    },
+    {
+      "byte_count": 1226,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0004.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0004.json.gz",
+      "sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d"
+    },
+    {
+      "byte_count": 1226,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0005.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0005.json.gz",
+      "sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d"
+    },
+    {
+      "byte_count": 1226,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0001/attempt-0006.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0001/attempt-0006.json.gz",
+      "sha256": "73bef6387b333409ef041a2a174ca9d7bfeda1241c70c963e8b1a3eaed6cab4d"
+    },
+    {
+      "byte_count": 983,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0001.json.gz",
+      "sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758"
+    },
+    {
+      "byte_count": 983,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0002.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0002.json.gz",
+      "sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758"
+    },
+    {
+      "byte_count": 983,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0003.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0003.json.gz",
+      "sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758"
+    },
+    {
+      "byte_count": 983,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0004.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0004.json.gz",
+      "sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758"
+    },
+    {
+      "byte_count": 983,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0002/attempt-0005.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0002/attempt-0005.json.gz",
+      "sha256": "178dbe1f122ffcb613994e1fe2b60fc7fc0d9a7836cca970f557adeda7e9c758"
+    },
+    {
+      "byte_count": 1396,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0003/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0003/attempt-0001.json.gz",
+      "sha256": "9d48bb9e99d9961924153ba0002961a00119aef5a1a1db5ac5ac17c2b1a977c3"
+    },
+    {
+      "byte_count": 1259,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0004/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0004/attempt-0001.json.gz",
+      "sha256": "69b78586a1663d0a8b8bb576f2ab2d37fd88d3f1c67e3f94df4b02abb2e0f6ea"
+    },
+    {
+      "byte_count": 1290,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0005/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0005/attempt-0001.json.gz",
+      "sha256": "5394eb6d35cc76a84a941dbc2f1b2d9d2df1389200ed4964c0ba144a2ad8b13d"
+    },
+    {
+      "byte_count": 1496,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0006/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0006/attempt-0001.json.gz",
+      "sha256": "c4584a5f3d584a5f1c48e2f3dd4787c664668f77c61a4a8342156cb492488683"
+    },
+    {
+      "byte_count": 913,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0006-split-01/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0006-split-01/attempt-0001.json.gz",
+      "sha256": "7c7a04bff305a5a5129b1707ed7a825c8e42620cf7c8c3da1beea498ec2bb230"
+    },
+    {
+      "byte_count": 893,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0006-split-02/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0006-split-02/attempt-0001.json.gz",
+      "sha256": "580cc537f1394f17a3f551a606004b060425c87c541dd3ea428c7449209218d3"
+    },
+    {
+      "byte_count": 1357,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0007/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0007/attempt-0001.json.gz",
+      "sha256": "fe2449a3d672c18fa8ac32ee8aec2d66127756dd4845bf1e4ce804a13ab46b18"
+    },
+    {
+      "byte_count": 852,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0007-split-01/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0007-split-01/attempt-0001.json.gz",
+      "sha256": "25fb21923a3219de3df876f2d5bde8780cd996ad4e25e7763902e71d851be2f1"
+    },
+    {
+      "byte_count": 814,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0007-split-02/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0007-split-02/attempt-0001.json.gz",
+      "sha256": "6acf8b49de45f441322ad7c2113918c99abe05059787f4a182d837dbe550cb45"
+    },
+    {
+      "byte_count": 1185,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0008/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0008/attempt-0001.json.gz",
+      "sha256": "0b4fa2b272d2935efc421d5af3260184179089b3a831bc353c7565f1bd374f2e"
+    },
+    {
+      "byte_count": 339,
+      "original_path": "openalex/raw/requests/openalex-work-batch-0009/attempt-0001.json.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/requests/openalex-work-batch-0009/attempt-0001.json.gz",
+      "sha256": "8836a9c91ec859b1f166e03ce056ceae659b1852671c19cba4abfa13a6f66d94"
+    },
+    {
+      "byte_count": 1182,
+      "original_path": "openalex/raw/responses/openalex-identity-0237/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0237/attempt-0001.body.gz",
+      "sha256": "c1009d2e9a251517ed903711ba76072d6c6508a0980e492b937f5d0047a6d668"
+    },
+    {
+      "byte_count": 1197,
+      "original_path": "openalex/raw/responses/openalex-identity-0322/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0322/attempt-0001.body.gz",
+      "sha256": "b78c3a95340c210e2cc4b36269ebc3d49e87527f48c5ab8d3cb9b80cdddb2fe7"
+    },
+    {
+      "byte_count": 1316,
+      "original_path": "openalex/raw/responses/openalex-identity-0586/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0586/attempt-0001.body.gz",
+      "sha256": "08467687c2f6566ef003d2575d366bb2920dde1409bf9c9d87dfd23d7eef449f"
+    },
+    {
+      "byte_count": 638,
+      "original_path": "openalex/raw/responses/openalex-identity-0688/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-identity-0688/attempt-0001.body.gz",
+      "sha256": "abf523fc62899937e41d626357b3057d1e773b25cea7eaa34745f41d88a98a91"
+    },
+    {
+      "byte_count": 41407,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0001/attempt-0006.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0001/attempt-0006.body.gz",
+      "sha256": "7cc1647147c024c9f60cd5cb941d282a6a5a16a8123e243f85f37269bf79aaaf"
+    },
+    {
+      "byte_count": 27782,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0002/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0002/attempt-0001.body.gz",
+      "sha256": "e89e63a9d4b012e215784c70b142043108d5da95885405aadb2c942a149338e2"
+    },
+    {
+      "byte_count": 72190,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0003/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0003/attempt-0001.body.gz",
+      "sha256": "0d1282e4064499787d5dc5f05435761f63eca5ad09e8eb2339a63b2eadccab90"
+    },
+    {
+      "byte_count": 79731,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0004/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0004/attempt-0001.body.gz",
+      "sha256": "5f05492813622105fc67de737405481e60edaa1095db150bb06ad62bdf9976c8"
+    },
+    {
+      "byte_count": 87256,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0005/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0005/attempt-0001.body.gz",
+      "sha256": "49d977bd0af22837b966e1bfe15c0c3af81187380db8c4125d40ac06f5717f7f"
+    },
+    {
+      "byte_count": 90122,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0006/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0006/attempt-0001.body.gz",
+      "sha256": "aa34ee892146710e04eb1595e3590b9bcbaaeae91550c4947c729c47019389e7"
+    },
+    {
+      "byte_count": 43935,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0006-split-01/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0006-split-01/attempt-0001.body.gz",
+      "sha256": "ab167fa6ae6d03453a68cc7f3b7f7bbaa80bf588402b9c551104cfeac6581222"
+    },
+    {
+      "byte_count": 45800,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0006-split-02/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0006-split-02/attempt-0001.body.gz",
+      "sha256": "f35447d8cd850b01ffb4612f9b78111ed66ba5381b011f11b59ad8297bed70f9"
+    },
+    {
+      "byte_count": 130327,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0007/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0007/attempt-0001.body.gz",
+      "sha256": "8d66b7618c7ee6045ac0a1fc9cab230467f40fa8ca58424ec872f41da82a31ed"
+    },
+    {
+      "byte_count": 69014,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0007-split-01/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0007-split-01/attempt-0001.body.gz",
+      "sha256": "23d32cac740b258b5c0b35a515a2ac146fba0a5dfc9d0fab3321cd7e433a5910"
+    },
+    {
+      "byte_count": 61351,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0007-split-02/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0007-split-02/attempt-0001.body.gz",
+      "sha256": "c0edd90e148d11477126c7de4ee008f2113fc95db5bbe3635dfcc523e97eeb9d"
+    },
+    {
+      "byte_count": 77594,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0008/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0008/attempt-0001.body.gz",
+      "sha256": "b58adf9b2432e38a823b1e1a9a1f0804795c713aad44b37827424f13f73b6203"
+    },
+    {
+      "byte_count": 4525,
+      "original_path": "openalex/raw/responses/openalex-work-batch-0009/attempt-0001.body.gz",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/raw/responses/openalex-work-batch-0009/attempt-0001.body.gz",
+      "sha256": "8fd3bb7699cb77f245e79e44d66774d21e57a6adde429a1a764c62305eb0291e"
+    },
+    {
+      "byte_count": 114907,
+      "original_path": "openalex/request-attempt-receipts.jsonl",
+      "relocated_path": ".capture-incidents/openalex-concurrent-process-overlap/request-attempt-receipts.jsonl",
+      "sha256": "fe2a17f2b503e6f0df4a5dad28ccf588e49463955948a293c525b033f7ec3e38"
+    }
+  ],
+  "schema_version": 1
+}

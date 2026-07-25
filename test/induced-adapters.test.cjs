@@ -24,8 +24,8 @@ function loadAdapterSurface (options = {}) {
     document: { getElementById: () => null, createElement: () => ({}) },
     window: browserWindow,
     console: options.consoleImpl || console,
-    setTimeout,
-    clearTimeout,
+    setTimeout: options.setTimeoutImpl || setTimeout,
+    clearTimeout: options.clearTimeoutImpl || clearTimeout,
     AbortController,
     globalThis: null
   }
@@ -64,6 +64,21 @@ function jsonResponse (body, status = 200, retryAfter = null) {
 
 function nodes (count) {
   return InducedNetwork.buildInputLedger(Array.from({ length: count }, (_, index) => `10.1234/item-${index + 1}`)).nodes
+}
+
+function openAlexWork (id, doi, title = id) {
+  return {
+    id: 'https://openalex.org/' + id,
+    doi: 'https://doi.org/' + doi,
+    title,
+    publication_year: 2020,
+    authorships: [],
+    primary_location: null,
+    type: 'article',
+    publication_date: '2020-01-01',
+    referenced_works: [],
+    referenced_works_count: 0
+  }
 }
 
 test('S2 induced adapter plans 500 + 304 chunks and has a receipt without an API key', async () => {
@@ -112,6 +127,327 @@ test('OpenAlex induced adapter uses encoded DOI OR batches, runtime-only auth, a
   assert.equal(calls[0].url.includes('fixture-oa-key'), false)
 })
 
+test('OpenAlex resolves a duplicate DOI through the exact same-provider route and records singleton 429 retries without replaying the batch', async () => {
+  let clock = 0
+  let singletonAttempts = 0
+  const calls = []
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async (url, init) => {
+      const parsed = new URL(url)
+      calls.push({ pathname: parsed.pathname, startedAt: clock, init })
+      if (parsed.pathname === '/works') {
+        return jsonResponse({
+          results: [
+            openAlexWork('W1', '10.1000/a', 'A duplicate'),
+            openAlexWork('W2', '10.1000/a', 'A canonical'),
+            openAlexWork('W3', '10.1000/b', 'B')
+          ]
+        })
+      }
+      singletonAttempts++
+      if (singletonAttempts <= 6) return jsonResponse({}, 429, '0')
+      return jsonResponse(openAlexWork('W2', '10.1000/a', 'A canonical'))
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a', '10.1000/b'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(calls.filter(call => call.pathname === '/works').length, 1)
+  assert.equal(calls.filter(call => call.pathname.startsWith('/works/')).length, 7)
+  assert.deepEqual(calls.map(call => call.startedAt), [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000])
+  assert.ok(calls.every(call => call.init.headers.Authorization === 'Bearer fixture-oa-key'))
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.requestCount, 8)
+  assert.equal(run.providerRun.adapterVersion, 'input-induced-v2')
+  assert.equal(run.providerRun.chunks.length, 1)
+  assert.equal(run.providerRun.chunks[0].attemptCount, 1)
+  assert.equal(run.providerRun.chunks[0].status, 'succeeded')
+  assert.equal(run.providerRun.chunks[0].resolvedCount, 2)
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts.length, 1)
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].attemptCount, 7)
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].status, 'succeeded')
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].retryAfterMs, 0)
+  assert.equal(run.providerRun.chunks[0].retryAfterMs, 0)
+  assert.ok(run.providerRun.chunks[0].identityResolutionReceipts[0].finalRequestUrlLength <= 7500)
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].requestDescriptor.path, '/works/https%3A%2F%2Fdoi.org%2F10.1000%2Fa')
+  assert.equal(run.records.map(record => record.providerId).sort().join(','), 'W2,W3')
+
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'OpenAlex',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, run.providerRun, { scopeMode: 'input-induced' })
+  }
+  assert.equal(built.statusSummary.identityCollision, 0)
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
+  assert.equal(JSON.stringify(InducedNetwork.migrateGraph(graph)).includes('fixture-oa-key'), false)
+
+  const wrongParent = structuredClone(graph)
+  const firstParent = wrongParent.providerRun.chunks[0]
+  const secondParent = structuredClone(firstParent)
+  secondParent.chunkId = 'oa-2'
+  secondParent.inputStart = 2
+  secondParent.inputEnd = 2
+  secondParent.inputPositions = [2]
+  secondParent.itemCount = 1
+  secondParent.resolvedCount = 1
+  secondParent.warningCodes = []
+  secondParent.requestDescriptor.itemCount = 1
+  delete secondParent.identityResolutionReceipts
+  firstParent.inputEnd = 1
+  firstParent.inputPositions = [1]
+  firstParent.itemCount = 1
+  firstParent.resolvedCount = 1
+  firstParent.requestDescriptor.itemCount = 1
+  const misplacedChild = firstParent.identityResolutionReceipts[0]
+  misplacedChild.inputStart = 2
+  misplacedChild.inputEnd = 2
+  misplacedChild.inputPositions = [2]
+  misplacedChild.requestDescriptor.path = '/works/https%3A%2F%2Fdoi.org%2F10.1000%2Fb'
+  wrongParent.providerRun.chunks.push(secondParent)
+  wrongParent.providerRun.requestCount = InducedNetwork.countRequestAttempts(wrongParent.providerRun.chunks)
+  assert.ok(InducedNetwork.validateInputInducedGraph(wrongParent).errors.includes('identity resolution receipt must map to one parent input position'))
+
+  const duplicateChild = structuredClone(graph)
+  const duplicateReceipt = structuredClone(duplicateChild.providerRun.chunks[0].identityResolutionReceipts[0])
+  duplicateReceipt.chunkId += '-duplicate'
+  duplicateChild.providerRun.chunks[0].identityResolutionReceipts.push(duplicateReceipt)
+  duplicateChild.providerRun.requestCount = InducedNetwork.countRequestAttempts(duplicateChild.providerRun.chunks)
+  assert.ok(InducedNetwork.validateInputInducedGraph(duplicateChild).errors.includes('identity resolution receipt input positions must be unique within a parent'))
+
+  const childLineage = structuredClone(graph)
+  const lineageFirst = childLineage.providerRun.chunks[0]
+  const lineageSecond = structuredClone(lineageFirst)
+  lineageSecond.chunkId = 'oa-2'
+  lineageSecond.inputStart = 2
+  lineageSecond.inputEnd = 2
+  lineageSecond.inputPositions = [2]
+  lineageSecond.itemCount = 1
+  lineageSecond.resolvedCount = 1
+  lineageSecond.warningCodes = []
+  lineageSecond.requestDescriptor.itemCount = 1
+  lineageSecond.resumedFromChunkIds = [lineageFirst.identityResolutionReceipts[0].chunkId]
+  delete lineageSecond.identityResolutionReceipts
+  lineageFirst.inputEnd = 1
+  lineageFirst.inputPositions = [1]
+  lineageFirst.itemCount = 1
+  lineageFirst.resolvedCount = 1
+  lineageFirst.requestDescriptor.itemCount = 1
+  childLineage.providerRun.chunks.push(lineageSecond)
+  childLineage.providerRun.requestCount = InducedNetwork.countRequestAttempts(childLineage.providerRun.chunks)
+  assert.ok(InducedNetwork.validateInputInducedGraph(childLineage).errors.includes('chunk receipt resumedFromChunkIds must reference unique earlier receipts'))
+
+  const changedFields = structuredClone(graph)
+  changedFields.providerRun.chunks[0].identityResolutionReceipts[0].requestDescriptor.fieldNames = ['id']
+  assert.ok(InducedNetwork.validateInputInducedGraph(changedFields).errors.includes('identity resolution requestDescriptor fieldNames must match the parent'))
+
+  const invalidRetryAfter = structuredClone(graph)
+  invalidRetryAfter.providerRun.chunks[0].identityResolutionReceipts[0].retryAfterMs = -1
+  assert.ok(InducedNetwork.validateInputInducedGraph(invalidRetryAfter).errors.includes('identity resolution receipt retryAfterMs must be a non-negative integer or null'))
+
+  const invalidHttpStatus = structuredClone(graph)
+  invalidHttpStatus.providerRun.chunks[0].identityResolutionReceipts[0].httpStatus = '200'
+  assert.ok(InducedNetwork.validateInputInducedGraph(invalidHttpStatus).errors.includes('identity resolution receipt httpStatus must be an HTTP status integer or null'))
+})
+
+test('OpenAlex exact-DOI resolution fails closed when the singleton does not identify exactly one batch candidate', async () => {
+  let clock = 0
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async url => {
+      if (new URL(url).pathname === '/works') {
+        return jsonResponse({
+          results: [
+            openAlexWork('W1', '10.1000/a'),
+            openAlexWork('W2', '10.1000/a')
+          ]
+        })
+      }
+      return jsonResponse(openAlexWork('W9', '10.1000/a'))
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(run.providerRun.status, 'partial')
+  assert.equal(run.providerRun.requestCount, 2)
+  assert.equal(run.providerRun.chunks[0].status, 'partial')
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].status, 'partial')
+  assert.equal(run.records.length, 1)
+  assert.equal(run.records[0].terminalStatus, 'identity_collision')
+  assert.equal(run.records[0].lookupFailureReason, 'openalex_identity_singleton_mismatch')
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(built.statusSummary.identityCollision, 1)
+})
+
+test('OpenAlex rejects a list record without a DOI instead of silently classifying it as not found', async () => {
+  const { getAdapter } = loadAdapterSurface()
+  const adapter = getAdapter('OpenAlex', {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async () => jsonResponse({ results: [{ id: 'https://openalex.org/W1' }] })
+  })
+  await assert.rejects(() => adapter.execute(adapter.buildChunks(nodes(1))[0]), error => {
+    assert.equal(error.code, 'openalex_returned_record_without_doi')
+    assert.equal(error.retryable, false)
+    return true
+  })
+})
+
+test('OpenAlex fails closed when meta.count shows that a duplicate pushed a requested result beyond the first 100-item page', async () => {
+  const { getAdapter } = loadAdapterSurface()
+  let adapter
+  adapter = getAdapter('OpenAlex', {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async () => {
+      const chunk = adapter.buildChunks(nodes(100))[0]
+      const results = chunk.items.slice(0, 99).map((doi, index) => openAlexWork('W' + (index + 1), doi))
+      results.push(openAlexWork('W-duplicate', chunk.items[0]))
+      return jsonResponse({ meta: { count: 101, page: 1, per_page: 100 }, results })
+    }
+  })
+  await assert.rejects(() => adapter.execute(adapter.buildChunks(nodes(100))[0]), error => {
+    assert.equal(error.code, 'openalex_results_truncated')
+    assert.equal(error.retryable, false)
+    return true
+  })
+})
+
+test('OpenAlex treats repeated rows for one Work ID as one collision candidate', async () => {
+  let clock = 0
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async url => {
+      if (new URL(url).pathname === '/works') {
+        return jsonResponse({
+          meta: { count: 2, page: 1, per_page: 100 },
+          results: [
+            openAlexWork('W1', '10.1000/a'),
+            openAlexWork('W1', '10.1000/a')
+          ]
+        })
+      }
+      return jsonResponse(openAlexWork('W1', '10.1000/a'))
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.requestCount, 2)
+  assert.equal(run.records.length, 1)
+  assert.equal(run.records[0].providerId, 'W1')
+})
+
+test('OpenAlex cancellation during exact-DOI resolution is reflected by both the nested and primary receipts', async () => {
+  const controller = new AbortController()
+  let clock = 0
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    signal: controller.signal,
+    fetchImpl: async url => {
+      if (new URL(url).pathname === '/works') {
+        return jsonResponse({
+          results: [
+            openAlexWork('W1', '10.1000/a'),
+            openAlexWork('W2', '10.1000/a')
+          ]
+        })
+      }
+      controller.abort()
+      throw Object.assign(new Error('cancelled fixture request'), { code: 'cancelled' })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(run.providerRun.status, 'cancelled')
+  assert.equal(run.providerRun.requestCount, 2)
+  assert.equal(run.providerRun.cancelledChunkIds.join(','), 'oa-1')
+  assert.equal(run.providerRun.chunks[0].status, 'cancelled')
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].status, 'cancelled')
+  assert.equal(run.records[0].lookupFailureReason, 'cancelled')
+})
+
+test('OpenAlex can cancel during pre-resolution pacing without inventing a singleton attempt', async () => {
+  const controller = new AbortController()
+  let clock = 0
+  let fetchCalls = 0
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    signal: controller.signal,
+    fetchImpl: async () => {
+      fetchCalls++
+      return jsonResponse({
+        results: [
+          openAlexWork('W1', '10.1000/a'),
+          openAlexWork('W2', '10.1000/a')
+        ]
+      })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => {
+        clock += milliseconds
+        controller.abort()
+      }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(fetchCalls, 1)
+  assert.equal(run.providerRun.status, 'cancelled')
+  assert.equal(run.providerRun.requestCount, 1)
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].attemptCount, 0)
+  assert.equal(run.providerRun.chunks[0].identityResolutionReceipts[0].status, 'cancelled')
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'OpenAlex',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, run.providerRun, { scopeMode: 'input-induced' })
+  }
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
+  assert.equal(InducedNetwork.migrateGraph(graph).providerRun.chunks[0].identityResolutionReceipts[0].attemptCount, 0)
+})
+
 test('input-induced API credentials are session-only and required for S2/OpenAlex requests', () => {
   const { inputInducedPreflightReason, saveState, localStorage } = loadAdapterSurface()
   const app = {
@@ -155,6 +491,91 @@ test('canonical 804 DOI plan uses provider-specific bounds without loss', () => 
   assert.equal(s2.minIntervalMs, 1000)
   assert.equal(openAlex.minIntervalMs, 1000)
   assert.equal(crossref.minIntervalMs, 1000)
+})
+
+test('canonical 804 OpenAlex fixture resolves the observed oa-3 duplicate with nine primary receipts and one exact-DOI child', async () => {
+  const canonicalDois = fs.readFileSync(path.join(__dirname, '..', 'data', 'induced-citation-network', 'input', 'doi_set.txt'), 'utf8').trim().split(/\r?\n/)
+  const targetDoi = '10.3233/ssw200037'
+  const targetIndex = canonicalDois.indexOf(targetDoi)
+  assert.ok(targetIndex >= 200 && targetIndex < 300)
+  let clock = 0
+  const calls = []
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async (url, init) => {
+      const parsed = new URL(url)
+      calls.push({
+        host: parsed.host,
+        pathname: parsed.pathname,
+        filter: parsed.searchParams.get('filter'),
+        startedAt: clock,
+        authorization: init.headers.Authorization
+      })
+      if (parsed.pathname !== '/works') return jsonResponse(openAlexWork('W3014089773', targetDoi, 'Canonical collision work'))
+      const chunkDois = parsed.searchParams.get('filter').slice('doi:'.length).split('|')
+      const omissions = chunkDois.includes(targetDoi)
+        ? chunkDois.filter(doi => doi !== targetDoi).slice(0, 2)
+        : []
+      const omissionSet = new Set(omissions)
+      const results = []
+      chunkDois.forEach(function (doi) {
+        if (omissionSet.has(doi)) return
+        if (doi === targetDoi) {
+          results.push(openAlexWork('W3158794813', doi, 'Duplicate collision work'))
+          results.push(openAlexWork('W3014089773', doi, 'Canonical collision work'))
+          return
+        }
+        results.push(openAlexWork('W' + (canonicalDois.indexOf(doi) + 1000000), doi))
+      })
+      return jsonResponse({ meta: { count: results.length, page: 1, per_page: 100 }, results })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(canonicalDois)
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  const identityReceipts = run.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || [])
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.chunks.length, 9)
+  assert.equal(identityReceipts.length, 1)
+  assert.ok(identityReceipts[0].finalRequestUrlLength <= 7500)
+  assert.equal(run.providerRun.requestCount, 10)
+  assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [100, 100, 100, 100, 100, 100, 100, 100, 4])
+  assert.deepEqual(calls.map(call => call.startedAt), [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000])
+  assert.ok(calls.every(call => call.host === 'api.openalex.org' && call.authorization === 'Bearer fixture-oa-key'))
+  assert.equal(calls.filter(call => call.pathname === '/works' && call.filter?.startsWith('doi:')).length, 9)
+  assert.equal(calls.filter(call => call.pathname.startsWith('/works/') && call.filter === null).length, 1)
+  assert.ok(calls.every(call => !String(call.filter).includes('cites:')))
+
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(built.seedArticles.length, 804)
+  assert.equal(built.statusSummary.resolved, 802)
+  assert.equal(built.statusSummary.notFound, 2)
+  assert.equal(built.statusSummary.identityCollision, 0)
+  assert.equal(built.statusSummary.retryExhausted, 0)
+  assert.equal(built.edges.length, 0)
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'OpenAlex',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, run.providerRun, { scopeMode: 'input-induced' })
+  }
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
+  const restored = InducedNetwork.migrateGraph(JSON.parse(JSON.stringify(graph)))
+  assert.equal(restored.seedArticles.length, 804)
+  assert.equal(restored.providerRun.requestCount, 10)
+  assert.equal(restored.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || []).length, 1)
 })
 
 test('S2 adapter follows Retry-After and completes without provider fallback', async () => {
@@ -659,6 +1080,109 @@ test('retry resumes only failed items, preserves resolved records, and appends r
   assert.deepEqual(InducedNetwork.activeChunkIdsForStatuses(graph.providerRun.chunks, new Set(['retry_exhausted'])), [])
   assert.equal(await retryFailedInputInducedChunks.call(app), false)
   assert.equal(fetchCalls.length, 1)
+})
+
+test('OpenAlex singleton 5xx exhaustion marks the parent retryable and UI retry replays the whole primary chunk', async () => {
+  let firstClock = 0
+  let primaryAttempts = 0
+  let singletonAttempts = 0
+  const firstRuntime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async url => {
+      if (new URL(url).pathname === '/works') {
+        primaryAttempts++
+        return jsonResponse({
+          meta: { count: 2, page: 1, per_page: 100 },
+          results: [
+            openAlexWork('W1', '10.1000/a'),
+            openAlexWork('W2', '10.1000/a')
+          ]
+        })
+      }
+      singletonAttempts++
+      return jsonResponse({}, 503)
+    },
+    schedulerOptions: {
+      now: () => firstClock,
+      random: () => 0,
+      sleep: async milliseconds => { firstClock += milliseconds }
+    }
+  }
+  const firstSurface = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.1000/a'])
+  const firstRun = await firstSurface.runAdapter(firstSurface.getAdapter('OpenAlex', firstRuntime), model, firstRuntime)
+  assert.equal(primaryAttempts, 1)
+  assert.equal(singletonAttempts, 5)
+  assert.equal(firstRun.providerRun.status, 'failed')
+  assert.equal(firstRun.providerRun.requestCount, 6)
+  assert.equal(firstRun.providerRun.chunks[0].status, 'retry_exhausted')
+  assert.equal(firstRun.providerRun.chunks[0].identityResolutionReceipts[0].attemptCount, 5)
+
+  const built = InducedNetwork.buildInputInducedGraph(model, firstRun.records)
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'OpenAlex',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, firstRun.providerRun, { scopeMode: 'input-induced' })
+  }
+  Object.defineProperty(graph, '_inducedRecords', { value: firstRun.records, writable: true, configurable: true })
+
+  const retryCalls = []
+  const retrySurface = loadAdapterSurface({
+    setTimeoutImpl: callback => {
+      callback()
+      return 1
+    },
+    clearTimeoutImpl: () => {},
+    fetchImpl: async url => {
+      const parsed = new URL(url)
+      retryCalls.push(parsed)
+      if (parsed.pathname === '/works') {
+        return jsonResponse({
+          meta: { count: 2, page: 1, per_page: 100 },
+          results: [
+            openAlexWork('W1', '10.1000/a'),
+            openAlexWork('W2', '10.1000/a')
+          ]
+        })
+      }
+      return jsonResponse(openAlexWork('W2', '10.1000/a'))
+    }
+  })
+  const app = {
+    currentGraph: graph,
+    openAlexAPIKey: 'fixture-oa-key',
+    isLoading: false,
+    inputInducedAbortController: undefined,
+    $set: (target, key, value) => { target[key] = value },
+    init: () => {},
+    saveState: () => {},
+    errorMessage: message => { throw new Error(message) },
+    inputInducedPreflightReason: () => null,
+    applyInputInducedBuild: function (...args) { return retrySurface.applyInputInducedBuild.call(this, ...args) }
+  }
+  const retried = await retrySurface.retryFailedInputInducedChunks.call(app)
+  assert.equal(retried, true)
+  assert.equal(retryCalls.length, 2)
+  assert.ok(retryCalls[0].searchParams.get('filter').startsWith('doi:'))
+  assert.equal(retryCalls[1].searchParams.get('filter'), null)
+  assert.equal(graph.providerRun.status, 'complete')
+  assert.equal(graph.providerRun.requestCount, 8)
+  assert.equal(graph.providerRun.chunks.length, 2)
+  assert.equal(graph.providerRun.chunks[1].resumedFromChunkIds.join(','), 'oa-1')
+  assert.equal(graph.providerRun.chunks[1].identityResolutionReceipts.length, 1)
+  assert.equal(graph.providerRun.chunks[1].identityResolutionReceipts[0].status, 'succeeded')
+  assert.equal(graph.providerRun.failedChunkIds.length, 0)
+  assert.equal(graph.statusSummary.identityCollision, 0)
+  assert.equal(graph.statusSummary.retryExhausted, 0)
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
 })
 
 test('manual retry keeps cancellation reachable while the prior receipt-derived status is failed', async () => {

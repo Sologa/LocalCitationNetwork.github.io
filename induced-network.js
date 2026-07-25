@@ -13,7 +13,7 @@
   const REFERENCE_STATUSES = new Set(['pending', 'available', 'empty', 'partial', 'missing', 'unavailable'])
   const PROVIDER_RUN_STATUSES = new Set(['idle', 'running', 'partial', 'complete', 'cancelled', 'failed', 'blocked_authorization'])
   const PROVIDER_RUN_KEYS = new Set(['runId', 'provider', 'scopeMode', 'status', 'requestCount', 'startedAt', 'finishedAt', 'adapterVersion', 'chunkSize', 'chunks', 'failedChunkIds', 'cancelledChunkIds', 'crossrefIdentityApproval', 'resumeAttemptCount'])
-  const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor'])
+  const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor', 'identityResolutionReceipts'])
   const REQUEST_DESCRIPTOR_KEYS = new Set(['host', 'path', 'method', 'fieldNames', 'itemCount'])
   const EMAIL_VALUE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   const MAX_DATE_MS = 8640000000000000
@@ -679,6 +679,7 @@
   async function runBoundedScheduler (items, execute, options) {
     const settings = options || {}
     const maxAttempts = settings.maxAttempts === undefined ? 5 : settings.maxAttempts
+    const initialDelayMs = Math.max(0, Number(settings.initialDelayMs) || 0)
     const sleep = typeof settings.sleep === 'function' ? settings.sleep : null
     const setTimer = settings.setTimeout || setTimeout
     const clearTimer = settings.clearTimeout || clearTimeout
@@ -688,6 +689,7 @@
     const receipts = []
     const results = []
     let lastStartedAt = null
+    let initialDelayPending = initialDelayMs > 0
 
     function waitSliceWithAbort (milliseconds) {
       if (!signal) {
@@ -759,6 +761,15 @@
           receipt.status = 'cancelled'
           results.push({ item, receipt, error: { code: 'cancelled' } })
           break
+        }
+        if (initialDelayPending) {
+          initialDelayPending = false
+          const completed = await waitWithAbort(initialDelayMs)
+          if (!completed || (signal && signal.aborted)) {
+            receipt.status = 'cancelled'
+            results.push({ item, receipt, error: { code: 'cancelled' } })
+            break
+          }
         }
         const startedAt = now()
         if (lastStartedAt !== null && startedAt - lastStartedAt < minIntervalMs) {
@@ -859,9 +870,18 @@
     const clean = {}
     Object.keys(receipt).forEach(function (key) {
       if (!CHUNK_RECEIPT_KEYS.has(key) || receipt[key] === undefined) return
-      clean[key] = key === 'requestDescriptor' ? sanitizeRequestDescriptor(receipt[key]) : sanitizeGraphValue(receipt[key])
+      if (key === 'requestDescriptor') clean[key] = sanitizeRequestDescriptor(receipt[key])
+      else if (key === 'identityResolutionReceipts' && Array.isArray(receipt[key])) clean[key] = receipt[key].map(sanitizeChunkReceipt)
+      else clean[key] = sanitizeGraphValue(receipt[key])
     })
     return clean
+  }
+
+  function countRequestAttempts (receipts) {
+    return (Array.isArray(receipts) ? receipts : []).reduce(function (sum, receipt) {
+      const ownAttempts = Number.isInteger(receipt && receipt.attemptCount) && receipt.attemptCount >= 0 ? receipt.attemptCount : 0
+      return sum + ownAttempts + countRequestAttempts(receipt && receipt.identityResolutionReceipts)
+    }, 0)
   }
 
   function sanitizeProviderRun (providerRun) {
@@ -967,6 +987,7 @@
     const terminalRun = PROVIDER_RUN_STATUSES.has(providerRun.status) && !['idle', 'running'].includes(providerRun.status)
     const allowedPositions = new Set((model && model.nodes ? model.nodes : []).map(function (node) { return node.inputOrder }))
     const chunkIds = new Set()
+    const primaryChunkIds = new Set()
     let allAttemptCountsValid = true
 
     chunks.forEach(function (receipt) {
@@ -975,10 +996,13 @@
         return
       }
       if (!hasOnlyAllowedKeys(receipt, CHUNK_RECEIPT_KEYS)) errors.push('chunk receipt contains unsupported or sensitive fields')
-      const priorChunkIds = new Set(chunkIds)
+      const priorPrimaryChunkIds = new Set(primaryChunkIds)
       if (typeof receipt.chunkId !== 'string' || !receipt.chunkId) errors.push('chunk receipt chunkId must be a non-empty string')
       else if (chunkIds.has(receipt.chunkId)) errors.push('chunk receipt chunkId must be unique')
-      else chunkIds.add(receipt.chunkId)
+      else {
+        chunkIds.add(receipt.chunkId)
+        primaryChunkIds.add(receipt.chunkId)
+      }
       if (!CHUNK_STATUSES.has(receipt.status)) errors.push('chunk receipt status is invalid')
       if (terminalRun && !TERMINAL_CHUNK_STATUSES.has(receipt.status)) errors.push('terminal providerRun cannot contain pending or in-flight chunks')
       if (receipt.httpStatus !== undefined && receipt.httpStatus !== null && (!Number.isInteger(receipt.httpStatus) || receipt.httpStatus < 100 || receipt.httpStatus > 599)) errors.push('chunk receipt httpStatus must be an HTTP status integer or null')
@@ -1012,7 +1036,7 @@
       }
       if (!Array.isArray(receipt.resumedFromChunkIds) || receipt.resumedFromChunkIds.some(function (chunkId) { return typeof chunkId !== 'string' || !chunkId })) {
         errors.push('chunk receipt resumedFromChunkIds must be a string array')
-      } else if (new Set(receipt.resumedFromChunkIds).size !== receipt.resumedFromChunkIds.length || receipt.resumedFromChunkIds.some(function (chunkId) { return !priorChunkIds.has(chunkId) })) {
+      } else if (new Set(receipt.resumedFromChunkIds).size !== receipt.resumedFromChunkIds.length || receipt.resumedFromChunkIds.some(function (chunkId) { return !priorPrimaryChunkIds.has(chunkId) })) {
         errors.push('chunk receipt resumedFromChunkIds must reference unique earlier receipts')
       }
 
@@ -1031,6 +1055,73 @@
         }[providerRun.provider]
         if (endpoint && (descriptor.host !== endpoint.host || descriptor.path !== endpoint.path || descriptor.method !== endpoint.method)) errors.push('requestDescriptor endpoint must match provider')
         if (endpoint && receipt.itemCount > endpoint.maxItems) errors.push('chunk receipt itemCount exceeds provider batch limit')
+      }
+
+      const identityReceipts = receipt.identityResolutionReceipts
+      if (identityReceipts !== undefined && !Array.isArray(identityReceipts)) {
+        errors.push('identityResolutionReceipts must be an array')
+      } else if (Array.isArray(identityReceipts)) {
+        if (providerRun.provider !== 'OpenAlex') errors.push('identityResolutionReceipts are only valid for OpenAlex')
+        const parentPositions = new Set(Array.isArray(receipt.inputPositions) ? receipt.inputPositions : [])
+        const identityPositions = new Set()
+        identityReceipts.forEach(function (identityReceipt) {
+          if (!identityReceipt || typeof identityReceipt !== 'object' || Array.isArray(identityReceipt)) {
+            errors.push('identity resolution receipt must be an object')
+            return
+          }
+          if (!hasOnlyAllowedKeys(identityReceipt, CHUNK_RECEIPT_KEYS)) errors.push('identity resolution receipt contains unsupported or sensitive fields')
+          if (identityReceipt.identityResolutionReceipts !== undefined && (!Array.isArray(identityReceipt.identityResolutionReceipts) || identityReceipt.identityResolutionReceipts.length)) errors.push('identity resolution receipts cannot be nested')
+          if (typeof identityReceipt.chunkId !== 'string' || !identityReceipt.chunkId) errors.push('identity resolution receipt chunkId must be a non-empty string')
+          else if (chunkIds.has(identityReceipt.chunkId)) errors.push('chunk receipt chunkId must be unique')
+          else chunkIds.add(identityReceipt.chunkId)
+          if (!TERMINAL_CHUNK_STATUSES.has(identityReceipt.status)) errors.push('identity resolution receipt must be terminal')
+          if (!Number.isInteger(identityReceipt.attemptCount) || identityReceipt.attemptCount < 0) {
+            allAttemptCountsValid = false
+            errors.push('identity resolution receipt attemptCount must be a non-negative integer')
+          }
+          const blockedBeforeAttempt = identityReceipt.status === 'failed_terminal' &&
+            identityReceipt.attemptCount === 0 &&
+            Array.isArray(identityReceipt.warningCodes) &&
+            identityReceipt.warningCodes.includes('request_url_too_long') &&
+            Number.isInteger(identityReceipt.finalRequestUrlLength) &&
+            identityReceipt.finalRequestUrlLength > 7500
+          if (identityReceipt.status !== 'cancelled' && identityReceipt.attemptCount < 1 && !blockedBeforeAttempt) errors.push('non-cancelled identity resolution receipts require at least one attempt')
+          if (identityReceipt.httpStatus !== undefined && identityReceipt.httpStatus !== null && (!Number.isInteger(identityReceipt.httpStatus) || identityReceipt.httpStatus < 100 || identityReceipt.httpStatus > 599)) errors.push('identity resolution receipt httpStatus must be an HTTP status integer or null')
+          if (['succeeded', 'partial'].includes(identityReceipt.status) && !(Number.isInteger(identityReceipt.httpStatus) && identityReceipt.httpStatus >= 200 && identityReceipt.httpStatus <= 299)) errors.push('succeeded or partial identity resolution receipts require HTTP 2xx')
+          if (identityReceipt.retryAfterMs !== undefined && identityReceipt.retryAfterMs !== null && (!Number.isInteger(identityReceipt.retryAfterMs) || identityReceipt.retryAfterMs < 0)) errors.push('identity resolution receipt retryAfterMs must be a non-negative integer or null')
+          if (identityReceipt.finalRequestUrlLength !== undefined && identityReceipt.finalRequestUrlLength !== null && (!Number.isInteger(identityReceipt.finalRequestUrlLength) || identityReceipt.finalRequestUrlLength < 0)) errors.push('identity resolution receipt finalRequestUrlLength must be a non-negative integer or null')
+          if (['succeeded', 'partial'].includes(identityReceipt.status) && identityReceipt.finalRequestUrlLength > 7500) errors.push('successful identity resolution receipt exceeds the URL length limit')
+          if (identityReceipt.nextEligibleAt !== undefined && identityReceipt.nextEligibleAt !== null) {
+            const eligibleAt = typeof identityReceipt.nextEligibleAt === 'string' ? Date.parse(identityReceipt.nextEligibleAt) : NaN
+            if (Number.isNaN(eligibleAt) || new Date(eligibleAt).toISOString() !== identityReceipt.nextEligibleAt) errors.push('identity resolution receipt nextEligibleAt must be a canonical ISO timestamp or null')
+          }
+          const identityPosition = Array.isArray(identityReceipt.inputPositions) && identityReceipt.inputPositions.length === 1 ? identityReceipt.inputPositions[0] : null
+          if (!Number.isInteger(identityPosition) || !allowedPositions.has(identityPosition) || !parentPositions.has(identityPosition)) errors.push('identity resolution receipt must map to one parent input position')
+          else if (identityPositions.has(identityPosition)) errors.push('identity resolution receipt input positions must be unique within a parent')
+          else identityPositions.add(identityPosition)
+          if (identityReceipt.itemCount !== 1 || identityReceipt.inputStart !== identityReceipt.inputPositions?.[0] || identityReceipt.inputEnd !== identityReceipt.inputPositions?.[0]) errors.push('identity resolution receipt bounds must match its input position')
+          if (!Array.isArray(identityReceipt.resumedFromChunkIds) || identityReceipt.resumedFromChunkIds.length) errors.push('identity resolution receipt cannot supersede a primary receipt')
+          const identityDescriptor = identityReceipt.requestDescriptor
+          const inputNode = (model && model.nodes ? model.nodes : []).find(function (node) { return node.inputOrder === identityReceipt.inputPositions?.[0] })
+          const expectedPath = inputNode ? new URL('https://api.openalex.org/works/' + encodeURIComponent('https://doi.org/' + inputNode.doi)).pathname : null
+          if (!identityDescriptor || typeof identityDescriptor !== 'object' || Array.isArray(identityDescriptor)) {
+            errors.push('identity resolution receipt requestDescriptor must be an object')
+          } else {
+            if (!hasOnlyAllowedKeys(identityDescriptor, REQUEST_DESCRIPTOR_KEYS)) errors.push('identity resolution requestDescriptor contains unsupported or sensitive fields')
+            if (identityDescriptor.host !== 'api.openalex.org' || identityDescriptor.method !== 'GET' || identityDescriptor.path !== expectedPath) errors.push('identity resolution requestDescriptor must match the exact OpenAlex DOI endpoint')
+            if (!Array.isArray(identityDescriptor.fieldNames) || identityDescriptor.fieldNames.some(function (fieldName) { return typeof fieldName !== 'string' })) errors.push('identity resolution requestDescriptor fieldNames must be a string array')
+            else if (!sameArray(identityDescriptor.fieldNames, descriptor?.fieldNames)) errors.push('identity resolution requestDescriptor fieldNames must match the parent')
+            if (identityDescriptor.itemCount !== 1) errors.push('identity resolution requestDescriptor itemCount must be one')
+          }
+        })
+        if (identityReceipts.length) {
+          let expectedParentStatus = 'succeeded'
+          if (identityReceipts.some(function (child) { return child && child.status === 'cancelled' })) expectedParentStatus = 'cancelled'
+          else if (identityReceipts.some(function (child) { return child && child.status === 'failed_terminal' })) expectedParentStatus = 'failed_terminal'
+          else if (identityReceipts.some(function (child) { return child && child.status === 'retry_exhausted' })) expectedParentStatus = 'retry_exhausted'
+          else if (identityReceipts.some(function (child) { return child && child.status === 'partial' })) expectedParentStatus = 'partial'
+          if (receipt.status !== expectedParentStatus) errors.push('primary chunk status must reflect identity resolution receipts')
+        }
       }
     })
 
@@ -1053,7 +1144,7 @@
         if (!sameArray(activePositions, expectedPositions)) errors.push('active chunk receipts must cover every input position exactly once')
       }
     }
-    if (allAttemptCountsValid && Number.isInteger(providerRun.requestCount) && providerRun.requestCount !== chunks.reduce(function (sum, receipt) { return sum + receipt.attemptCount }, 0)) errors.push('providerRun requestCount must equal chunk attempt counts')
+    if (allAttemptCountsValid && Number.isInteger(providerRun.requestCount) && providerRun.requestCount !== countRequestAttempts(chunks)) errors.push('providerRun requestCount must equal all request attempt counts')
     if (providerRun.status === 'blocked_authorization' && (chunks.length || providerRun.requestCount || (providerRun.failedChunkIds || []).length || (providerRun.cancelledChunkIds || []).length)) errors.push('blocked authorization runs must have zero requests and chunks')
   }
 
@@ -1186,6 +1277,7 @@
     buildInputInducedGraph,
     computeRetryDelay,
     retryEligibilityDelay,
+    countRequestAttempts,
     activeChunkIdsForStatuses,
     deriveProviderRunStatus,
     runBoundedScheduler,

@@ -261,6 +261,25 @@ test('scheduler honors retry-after HTTP dates and Crossref-style start pacing', 
   assert.equal(induced.retryEligibilityDelay([{ nextEligibleAt: new Date(start - 1).toISOString() }], start), 0)
 })
 
+test('scheduler can delay the first request for a separately paced follow-up phase', async () => {
+  let clock = 0
+  const starts = []
+  const result = await induced.runBoundedScheduler([
+    { chunkId: 'follow-up', items: ['10.1000/a'], inputStart: 1, inputEnd: 1, inputPositions: [1] }
+  ], async () => {
+    starts.push(clock)
+    return { httpStatus: 200, records: [], resolvedCount: 0, notFoundCount: 1 }
+  }, {
+    initialDelayMs: 1000,
+    minIntervalMs: 1000,
+    now: () => clock,
+    sleep: async milliseconds => { clock += milliseconds }
+  })
+  assert.deepEqual(starts, [1000])
+  assert.equal(result.status, 'complete')
+  assert.equal(result.receipts[0].attemptCount, 1)
+})
+
 test('scheduler slices Retry-After values beyond the native timer limit', async () => {
   const sleeps = []
   let attempts = 0

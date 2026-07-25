@@ -642,8 +642,12 @@ function semanticScholarInducedAdapter (runtime) {
   }
 }
 
+function openAlexInducedFields () {
+  return ['id', 'doi', 'title', 'publication_year', 'authorships', 'primary_location', 'type', 'publication_date', 'referenced_works', 'referenced_works_count']
+}
+
 function openAlexInducedUrl (dois) {
-  const fields = ['id', 'doi', 'title', 'publication_year', 'authorships', 'primary_location', 'type', 'publication_date', 'referenced_works', 'referenced_works_count']
+  const fields = openAlexInducedFields()
   const url = new URL('https://api.openalex.org/works')
   url.searchParams.set('select', fields.join(','))
   url.searchParams.set('filter', 'doi:' + dois.join('|'))
@@ -651,12 +655,36 @@ function openAlexInducedUrl (dois) {
   return { url, fields }
 }
 
+function openAlexInducedIdentityUrl (doi) {
+  const fields = openAlexInducedFields()
+  const identifier = encodeURIComponent('https://doi.org/' + InducedNetwork.normalizeDoi(doi))
+  const url = new URL('https://api.openalex.org/works/' + identifier)
+  url.searchParams.set('select', fields.join(','))
+  return { url, fields }
+}
+
+function openAlexIdentityFailureRecord (doi, reason) {
+  return {
+    doi,
+    terminalStatus: reason === 'openalex_identity_singleton_mismatch' ? 'identity_collision' : 'retry_exhausted',
+    lookupFailureReason: reason || 'openalex_identity_resolution_failed'
+  }
+}
+
+function openAlexIdentityParentStatus (receipts) {
+  if (receipts.some(receipt => receipt.status === 'cancelled')) return 'cancelled'
+  if (receipts.some(receipt => receipt.status === 'failed_terminal')) return 'failed_terminal'
+  if (receipts.some(receipt => receipt.status === 'retry_exhausted')) return 'retry_exhausted'
+  if (receipts.some(receipt => receipt.status === 'partial')) return 'partial'
+  return 'succeeded'
+}
+
 function openAlexInducedAdapter (runtime) {
   return {
     name: 'OpenAlex',
     maxChunkSize: 100,
     minIntervalMs: 1000,
-    adapterVersion: 'input-induced-v1',
+    adapterVersion: 'input-induced-v2',
     buildChunks: function (nodes) {
       const chunks = []
       InducedNetwork.chunkByLimit(nodes, 100).forEach(function (nominalChunk) {
@@ -688,8 +716,133 @@ function openAlexInducedAdapter (runtime) {
       if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
       const data = await response.json()
       if (!Array.isArray(data?.results)) throw inducedProtocolError('openalex_results_not_array', response.status)
+      if (Number.isFinite(data.meta?.count) && data.meta.count > data.results.length) throw inducedProtocolError('openalex_results_truncated', response.status)
+      if (Number.isFinite(data.meta?.count) && data.meta.count < data.results.length) throw inducedProtocolError('openalex_meta_count_mismatch', response.status)
+      if (data.results.some(article => !article?.doi)) throw inducedProtocolError('openalex_returned_record_without_doi', response.status)
       const records = data.results.map(inducedOpenAlexRecord).filter(Boolean)
-      return { httpStatus: response.status, records, resolvedCount: records.length, notFoundCount: 0 }
+      const requested = new Set(chunk.items.map(InducedNetwork.normalizeDoi))
+      if (records.some(record => !requested.has(record.doi))) throw inducedProtocolError('openalex_returned_unrequested_doi', response.status)
+      const returnedDois = new Set(records.map(record => record.doi))
+      const duplicateDois = Array.from(returnedDois).filter(doi => records.filter(record => record.doi === doi).length > 1)
+      return {
+        httpStatus: response.status,
+        records,
+        duplicateDois,
+        resolvedCount: returnedDois.size - duplicateDois.length,
+        notFoundCount: chunk.items.filter(doi => !returnedDois.has(InducedNetwork.normalizeDoi(doi))).length
+      }
+    },
+    resolveIdentityCollisions: async function (scheduler, baseRecords) {
+      const collisions = []
+      scheduler.results.forEach(function (primaryResult) {
+        const duplicateDois = primaryResult.result?.duplicateDois || []
+        duplicateDois.forEach(function (doi, collisionIndex) {
+          const itemIndex = primaryResult.item.items.map(InducedNetwork.normalizeDoi).indexOf(doi)
+          if (itemIndex < 0) return
+          const built = openAlexInducedIdentityUrl(doi)
+          const candidates = primaryResult.result.records.filter(record => record.doi === doi)
+          const inputPosition = primaryResult.item.inputPositions[itemIndex]
+          const finalRequestUrlLength = built.url.href.length
+          collisions.push({
+            doi,
+            parentResult: primaryResult,
+            candidates,
+            chunk: {
+              chunkId: primaryResult.receipt.chunkId + '-identity-' + (collisionIndex + 1),
+              items: [doi],
+              inputPositions: [inputPosition],
+              inputStart: inputPosition,
+              inputEnd: inputPosition,
+              requestDescriptor: {
+                host: built.url.host,
+                path: built.url.pathname,
+                method: 'GET',
+                fieldNames: built.fields,
+                itemCount: 1
+              },
+              url: built.url.href,
+              finalRequestUrlLength,
+              blocked: finalRequestUrlLength > 7500,
+              warningCodes: finalRequestUrlLength > 7500 ? ['request_url_too_long'] : [],
+              candidateProviderIds: Array.from(new Set(candidates.map(record => record.providerId).filter(Boolean)))
+            }
+          })
+        })
+      })
+      if (!collisions.length) return { records: baseRecords }
+
+      const resolutionScheduler = await InducedNetwork.runBoundedScheduler(
+        collisions.map(collision => collision.chunk),
+        async function (chunk) {
+          const headers = runtime.openAlexAPIKey ? { Authorization: 'Bearer ' + runtime.openAlexAPIKey } : undefined
+          const response = await runtime.fetchImpl(chunk.url, { headers, signal: runtime.signal })
+          if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
+          const article = await response.json()
+          const record = inducedOpenAlexRecord(article)
+          const requestedDoi = InducedNetwork.normalizeDoi(chunk.items[0])
+          const matchingCandidates = record
+            ? chunk.candidateProviderIds.filter(providerId => providerId === record.providerId)
+            : []
+          if (!record || record.doi !== requestedDoi || matchingCandidates.length !== 1) {
+            return {
+              httpStatus: response.status,
+              partial: true,
+              records: [openAlexIdentityFailureRecord(requestedDoi, 'openalex_identity_singleton_mismatch')],
+              resolvedCount: 0,
+              notFoundCount: 0
+            }
+          }
+          return { httpStatus: response.status, records: [record], resolvedCount: 1, notFoundCount: 0 }
+        },
+        Object.assign({
+          maxAttempts: 5,
+          baseDelayMs: 1000,
+          maxComputedBackoffMs: 60000,
+          jitterRatio: 0.20,
+          minIntervalMs: 1000,
+          signal: runtime.signal
+        }, runtime.schedulerOptions || {}, {
+          initialDelayMs: 1000,
+          minIntervalMs: Math.max(1000, Number(runtime.schedulerOptions?.minIntervalMs) || 0)
+        })
+      )
+
+      const replacementByDoi = new Map()
+      collisions.forEach(function (collision, index) {
+        const resolutionResult = resolutionScheduler.results[index]
+        const identityReceipt = resolutionScheduler.receipts[index]
+        const parentReceipt = collision.parentResult.receipt
+        if (!Array.isArray(parentReceipt.identityResolutionReceipts)) parentReceipt.identityResolutionReceipts = []
+        parentReceipt.identityResolutionReceipts.push(identityReceipt)
+        if (!parentReceipt.warningCodes.includes('openalex_identity_resolution')) parentReceipt.warningCodes.push('openalex_identity_resolution')
+        if (resolutionResult?.result?.records) replacementByDoi.set(collision.doi, resolutionResult.result.records)
+        else {
+          const reason = resolutionResult?.error?.code || (identityReceipt.status === 'cancelled' ? 'cancelled' : 'openalex_identity_resolution_failed')
+          replacementByDoi.set(collision.doi, [openAlexIdentityFailureRecord(collision.doi, reason)])
+        }
+      })
+
+      scheduler.receipts.forEach(function (parentReceipt) {
+        const identityReceipts = parentReceipt.identityResolutionReceipts || []
+        if (!identityReceipts.length) return
+        parentReceipt.status = openAlexIdentityParentStatus(identityReceipts)
+        const eligibleTimes = identityReceipts.map(receipt => receipt.nextEligibleAt).filter(Boolean).sort()
+        const latestEligibility = eligibleTimes[eligibleTimes.length - 1]
+        parentReceipt.nextEligibleAt = latestEligibility || null
+        const retryAfterValues = identityReceipts.map(receipt => receipt.retryAfterMs).filter(Number.isInteger).sort((left, right) => right - left)
+        parentReceipt.retryAfterMs = Number.isInteger(retryAfterValues[0]) ? retryAfterValues[0] : null
+        const parentDois = new Set(scheduler.results.find(result => result.receipt === parentReceipt)?.item?.items.map(InducedNetwork.normalizeDoi) || [])
+        const parentRecords = baseRecords.filter(record => parentDois.has(InducedNetwork.normalizeDoi(record.doi)) && !replacementByDoi.has(InducedNetwork.normalizeDoi(record.doi)))
+        replacementByDoi.forEach(function (replacement, doi) {
+          if (parentDois.has(doi)) parentRecords.push(...replacement)
+        })
+        parentReceipt.resolvedCount = new Set(parentRecords.filter(record => record.provider).map(record => InducedNetwork.normalizeDoi(record.doi))).size
+      })
+
+      const collisionDois = new Set(collisions.map(collision => collision.doi))
+      const records = baseRecords.filter(record => !collisionDois.has(InducedNetwork.normalizeDoi(record.doi)))
+      replacementByDoi.forEach(replacement => records.push(...replacement))
+      return { records }
     }
   }
 }
@@ -758,7 +911,7 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
     minIntervalMs: adapter.minIntervalMs || 0,
     signal: runtime.signal
   }, runtime.schedulerOptions || {}))
-  const records = []
+  let records = []
   scheduler.results.forEach(function (result) {
     if (result.result?.records) {
       records.push(...result.result.records)
@@ -769,6 +922,13 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
       records.push({ doi, terminalStatus: 'retry_exhausted', lookupFailureReason: reason })
     })
   })
+  if (typeof adapter.resolveIdentityCollisions === 'function') {
+    const identityResolution = await adapter.resolveIdentityCollisions(scheduler, records)
+    records = identityResolution.records
+    scheduler.failedChunkIds = InducedNetwork.activeChunkIdsForStatuses(scheduler.receipts, new Set(['failed_terminal', 'retry_exhausted']))
+    scheduler.cancelledChunkIds = InducedNetwork.activeChunkIdsForStatuses(scheduler.receipts, new Set(['cancelled']))
+    scheduler.status = InducedNetwork.deriveProviderRunStatus(scheduler.receipts)
+  }
   return {
     records,
     providerRun: {
@@ -778,7 +938,7 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
       chunks: scheduler.receipts,
       failedChunkIds: scheduler.failedChunkIds,
       cancelledChunkIds: scheduler.cancelledChunkIds,
-      requestCount: scheduler.receipts.reduce((sum, receipt) => sum + receipt.attemptCount, 0),
+      requestCount: InducedNetwork.countRequestAttempts(scheduler.receipts),
       status: scheduler.status
     }
   }

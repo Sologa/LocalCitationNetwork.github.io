@@ -22,7 +22,7 @@ describe('Input-induced DOI network (fixture-only)', () => {
         return jsonResponse(Array(ids.length).fill(null))
       }
       const vm = win.app.__vue__
-      vm.semanticScholarAPIKey = 'fixture-s2-key'
+      vm.inputInducedSemanticScholarAPIKey = 'fixture-s2-key'
       return vm.createInputInducedNetwork(fakeDois(804), 'Semantic Scholar').then(() => {
         expect(calls).to.have.length(2)
         expect(calls.map(call => JSON.parse(call.init.body).ids.length)).to.deep.equal([500, 304])
@@ -45,7 +45,7 @@ describe('Input-induced DOI network (fixture-only)', () => {
           return jsonResponse(fixture)
       }
       const vm = win.app.__vue__
-      vm.semanticScholarAPIKey = 'fixture-s2-key'
+      vm.inputInducedSemanticScholarAPIKey = 'fixture-s2-key'
       return vm.createInputInducedNetwork(['10.1000/a', '10.1000/b', '10.1000/c'], 'Semantic Scholar').then(() => {
           expect(calls).to.have.length(1)
           expect(vm.currentGraph.seedArticles.map(node => node.id)).to.deep.equal(['doi:10.1000/a', 'doi:10.1000/b', 'doi:10.1000/c'])
@@ -117,10 +117,12 @@ describe('Input-induced DOI network (fixture-only)', () => {
         return jsonResponse({ message: { items: [] } })
       }
       const vm = win.app.__vue__
+      vm.API = 'Crossref'
       vm.crossrefMailto = 'test@example.org'
-      vm.crossrefApprovedMailto = 'test@example.org'
-      vm.crossrefIdentityApproved = true
-      return vm.$nextTick().then(() => vm.createInputInducedNetwork(['10.1000/a'], 'Crossref')).then(() => {
+      return vm.$nextTick().then(() => {
+        expect(vm.approveCrossrefIdentity()).to.equal(true)
+        return vm.createInputInducedNetwork(['10.1000/a'], 'Crossref')
+      }).then(() => {
         expect(requests).to.have.length(1)
         expect(vm.currentGraph.seedArticles[0].lookupStatus).to.equal('not_found')
         expect(JSON.stringify(vm.currentGraph)).to.not.include('test@example.org')

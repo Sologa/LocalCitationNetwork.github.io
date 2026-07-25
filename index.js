@@ -1355,8 +1355,10 @@ const vm = new Vue({
   data: {
     // Settings
     API: 'OpenAlex', // Options: 'OpenAlex', 'Semantic Scholar', 'OpenCitations', 'Crossref'
-    // Provider keys are session-only and never exported, serialized, or saved.
+    // Preserve this legacy S2 setting for legacy-expanded rollback compatibility.
     semanticScholarAPIKey: '',
+    // Input-induced provider keys are session-only and never exported, serialized, or saved.
+    inputInducedSemanticScholarAPIKey: '',
     openAlexAPIKey: '',
     retrieveCitedArticles: 10,
     retrieveCitingArticles: 10,
@@ -1856,7 +1858,7 @@ const vm = new Vue({
       return null
     },
     inputInducedPreflightReason: function (API) {
-      if (API === 'Semantic Scholar' && !this.semanticScholarAPIKey.trim()) return 'semantic_scholar_api_key_missing'
+      if (API === 'Semantic Scholar' && !String(this.inputInducedSemanticScholarAPIKey || '').trim()) return 'semantic_scholar_api_key_missing'
       if (API === 'OpenAlex' && !this.openAlexAPIKey.trim()) return 'openalex_api_key_missing'
       if (API === 'Crossref') return this.crossrefPreflightReason()
       return null
@@ -1950,7 +1952,7 @@ const vm = new Vue({
       try {
         const runtime = {
           fetchImpl: fetch,
-          semanticScholarAPIKey: this.semanticScholarAPIKey,
+          semanticScholarAPIKey: API === 'Semantic Scholar' ? String(this.inputInducedSemanticScholarAPIKey || '').trim() : null,
           openAlexAPIKey: API === 'OpenAlex' ? this.openAlexAPIKey.trim() : null,
           crossrefMailto: API === 'Crossref' ? this.crossrefMailto.trim() : null,
           signal: abortController.signal
@@ -2018,7 +2020,7 @@ const vm = new Vue({
       try {
         const runtime = {
           fetchImpl: fetch,
-          semanticScholarAPIKey: this.semanticScholarAPIKey,
+          semanticScholarAPIKey: graph.API === 'Semantic Scholar' ? String(this.inputInducedSemanticScholarAPIKey || '').trim() : null,
           openAlexAPIKey: graph.API === 'OpenAlex' ? this.openAlexAPIKey.trim() : null,
           crossrefMailto: graph.API === 'Crossref' ? this.crossrefMailto.trim() : null,
           signal: abortController.signal
@@ -2499,6 +2501,7 @@ const vm = new Vue({
           localStorage.API = this.API
           localStorage.retrieveCitedArticles = this.retrieveCitedArticles
           localStorage.retrieveCitingArticles = this.retrieveCitingArticles
+          localStorage.semanticScholarAPIKey = this.semanticScholarAPIKey
           localStorage.customListScopeMode = this.customListScopeMode
         }
       } else {
@@ -2803,7 +2806,7 @@ const vm = new Vue({
       if (localStorage.API && possibleAPIs.includes(localStorage.API)) this.API = localStorage.API
       if (!isNaN(Number(localStorage.retrieveCitedArticles))) this.retrieveCitedArticles = Number(localStorage.retrieveCitedArticles)
       if (!isNaN(Number(localStorage.retrieveCitingArticles))) this.retrieveCitingArticles = Number(localStorage.retrieveCitingArticles)
-      localStorage.removeItem('semanticScholarAPIKey')
+      if (localStorage.semanticScholarAPIKey) this.semanticScholarAPIKey = localStorage.semanticScholarAPIKey
       if (this.enableInputInduced && ['input-induced', 'legacy-expanded'].includes(localStorage.customListScopeMode)) this.customListScopeMode = localStorage.customListScopeMode
 
       if (localStorage.graphs) this.addGraphs(JSON.parse(localStorage.graphs))

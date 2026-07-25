@@ -9,8 +9,8 @@ function loadAdapterSurface (options = {}) {
   function Vue (options) { return options }
   Vue.use = () => {}
   Vue.config = {}
-  const browserWindow = { location: { origin: 'https://example.test', pathname: '/index.html' } }
-  const localStorage = {}
+  const browserWindow = { location: { origin: 'https://example.test', pathname: '/index.html', search: '', hash: '', href: 'https://example.test/index.html' } }
+  const localStorage = Object.assign({ removeItem: function (key) { delete this[key] } }, options.localStorage || {})
   const sandbox = {
     URL,
     URLSearchParams,
@@ -31,7 +31,9 @@ function loadAdapterSurface (options = {}) {
   }
   sandbox.globalThis = sandbox
   const context = nodeVm.createContext(sandbox)
-  nodeVm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8'), context, { filename: 'index.js' })
+  let indexSource = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8')
+  if (options.enableInputInduced === false) indexSource = indexSource.replace('const ENABLE_INPUT_INDUCED = true', 'const ENABLE_INPUT_INDUCED = false')
+  nodeVm.runInContext(indexSource, context, { filename: 'index.js' })
   return {
     getAdapter: nodeVm.runInContext('getInputInducedAdapter', context),
     runAdapter: nodeVm.runInContext('runInputInducedAdapter', context),
@@ -43,6 +45,7 @@ function loadAdapterSurface (options = {}) {
     inputFileDois: nodeVm.runInContext('inputFileDois', context),
     inputInducedPreflightReason: nodeVm.runInContext('vm.methods.inputInducedPreflightReason', context),
     saveState: nodeVm.runInContext('vm.methods.saveState', context),
+    mounted: nodeVm.runInContext('vm.mounted', context),
     localStorage
   }
 }
@@ -112,17 +115,44 @@ test('input-induced API credentials are session-only and required for S2/OpenAle
     API: 'OpenAlex',
     retrieveCitedArticles: 10,
     retrieveCitingArticles: 10,
-    semanticScholarAPIKey: 'fixture-s2-key',
+    semanticScholarAPIKey: 'legacy-s2-key',
+    inputInducedSemanticScholarAPIKey: 'fixture-s2-key',
     openAlexAPIKey: 'fixture-oa-key',
     customListScopeMode: 'input-induced',
     errorMessage: message => { throw new Error(message) }
   }
   saveState.call(app, false, true)
-  assert.equal(localStorage.semanticScholarAPIKey, undefined)
+  assert.equal(localStorage.semanticScholarAPIKey, 'legacy-s2-key')
+  assert.equal(localStorage.inputInducedSemanticScholarAPIKey, undefined)
   assert.equal(localStorage.openAlexAPIKey, undefined)
-  assert.equal(inputInducedPreflightReason.call({ semanticScholarAPIKey: '', openAlexAPIKey: '', crossrefPreflightReason: () => null }, 'Semantic Scholar'), 'semantic_scholar_api_key_missing')
-  assert.equal(inputInducedPreflightReason.call({ semanticScholarAPIKey: '', openAlexAPIKey: '', crossrefPreflightReason: () => null }, 'OpenAlex'), 'openalex_api_key_missing')
-  assert.equal(inputInducedPreflightReason.call({ semanticScholarAPIKey: 'fixture-s2-key', openAlexAPIKey: 'fixture-oa-key', crossrefPreflightReason: () => null }, 'OpenAlex'), null)
+  assert.equal(inputInducedPreflightReason.call({ inputInducedSemanticScholarAPIKey: '', openAlexAPIKey: '', crossrefPreflightReason: () => null }, 'Semantic Scholar'), 'semantic_scholar_api_key_missing')
+  assert.equal(inputInducedPreflightReason.call({ inputInducedSemanticScholarAPIKey: '', openAlexAPIKey: '', crossrefPreflightReason: () => null }, 'OpenAlex'), 'openalex_api_key_missing')
+  assert.equal(inputInducedPreflightReason.call({ inputInducedSemanticScholarAPIKey: 'fixture-s2-key', openAlexAPIKey: 'fixture-oa-key', crossrefPreflightReason: () => null }, 'OpenAlex'), null)
+})
+
+test('legacy S2 storage survives when the input-induced flag is off', () => {
+  const { mounted, localStorage } = loadAdapterSurface({
+    enableInputInduced: false,
+    localStorage: { semanticScholarAPIKey: 'legacy-s2-key' }
+  })
+  const app = {
+    autosaveResults: false,
+    API: 'OpenAlex',
+    retrieveCitedArticles: 10,
+    retrieveCitingArticles: 10,
+    semanticScholarAPIKey: '',
+    inputInducedSemanticScholarAPIKey: '',
+    enableInputInduced: false,
+    customListScopeMode: 'legacy-expanded',
+    graphs: [],
+    isLoading: false,
+    editListOfIds: false,
+    errorMessage: message => { throw new Error(message) },
+    addGraphs: () => {}
+  }
+  mounted.call(app)
+  assert.equal(app.semanticScholarAPIKey, 'legacy-s2-key')
+  assert.equal(localStorage.semanticScholarAPIKey, 'legacy-s2-key')
 })
 
 test('missing session credentials block S2/OpenAlex starts and retries before fetch', async () => {
@@ -137,6 +167,7 @@ test('missing session credentials block S2/OpenAlex starts and retries before fe
     const app = {
       API,
       semanticScholarAPIKey: '',
+      inputInducedSemanticScholarAPIKey: '',
       openAlexAPIKey: '',
       crossrefMailto: '',
       listName: undefined,

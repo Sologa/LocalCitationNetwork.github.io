@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "kind": "citation-completeness-production-hardening",
+  "scopeMode": "input-induced",
+  "repository": {
+    "remote": "https://github.com/Sologa/LocalCitationNetwork.github.io.git",
+    "branch": "codex/controller-live-validation",
+    "implementationCommit": "6a49a17c4ac7f3283415e0f4cfed7bec8dae3865",
+    "implementationCommits": [
+      "15cb959867ade081c2e7bb6d8bee453e8c6a1b26",
+      "6a49a17c4ac7f3283415e0f4cfed7bec8dae3865"
+    ]
+  },
+  "input": {
+    "path": "data/induced-citation-network/input/doi_set.txt",
+    "count": 804,
+    "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954",
+    "sourceOrderPreserved": true,
+    "nodeUniverseExpansionAllowed": false
+  },
+  "semanticScholarFinalLive": {
+    "status": "complete",
+    "providerRunStatus": "partial",
+    "providerRunStatusInterpretation": "all requests terminal with zero failures; partial records provider citation-identity incompleteness",
+    "adapterVersion": "input-induced-v2",
+    "startedAt": "2026-07-25T14:40:16.598Z",
+    "finishedAt": "2026-07-25T15:02:21.378Z",
+    "credentialFile": "/Users/xjp/Desktop/Paper_DB/API/.env",
+    "credentialLoader": "S2_KEY then SEMANTIC_SCHOLAR_API_KEY",
+    "apiKeyLoaded": true,
+    "apiKeyPersisted": false,
+    "initialChunkSizes": [
+      500,
+      304
+    ],
+    "fieldNames": [
+      "paperId",
+      "externalIds",
+      "title",
+      "year",
+      "authors",
+      "referenceCount",
+      "references.paperId"
+    ],
+    "pacing": {
+      "configuredDispatchIntervalMs": 1200,
+      "observedAcceptanceFloorMs": 1100,
+      "observedMinimumStartGapMs": 1197,
+      "observedGapCountBelowFloor": 0,
+      "passed": true
+    },
+    "requests": {
+      "logicalReceiptCount": 423,
+      "attemptCount": 665,
+      "http200Count": 423,
+      "http429Count": 242,
+      "post200Count": 214,
+      "post429Count": 111,
+      "get200Count": 209,
+      "get429Count": 131,
+      "terminalFailureCount": 0,
+      "cancelledCount": 0
+    },
+    "receipts": {
+      "primary": 2,
+      "referenceBudgetBatch": 3,
+      "singletonBatch": 209,
+      "referencesPage": 209,
+      "recursiveAttemptCountMatchesProviderRun": true
+    },
+    "graph": {
+      "nodes": 804,
+      "internalEdges": 1099,
+      "outsideEdges": 0,
+      "resolved": 724,
+      "notFound": 80,
+      "retryExhausted": 0,
+      "identityCollision": 0,
+      "authorizationBlocked": 0,
+      "referencesAvailable": 45,
+      "referencesEmpty": 71,
+      "referencesPartial": 608,
+      "referencesMissing": 0,
+      "referencesUnavailable": 80,
+      "externalDropped": 20388,
+      "nullOrUnusableDropped": 3185,
+      "duplicateDropped": 0,
+      "selfLoopDropped": 0,
+      "persistedAliasNodeCount": 0
+    },
+    "validation": {
+      "schemaPassed": true,
+      "jsonRoundtripPassed": true,
+      "migrationStabilityPassed": true,
+      "sourceOrderPassed": true,
+      "closedSetPassed": true,
+      "guardHostPathPassed": true,
+      "summaryConsistencyPassed": true,
+      "secretMarkerScanPassed": true
+    },
+    "artifacts": {
+      "graphPath": "/private/tmp/lcn_semantic_fix_workers/s2-live-full-graph.json",
+      "graphSha256": "e252774ecd4bb874e9df777cd9f7ea14eed0e60b72eabe5c8021ea44ef10c638",
+      "summaryPath": "/private/tmp/lcn_semantic_fix_workers/s2-live-full-summary.json",
+      "summarySha256": "8d4a4809eb5b7ffd45b220cdca78cebd5cc1b64e7ae453cdd95b9175d5a6e123",
+      "localGuardPath": "/private/tmp/lcn_semantic_fix_workers/s2-live-full-guard-events.jsonl",
+      "trackedGuardPath": "guard-events.jsonl",
+      "guardSha256": "0b8793fb8490979c9bc315375ceef9fb76f951dac4a9a08b1be4ed2fe90a6c2a"
+    }
+  },
+  "semanticScholarDiagnostic1100ms": {
+    "verdict": "failed_acceptance",
+    "implementationCommit": "15cb959867ade081c2e7bb6d8bee453e8c6a1b26",
+    "attemptCount": 739,
+    "http200Count": 423,
+    "http429Count": 316,
+    "observedMinimumStartGapMs": 1092,
+    "observedGapCountBelow1100Ms": 6,
+    "observedGapCountBelow1000Ms": 0,
+    "reason": "did not satisfy the SDD observed-network-start floor",
+    "trackedGuardPath": "guard-events-1100ms-diagnostic.jsonl",
+    "guardSha256": "0570a16bcfb1ab52ec0930938be918e0dd77f08aa06b368e80f3a09a1071f43b"
+  },
+  "networkFreeReplays": {
+    "semanticScholarFrozenRaw": {
+      "networkCalls": 0,
+      "nodes": 804,
+      "internalEdges": 586,
+      "providerRunStatus": "partial",
+      "resolved": 724,
+      "notFound": 80,
+      "graphSha256": "987bb38208270fc224aab98c8b64a048516cfd00f85ccddb21e544895250a7a2"
+    },
+    "openAlexFrozenRaw": {
+      "networkCalls": 0,
+      "rawCheckpointCommit": "dd5c1344464f06db7a82cc73939f5dcc118207a0",
+      "replayedWithImplementationCommit": "6a49a17c4ac7f3283415e0f4cfed7bec8dae3865",
+      "nodes": 804,
+      "internalEdges": 924,
+      "outsideEdges": 0,
+      "resolved": 773,
+      "notFound": 31,
+      "requestCount": 17,
+      "targetAliasEdgeDeltaFromHistoricalReplay": 3,
+      "graphSha256": "18d9b2a3cdad48434af5d9b14501d1bb9e3454aa52cdbea42a34b717e09f4656"
+    }
+  },
+  "verification": {
+    "nodeTestPassed": 79,
+    "nodeTestFailed": 0,
+    "gitDiffCheckPassed": true,
+    "terraFinalReadback": {
+      "verdict": "PASS",
+      "liveApiCalls": 0,
+      "edits": 0,
+      "findings": []
+    }
+  },
+  "artifactBoundary": {
+    "rawPayloadTrackedInGit": false,
+    "bulkGraphEnteredControllerContext": false,
+    "redactedGuardTrackedInGit": true,
+    "checksumsFile": "artifact-checksums.sha256"
+  }
+}

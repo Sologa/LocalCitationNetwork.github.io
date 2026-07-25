@@ -1,5 +1,10 @@
 # OpenAlex full live validation
 
+> Historical pre-alias replay：這個 package 的 921-edge graph 沒有把 duplicate
+> DOI 的 alternate Work IDs 作為 target-only aliases。Current replay 是 924
+> edges、0 outside edges，記錄在
+> [`../../semantic-completeness-fix/`](../../semantic-completeness-fix/)。
+
 這個 evidence package 記錄 canonical 804 DOI set 的完整 live `OpenAlex`
 驗證。Production code 固定在
 `dd5c1344464f06db7a82cc73939f5dcc118207a0`；完整 provider responses 與

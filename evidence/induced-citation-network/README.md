@@ -4,7 +4,8 @@
 
 ## Evidence index
 
-- `full-live-validation/`：canonical 804 DOI 的完整 guarded `Semantic Scholar` live run、closed-set graph validation、redacted receipts 與 local-only raw artifact checksums。
+- `semantic-completeness-fix/`：目前 canonical production evidence；包含 S2 selective citation recovery、OpenAlex target aliases、1200ms final live pacing、已知 FAIL diagnostic、Terra readback 與 checksums。
+- `full-live-validation/`：歷史 pre-recovery baseline；保存當時的 S2/OpenAlex live evidence，不代表目前 final graph semantics。
 - `implementation-smoke/`：implementation smoke evidence。
 - `normalized/`、`requests/`、`raw/`：三筆 bounded provider probes。
 

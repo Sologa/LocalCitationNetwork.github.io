@@ -1,5 +1,10 @@
 # Full live validation
 
+> Historical baseline：這個 package 是 citation-completeness recovery 與
+> OpenAlex target-alias 修正前的 evidence，不是目前 final acceptance。
+> Current evidence 在
+> [`../semantic-completeness-fix/`](../semantic-completeness-fix/)。
+
 這個 evidence root 保存 canonical 804 DOI set 的 provider-specific live
 validation。根目錄的 `manifest.json` 與以下內容記錄 `Semantic Scholar`；
 `OpenAlex` 的完整結果在 [`openalex/README.md`](openalex/README.md)。

@@ -5,6 +5,7 @@ const test = require('node:test')
 const induced = require('../induced-network.js')
 
 const sici = '10.1002/(sici)1097-4571(1998)49:13<1206::aid-asi7>3.3.co;2-6'
+const s2Fields = ['paperId', 'externalIds', 'title', 'year', 'authors', 'referenceCount', 'references.paperId']
 
 function fakeDois (count) {
   return Array.from({ length: count }, (_, index) => `10.1234/item-${String(index + 1).padStart(4, '0')}`)
@@ -20,7 +21,7 @@ function completeS2ProviderRun () {
       chunkId: 's2-1', inputStart: 1, inputEnd: 1, inputPositions: [1], itemCount: 1, attemptCount: 1,
       status: 'succeeded', httpStatus: 200, retryAfterMs: null, nextEligibleAt: null, splitReason: null,
       finalRequestUrlLength: 120, resumedFromChunkIds: [], resolvedCount: 1, notFoundCount: 0, warningCodes: [],
-      requestDescriptor: { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', fieldNames: ['paperId'], itemCount: 1 }
+      requestDescriptor: { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', fieldNames: s2Fields, itemCount: 1 }
     }],
     failedChunkIds: [],
     cancelledChunkIds: []
@@ -461,7 +462,7 @@ test('validates terminal receipts and sanitizes leaked receipt identity fields b
         chunkId: 's2-1', inputStart: 1, inputEnd: 1, inputPositions: [1], itemCount: 1, attemptCount: 1,
         status: 'succeeded', httpStatus: 200, retryAfterMs: null, nextEligibleAt: null, splitReason: null,
         finalRequestUrlLength: 120, resumedFromChunkIds: [], resolvedCount: 1, notFoundCount: 0, warningCodes: [],
-        requestDescriptor: { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', fieldNames: ['paperId'], itemCount: 1 }
+        requestDescriptor: { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', fieldNames: s2Fields, itemCount: 1 }
       }],
       failedChunkIds: [],
       cancelledChunkIds: []
@@ -517,6 +518,50 @@ test('validates terminal receipts and sanitizes leaked receipt identity fields b
   const invalidRetryAfter = structuredClone(graph)
   invalidRetryAfter.providerRun.chunks[0].retryAfterMs = -1
   assert.throws(() => induced.migrateGraph(invalidRetryAfter), /retryAfterMs must be a non-negative integer or null/)
+
+  const invalidUrlLength = structuredClone(graph)
+  invalidUrlLength.providerRun.chunks[0].finalRequestUrlLength = 'not-an-integer'
+  assert.throws(() => induced.migrateGraph(invalidUrlLength), /finalRequestUrlLength must be a non-negative integer or null/)
+
+  const invalidResolvedCount = structuredClone(graph)
+  invalidResolvedCount.providerRun.chunks[0].resolvedCount = -1
+  assert.throws(() => induced.migrateGraph(invalidResolvedCount), /resolvedCount must be a non-negative integer/)
+
+  const invalidNotFoundCount = structuredClone(graph)
+  invalidNotFoundCount.providerRun.chunks[0].notFoundCount = 'not-an-integer'
+  assert.throws(() => induced.migrateGraph(invalidNotFoundCount), /notFoundCount must be a non-negative integer/)
+
+  const invalidWarningCodes = structuredClone(graph)
+  invalidWarningCodes.providerRun.chunks[0].warningCodes = 'not-an-array'
+  assert.throws(() => induced.migrateGraph(invalidWarningCodes), /warningCodes must be an array of non-empty strings/)
+
+  const invalidProviderFields = structuredClone(graph)
+  invalidProviderFields.providerRun.chunks[0].requestDescriptor.fieldNames = ['paperId']
+  assert.throws(() => induced.migrateGraph(invalidProviderFields), /fieldNames must exactly match provider fields/)
+
+  const oversizedOpenAlexUrl = structuredClone(graph)
+  oversizedOpenAlexUrl.API = 'OpenAlex'
+  oversizedOpenAlexUrl.providerRun.provider = 'OpenAlex'
+  oversizedOpenAlexUrl.providerRun.chunkSize = 100
+  oversizedOpenAlexUrl.providerRun.chunks[0].finalRequestUrlLength = 7501
+  Object.assign(oversizedOpenAlexUrl.providerRun.chunks[0].requestDescriptor, {
+    host: 'api.openalex.org',
+    path: '/works',
+    method: 'GET',
+    fieldNames: ['id', 'doi', 'title', 'publication_year', 'authorships', 'primary_location', 'type', 'publication_date', 'referenced_works', 'referenced_works_count']
+  })
+  assert.throws(() => induced.migrateGraph(oversizedOpenAlexUrl), /attempted OpenAlex chunk receipt exceeds the URL length limit/)
+
+  const oversizedFailedOpenAlexUrl = structuredClone(oversizedOpenAlexUrl)
+  oversizedFailedOpenAlexUrl.providerRun.status = 'failed'
+  oversizedFailedOpenAlexUrl.providerRun.failedChunkIds = ['s2-1']
+  Object.assign(oversizedFailedOpenAlexUrl.providerRun.chunks[0], {
+    status: 'failed_terminal',
+    httpStatus: 414,
+    resolvedCount: 0,
+    notFoundCount: 0
+  })
+  assert.throws(() => induced.migrateGraph(oversizedFailedOpenAlexUrl), /attempted OpenAlex chunk receipt exceeds the URL length limit/)
 
   const inconsistentStatus = structuredClone(graph)
   inconsistentStatus.providerRun.chunks[0].status = 'partial'

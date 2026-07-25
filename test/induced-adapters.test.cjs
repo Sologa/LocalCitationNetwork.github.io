@@ -164,7 +164,7 @@ test('OpenAlex resolves a duplicate DOI through the exact same-provider route an
   assert.ok(calls.every(call => call.init.headers.Authorization === 'Bearer fixture-oa-key'))
   assert.equal(run.providerRun.status, 'complete')
   assert.equal(run.providerRun.requestCount, 8)
-  assert.equal(run.providerRun.adapterVersion, 'input-induced-v2')
+  assert.equal(run.providerRun.adapterVersion, 'input-induced-v3')
   assert.equal(run.providerRun.chunks.length, 1)
   assert.equal(run.providerRun.chunks[0].attemptCount, 1)
   assert.equal(run.providerRun.chunks[0].status, 'succeeded')
@@ -312,23 +312,263 @@ test('OpenAlex rejects a list record without a DOI instead of silently classifyi
   })
 })
 
-test('OpenAlex fails closed when meta.count shows that a duplicate pushed a requested result beyond the first 100-item page', async () => {
-  const { getAdapter } = loadAdapterSurface()
-  let adapter
-  adapter = getAdapter('OpenAlex', {
+test('OpenAlex adaptively bisects a truncated 100-item response and records every follow-up request', async () => {
+  let clock = 0
+  const calls = []
+  const runtime = {
     openAlexAPIKey: 'fixture-oa-key',
-    fetchImpl: async () => {
-      const chunk = adapter.buildChunks(nodes(100))[0]
-      const results = chunk.items.slice(0, 99).map((doi, index) => openAlexWork('W' + (index + 1), doi))
-      results.push(openAlexWork('W-duplicate', chunk.items[0]))
-      return jsonResponse({ meta: { count: 101, page: 1, per_page: 100 }, results })
+    fetchImpl: async url => {
+      const parsed = new URL(url)
+      calls.push({ pathname: parsed.pathname, startedAt: clock })
+      if (parsed.pathname !== '/works') return jsonResponse(openAlexWork('W-canonical', '10.1234/item-1'))
+      const chunkDois = parsed.searchParams.get('filter').slice('doi:'.length).split('|')
+      if (chunkDois.length === 100) {
+        const results = chunkDois.slice(0, 99).map((doi, index) => openAlexWork('W' + (index + 1), doi))
+        results.push(openAlexWork('W-canonical', chunkDois[0]))
+        return jsonResponse({ meta: { count: 101, page: 1, per_page: 100 }, results })
+      }
+      const results = chunkDois.map((doi, index) => openAlexWork('W-split-' + chunkDois[0] + '-' + index, doi))
+      if (chunkDois.includes('10.1234/item-1')) {
+        results[0] = openAlexWork('W1', '10.1234/item-1')
+        results.push(openAlexWork('W-canonical', '10.1234/item-1'))
+      }
+      return jsonResponse({ meta: { count: results.length, page: 1, per_page: 100 }, results })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
     }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(Array.from({ length: 100 }, (_, index) => `10.1234/item-${index + 1}`))
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  const parent = run.providerRun.chunks[0]
+  const children = run.providerRun.chunks.slice(1)
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.requestCount, 4)
+  assert.equal(run.providerRun.chunks.length, 3)
+  assert.equal(parent.status, 'partial')
+  assert.equal(parent.warningCodes.join(','), 'openalex_results_truncated')
+  assert.deepEqual(children.map(receipt => receipt.itemCount), [50, 50])
+  assert.ok(children.every(receipt => receipt.splitReason === 'openalex_results_truncated' && receipt.resumedFromChunkIds[0] === parent.chunkId))
+  assert.equal(children.flatMap(receipt => receipt.identityResolutionReceipts || []).length, 1)
+  assert.deepEqual(calls.map(call => call.startedAt), [0, 1000, 2000, 3000])
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(built.statusSummary.resolved, 100)
+  assert.equal(built.statusSummary.notFound, 0)
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'OpenAlex',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, run.providerRun, { scopeMode: 'input-induced' })
+  }
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
+  const missingParentWarning = JSON.parse(JSON.stringify(graph))
+  missingParentWarning.providerRun.chunks[0].warningCodes = []
+  assert.match(InducedNetwork.validateInputInducedGraph(missingParentWarning).errors.join('\n'), /truncation split parent/)
+  const overlappingSplitPositions = JSON.parse(JSON.stringify(graph))
+  overlappingSplitPositions.providerRun.chunks[2].inputPositions[0] = overlappingSplitPositions.providerRun.chunks[1].inputPositions[0]
+  assert.match(InducedNetwork.validateInputInducedGraph(overlappingSplitPositions).errors.join('\n'), /exact ordered halves/)
+  const swappedSplitReceipts = JSON.parse(JSON.stringify(graph))
+  ;[swappedSplitReceipts.providerRun.chunks[1], swappedSplitReceipts.providerRun.chunks[2]] = [swappedSplitReceipts.providerRun.chunks[2], swappedSplitReceipts.providerRun.chunks[1]]
+  assert.match(InducedNetwork.validateInputInducedGraph(swappedSplitReceipts).errors.join('\n'), /exact ordered halves/)
+  const identityOnTruncatedParent = JSON.parse(JSON.stringify(graph))
+  const splitChildWithIdentity = identityOnTruncatedParent.providerRun.chunks.find(receipt => receipt.identityResolutionReceipts?.length)
+  identityOnTruncatedParent.providerRun.chunks[0].identityResolutionReceipts = splitChildWithIdentity.identityResolutionReceipts.splice(0)
+  assert.match(InducedNetwork.validateInputInducedGraph(identityOnTruncatedParent).errors.join('\n'), /truncation parent cannot contain identity resolution receipts/)
+  const splitFieldDrift = JSON.parse(JSON.stringify(graph))
+  splitFieldDrift.providerRun.chunks[1].requestDescriptor.fieldNames = ['id']
+  assert.match(InducedNetwork.validateInputInducedGraph(splitFieldDrift).errors.join('\n'), /fieldNames must exactly match provider fields|must match the parent/)
+})
+
+test('OpenAlex fails closed when one DOI alone still exceeds one result page', async () => {
+  const { getAdapter } = loadAdapterSurface()
+  const adapter = getAdapter('OpenAlex', {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async () => jsonResponse({
+      meta: { count: 101, page: 1, per_page: 100 },
+      results: Array.from({ length: 100 }, (_, index) => openAlexWork('W' + index, '10.1234/item-1'))
+    })
   })
-  await assert.rejects(() => adapter.execute(adapter.buildChunks(nodes(100))[0]), error => {
-    assert.equal(error.code, 'openalex_results_truncated')
+  await assert.rejects(() => adapter.execute(adapter.buildChunks(nodes(1))[0]), error => {
+    assert.equal(error.code, 'openalex_singleton_results_truncated')
     assert.equal(error.retryable, false)
     return true
   })
+})
+
+test('OpenAlex recursively bisects truncation and retries only a 429 split leaf beyond the finite cap', async () => {
+  let clock = 0
+  let leafAttempts = 0
+  const starts = []
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async url => {
+      starts.push(clock)
+      const chunkDois = new URL(url).searchParams.get('filter').slice('doi:'.length).split('|')
+      if (chunkDois.length === 4) {
+        return jsonResponse({
+          meta: { count: 5, page: 1, per_page: 100 },
+          results: chunkDois.map((doi, index) => openAlexWork('W-parent-' + index, doi))
+        })
+      }
+      if (chunkDois.join(',') === '10.2000/a,10.2000/b') {
+        return jsonResponse({
+          meta: { count: 3, page: 1, per_page: 100 },
+          results: chunkDois.map((doi, index) => openAlexWork('W-child-' + index, doi))
+        })
+      }
+      if (chunkDois.length === 1 && chunkDois[0] === '10.2000/a') {
+        leafAttempts++
+        if (leafAttempts <= 6) return jsonResponse({}, 429, '0')
+      }
+      return jsonResponse({
+        meta: { count: chunkDois.length, page: 1, per_page: 100 },
+        results: chunkDois.map((doi, index) => openAlexWork('W-leaf-' + doi + '-' + index, doi))
+      })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.2000/a', '10.2000/b', '10.2000/c', '10.2000/d'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(run.providerRun.status, 'complete')
+  assert.equal(run.providerRun.chunks.length, 5)
+  assert.equal(run.providerRun.requestCount, 11)
+  assert.deepEqual(run.providerRun.chunks.map(receipt => receipt.attemptCount), [1, 1, 1, 7, 1])
+  assert.deepEqual(starts, Array.from({ length: 11 }, (_, index) => index * 1000))
+  assert.equal(run.providerRun.chunks.filter(receipt => receipt.warningCodes.includes('openalex_results_truncated')).length, 2)
+  const built = InducedNetwork.buildInputInducedGraph(model, run.records)
+  assert.equal(built.statusSummary.resolved, 4)
+  assert.equal(built.statusSummary.retryExhausted, 0)
+})
+
+test('OpenAlex cancellation during truncation-split pacing records both unstarted children', async () => {
+  let calls = 0
+  let clock = 0
+  const controller = new AbortController()
+  const runtime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    signal: controller.signal,
+    fetchImpl: async () => {
+      calls++
+      return jsonResponse({
+        meta: { count: 3, page: 1, per_page: 100 },
+        results: [openAlexWork('W1', '10.2000/a'), openAlexWork('W2', '10.2000/b')]
+      })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => {
+        clock += milliseconds
+        controller.abort()
+      }
+    }
+  }
+  const { getAdapter, runAdapter } = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.2000/a', '10.2000/b'])
+  const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
+  assert.equal(calls, 1)
+  assert.equal(run.providerRun.status, 'cancelled')
+  assert.equal(run.providerRun.requestCount, 1)
+  assert.equal(run.providerRun.chunks.length, 3)
+  assert.deepEqual(run.providerRun.chunks.slice(1).map(receipt => receipt.status), ['cancelled', 'cancelled'])
+  assert.deepEqual(run.providerRun.chunks.slice(1).map(receipt => receipt.attemptCount), [0, 0])
+})
+
+test('OpenAlex UI retry supersedes only an exhausted truncation-split leaf', async () => {
+  let clock = 0
+  const firstRuntime = {
+    openAlexAPIKey: 'fixture-oa-key',
+    fetchImpl: async url => {
+      const chunkDois = new URL(url).searchParams.get('filter').slice('doi:'.length).split('|')
+      if (chunkDois.length === 4) {
+        return jsonResponse({
+          meta: { count: 5, page: 1, per_page: 100 },
+          results: chunkDois.map((doi, index) => openAlexWork('W-parent-' + index, doi))
+        })
+      }
+      if (chunkDois.join(',') === '10.2000/a,10.2000/b') return jsonResponse({}, 503)
+      return jsonResponse({
+        meta: { count: chunkDois.length, page: 1, per_page: 100 },
+        results: chunkDois.map((doi, index) => openAlexWork('W-success-' + index, doi))
+      })
+    },
+    schedulerOptions: {
+      now: () => clock,
+      random: () => 0,
+      sleep: async milliseconds => { clock += milliseconds }
+    }
+  }
+  const firstSurface = loadAdapterSurface()
+  const model = InducedNetwork.buildInputLedger(['10.2000/a', '10.2000/b', '10.2000/c', '10.2000/d'])
+  const firstRun = await firstSurface.runAdapter(firstSurface.getAdapter('OpenAlex', firstRuntime), model, firstRuntime)
+  assert.equal(firstRun.providerRun.status, 'partial')
+  assert.equal(firstRun.providerRun.requestCount, 7)
+  assert.equal(firstRun.providerRun.failedChunkIds.join(','), 'oa-1-truncation-1')
+
+  const built = InducedNetwork.buildInputInducedGraph(model, firstRun.records)
+  const graph = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'OpenAlex',
+    source: { id: null, references: model.includedDois, citations: [] },
+    inputLedger: built.inputLedger,
+    seedArticles: built.seedArticles,
+    citedArticles: [],
+    citingArticles: [],
+    edges: built.edges,
+    statusSummary: built.statusSummary,
+    providerRun: Object.assign({}, firstRun.providerRun, { scopeMode: 'input-induced' })
+  }
+  Object.defineProperty(graph, '_inducedRecords', { value: firstRun.records, writable: true, configurable: true })
+
+  const retryDois = []
+  const retrySurface = loadAdapterSurface({
+    fetchImpl: async url => {
+      const chunkDois = new URL(url).searchParams.get('filter').slice('doi:'.length).split('|')
+      retryDois.push(...chunkDois)
+      return jsonResponse({
+        meta: { count: chunkDois.length, page: 1, per_page: 100 },
+        results: chunkDois.map((doi, index) => openAlexWork('W-retry-' + index, doi))
+      })
+    }
+  })
+  const app = {
+    currentGraph: graph,
+    openAlexAPIKey: 'fixture-oa-key',
+    isLoading: false,
+    inputInducedAbortController: undefined,
+    $set: (target, key, value) => { target[key] = value },
+    init: () => {},
+    saveState: () => {},
+    errorMessage: message => { throw new Error(message) },
+    inputInducedPreflightReason: () => null,
+    applyInputInducedBuild: function (...args) { return retrySurface.applyInputInducedBuild.call(this, ...args) }
+  }
+  const retried = await retrySurface.retryFailedInputInducedChunks.call(app)
+  assert.equal(retried, true)
+  assert.deepEqual(retryDois, ['10.2000/a', '10.2000/b'])
+  assert.equal(graph.providerRun.status, 'complete')
+  assert.equal(graph.providerRun.requestCount, 8)
+  assert.equal(graph.providerRun.chunks.length, 4)
+  assert.equal(graph.providerRun.chunks[3].resumedFromChunkIds.join(','), 'oa-1-truncation-1')
+  assert.equal(graph.statusSummary.resolved, 4)
+  assert.equal(graph.statusSummary.retryExhausted, 0)
+  assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
 })
 
 test('OpenAlex treats repeated rows for one Work ID as one collision candidate', async () => {
@@ -493,11 +733,16 @@ test('canonical 804 DOI plan uses provider-specific bounds without loss', () => 
   assert.equal(crossref.minIntervalMs, 1000)
 })
 
-test('canonical 804 OpenAlex fixture resolves the observed oa-3 duplicate with nine primary receipts and one exact-DOI child', async () => {
+test('canonical 804 OpenAlex fixture reproduces three live collisions and the oa-6 adaptive truncation split', async () => {
   const canonicalDois = fs.readFileSync(path.join(__dirname, '..', 'data', 'induced-citation-network', 'input', 'doi_set.txt'), 'utf8').trim().split(/\r?\n/)
-  const targetDoi = '10.3233/ssw200037'
-  const targetIndex = canonicalDois.indexOf(targetDoi)
-  assert.ok(targetIndex >= 200 && targetIndex < 300)
+  const collisions = {
+    '10.3233/ssw200037': { candidates: ['W3158794813', 'W3014089773'], selected: 'W3014089773', omissions: 2 },
+    '10.18653/v1/2023.acl-short.119': { candidates: ['W39629494', 'W4385571667'], selected: 'W4385571667', omissions: 6 },
+    '10.1108/jd-07-2025-0207': { candidates: ['W4417287242', 'W7128430305'], selected: 'W7128430305', omissions: 0 }
+  }
+  assert.equal(canonicalDois.indexOf('10.3233/ssw200037') + 1, 237)
+  assert.equal(canonicalDois.indexOf('10.18653/v1/2023.acl-short.119') + 1, 322)
+  assert.equal(canonicalDois.indexOf('10.1108/jd-07-2025-0207') + 1, 586)
   let clock = 0
   const calls = []
   const runtime = {
@@ -511,23 +756,33 @@ test('canonical 804 OpenAlex fixture resolves the observed oa-3 duplicate with n
         startedAt: clock,
         authorization: init.headers.Authorization
       })
-      if (parsed.pathname !== '/works') return jsonResponse(openAlexWork('W3014089773', targetDoi, 'Canonical collision work'))
+      if (parsed.pathname !== '/works') {
+        const requestedDoi = decodeURIComponent(parsed.pathname.slice('/works/'.length)).replace(/^https:\/\/doi\.org\//, '')
+        return jsonResponse(openAlexWork(collisions[requestedDoi].selected, requestedDoi, 'Canonical collision work'))
+      }
       const chunkDois = parsed.searchParams.get('filter').slice('doi:'.length).split('|')
-      const omissions = chunkDois.includes(targetDoi)
-        ? chunkDois.filter(doi => doi !== targetDoi).slice(0, 2)
-        : []
+      const collisionDoi = Object.keys(collisions).find(doi => chunkDois.includes(doi))
+      const isTruncatedOa6Parent = chunkDois.length === 100 && chunkDois.includes('10.1108/jd-07-2025-0207')
+      const omissions = isTruncatedOa6Parent
+        ? [chunkDois.at(-1)]
+        : collisionDoi
+            ? chunkDois.filter(doi => doi !== collisionDoi).slice(0, collisions[collisionDoi].omissions)
+            : []
       const omissionSet = new Set(omissions)
       const results = []
       chunkDois.forEach(function (doi) {
         if (omissionSet.has(doi)) return
-        if (doi === targetDoi) {
-          results.push(openAlexWork('W3158794813', doi, 'Duplicate collision work'))
-          results.push(openAlexWork('W3014089773', doi, 'Canonical collision work'))
+        if (doi === collisionDoi) {
+          results.push(openAlexWork(collisions[doi].candidates[0], doi, 'Duplicate collision work'))
+          results.push(openAlexWork(collisions[doi].candidates[1], doi, 'Canonical collision work'))
           return
         }
         results.push(openAlexWork('W' + (canonicalDois.indexOf(doi) + 1000000), doi))
       })
-      return jsonResponse({ meta: { count: results.length, page: 1, per_page: 100 }, results })
+      return jsonResponse({
+        meta: { count: isTruncatedOa6Parent ? 101 : results.length, page: 1, per_page: 100 },
+        results
+      })
     },
     schedulerOptions: {
       now: () => clock,
@@ -540,21 +795,27 @@ test('canonical 804 OpenAlex fixture resolves the observed oa-3 duplicate with n
   const run = await runAdapter(getAdapter('OpenAlex', runtime), model, runtime)
   const identityReceipts = run.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || [])
   assert.equal(run.providerRun.status, 'complete')
-  assert.equal(run.providerRun.chunks.length, 9)
-  assert.equal(identityReceipts.length, 1)
-  assert.ok(identityReceipts[0].finalRequestUrlLength <= 7500)
-  assert.equal(run.providerRun.requestCount, 10)
-  assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [100, 100, 100, 100, 100, 100, 100, 100, 4])
-  assert.deepEqual(calls.map(call => call.startedAt), [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000])
+  assert.equal(run.providerRun.adapterVersion, 'input-induced-v3')
+  assert.equal(run.providerRun.chunks.length, 11)
+  assert.equal(identityReceipts.length, 3)
+  assert.ok(identityReceipts.every(receipt => receipt.finalRequestUrlLength <= 7500))
+  assert.equal(run.providerRun.requestCount, 14)
+  assert.deepEqual(run.providerRun.chunks.map(chunk => chunk.itemCount), [100, 100, 100, 100, 100, 100, 100, 100, 4, 50, 50])
+  assert.deepEqual(calls.map(call => call.startedAt), Array.from({ length: 14 }, (_, index) => index * 1000))
   assert.ok(calls.every(call => call.host === 'api.openalex.org' && call.authorization === 'Bearer fixture-oa-key'))
-  assert.equal(calls.filter(call => call.pathname === '/works' && call.filter?.startsWith('doi:')).length, 9)
-  assert.equal(calls.filter(call => call.pathname.startsWith('/works/') && call.filter === null).length, 1)
+  assert.equal(calls.filter(call => call.pathname === '/works' && call.filter?.startsWith('doi:')).length, 11)
+  assert.equal(calls.filter(call => call.pathname.startsWith('/works/') && call.filter === null).length, 3)
   assert.ok(calls.every(call => !String(call.filter).includes('cites:')))
+  const truncationParent = run.providerRun.chunks.find(chunk => chunk.warningCodes.includes('openalex_results_truncated'))
+  const truncationChildren = run.providerRun.chunks.filter(chunk => chunk.resumedFromChunkIds.includes(truncationParent.chunkId))
+  assert.equal(truncationParent.status, 'partial')
+  assert.equal(truncationChildren.length, 2)
+  assert.ok(truncationChildren.every(chunk => chunk.splitReason === 'openalex_results_truncated'))
 
   const built = InducedNetwork.buildInputInducedGraph(model, run.records)
   assert.equal(built.seedArticles.length, 804)
-  assert.equal(built.statusSummary.resolved, 802)
-  assert.equal(built.statusSummary.notFound, 2)
+  assert.equal(built.statusSummary.resolved, 796)
+  assert.equal(built.statusSummary.notFound, 8)
   assert.equal(built.statusSummary.identityCollision, 0)
   assert.equal(built.statusSummary.retryExhausted, 0)
   assert.equal(built.edges.length, 0)
@@ -574,8 +835,8 @@ test('canonical 804 OpenAlex fixture resolves the observed oa-3 duplicate with n
   assert.deepEqual(InducedNetwork.validateInputInducedGraph(graph), { valid: true, errors: [] })
   const restored = InducedNetwork.migrateGraph(JSON.parse(JSON.stringify(graph)))
   assert.equal(restored.seedArticles.length, 804)
-  assert.equal(restored.providerRun.requestCount, 10)
-  assert.equal(restored.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || []).length, 1)
+  assert.equal(restored.providerRun.requestCount, 14)
+  assert.equal(restored.providerRun.chunks.flatMap(chunk => chunk.identityResolutionReceipts || []).length, 3)
 })
 
 test('S2 adapter follows Retry-After and completes without provider fallback', async () => {

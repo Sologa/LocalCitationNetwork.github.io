@@ -15,6 +15,29 @@
   const PROVIDER_RUN_KEYS = new Set(['runId', 'provider', 'scopeMode', 'status', 'requestCount', 'startedAt', 'finishedAt', 'adapterVersion', 'chunkSize', 'chunks', 'failedChunkIds', 'cancelledChunkIds', 'crossrefIdentityApproval', 'resumeAttemptCount'])
   const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor', 'identityResolutionReceipts'])
   const REQUEST_DESCRIPTOR_KEYS = new Set(['host', 'path', 'method', 'fieldNames', 'itemCount'])
+  const PROVIDER_REQUEST_RULES = {
+    'Semantic Scholar': {
+      host: 'api.semanticscholar.org',
+      path: '/graph/v1/paper/batch',
+      method: 'POST',
+      maxItems: 500,
+      fieldNames: ['paperId', 'externalIds', 'title', 'year', 'authors', 'referenceCount', 'references.paperId']
+    },
+    OpenAlex: {
+      host: 'api.openalex.org',
+      path: '/works',
+      method: 'GET',
+      maxItems: 100,
+      fieldNames: ['id', 'doi', 'title', 'publication_year', 'authorships', 'primary_location', 'type', 'publication_date', 'referenced_works', 'referenced_works_count']
+    },
+    Crossref: {
+      host: 'api.crossref.org',
+      path: '/works',
+      method: 'GET',
+      maxItems: 1,
+      fieldNames: ['DOI', 'title', 'author', 'issued', 'container-title', 'reference', 'is-referenced-by-count', 'type']
+    }
+  }
   const EMAIL_VALUE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   const MAX_DATE_MS = 8640000000000000
   const MAX_TIMER_DELAY_MS = 2147483647
@@ -981,9 +1004,11 @@
     if (!Array.isArray(providerRun.failedChunkIds)) errors.push('providerRun failedChunkIds must be an array')
     if (!Array.isArray(providerRun.cancelledChunkIds)) errors.push('providerRun cancelledChunkIds must be an array')
     if (!Number.isInteger(providerRun.requestCount) || providerRun.requestCount < 0) errors.push('providerRun requestCount must be a non-negative integer')
+    if (providerRun.chunkSize !== undefined && providerRun.chunkSize !== null && (!Number.isInteger(providerRun.chunkSize) || providerRun.chunkSize < 1)) errors.push('providerRun chunkSize must be a positive integer or null')
     if (providerRun.crossrefIdentityApproval !== undefined && providerRun.crossrefIdentityApproval !== null && typeof providerRun.crossrefIdentityApproval !== 'boolean') errors.push('providerRun crossrefIdentityApproval must be boolean or null')
 
     const chunks = Array.isArray(providerRun.chunks) ? providerRun.chunks : []
+    const providerRule = PROVIDER_REQUEST_RULES[providerRun.provider]
     const terminalRun = PROVIDER_RUN_STATUSES.has(providerRun.status) && !['idle', 'running'].includes(providerRun.status)
     const allowedPositions = new Set((model && model.nodes ? model.nodes : []).map(function (node) { return node.inputOrder }))
     const chunkIds = new Set()
@@ -1019,6 +1044,22 @@
         const eligibleAt = typeof receipt.nextEligibleAt === 'string' ? Date.parse(receipt.nextEligibleAt) : NaN
         if (Number.isNaN(eligibleAt) || new Date(eligibleAt).toISOString() !== receipt.nextEligibleAt) errors.push('chunk receipt nextEligibleAt must be a canonical ISO timestamp or null')
       }
+      if (!Number.isInteger(receipt.resolvedCount) || receipt.resolvedCount < 0) errors.push('chunk receipt resolvedCount must be a non-negative integer')
+      if (!Number.isInteger(receipt.notFoundCount) || receipt.notFoundCount < 0) errors.push('chunk receipt notFoundCount must be a non-negative integer')
+      if (Number.isInteger(receipt.resolvedCount) && Number.isInteger(receipt.notFoundCount) && Number.isInteger(receipt.itemCount) && receipt.resolvedCount + receipt.notFoundCount > receipt.itemCount) errors.push('chunk receipt result counts cannot exceed itemCount')
+      if (!Array.isArray(receipt.warningCodes) || receipt.warningCodes.some(function (warningCode) { return typeof warningCode !== 'string' || !warningCode })) errors.push('chunk receipt warningCodes must be an array of non-empty strings')
+      else if (new Set(receipt.warningCodes).size !== receipt.warningCodes.length) errors.push('chunk receipt warningCodes must be unique')
+      if (receipt.splitReason !== undefined && receipt.splitReason !== null && !['encoded_url_length', 'openalex_results_truncated'].includes(receipt.splitReason)) errors.push('chunk receipt splitReason is invalid')
+      if (receipt.finalRequestUrlLength !== undefined && receipt.finalRequestUrlLength !== null && (!Number.isInteger(receipt.finalRequestUrlLength) || receipt.finalRequestUrlLength < 0)) errors.push('chunk receipt finalRequestUrlLength must be a non-negative integer or null')
+      if (providerRun.provider === 'OpenAlex' && (!Number.isInteger(receipt.finalRequestUrlLength) || receipt.finalRequestUrlLength < 0)) errors.push('OpenAlex chunk receipts require finalRequestUrlLength')
+      if (providerRun.provider === 'OpenAlex' && receipt.attemptCount > 0 && receipt.finalRequestUrlLength > 7500) errors.push('attempted OpenAlex chunk receipt exceeds the URL length limit')
+      const blockedBeforeAttempt = receipt.status === 'failed_terminal' &&
+        receipt.attemptCount === 0 &&
+        Array.isArray(receipt.warningCodes) &&
+        receipt.warningCodes.includes('request_url_too_long') &&
+        Number.isInteger(receipt.finalRequestUrlLength) &&
+        receipt.finalRequestUrlLength > 7500
+      if (receipt.status !== 'cancelled' && receipt.attemptCount < 1 && !blockedBeforeAttempt) errors.push('non-cancelled chunk receipts require at least one attempt')
 
       const inputPositions = receipt.inputPositions
       let positionsValid = Array.isArray(inputPositions)
@@ -1030,6 +1071,7 @@
           if (!Number.isInteger(inputPosition) || !allowedPositions.has(inputPosition) || inputPosition <= previousPosition) positionsValid = false
           previousPosition = inputPosition
         })
+        if (!inputPositions.length) positionsValid = false
         if (!positionsValid) errors.push('chunk receipt inputPositions must be ordered, unique, and within the input universe')
         if (!Number.isInteger(receipt.itemCount) || receipt.itemCount !== inputPositions.length) errors.push('chunk receipt itemCount must match inputPositions')
         if (inputPositions.length && (receipt.inputStart !== inputPositions[0] || receipt.inputEnd !== inputPositions[inputPositions.length - 1])) errors.push('chunk receipt inputStart/inputEnd must bound exact inputPositions')
@@ -1048,13 +1090,10 @@
         if (typeof descriptor.host !== 'string' || typeof descriptor.path !== 'string' || typeof descriptor.method !== 'string') errors.push('requestDescriptor host, path, and method are required')
         if (!Array.isArray(descriptor.fieldNames) || descriptor.fieldNames.some(function (fieldName) { return typeof fieldName !== 'string' })) errors.push('requestDescriptor fieldNames must be a string array')
         if (descriptor.itemCount !== receipt.itemCount) errors.push('requestDescriptor itemCount must match chunk receipt')
-        const endpoint = {
-          'Semantic Scholar': { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', maxItems: 500 },
-          OpenAlex: { host: 'api.openalex.org', path: '/works', method: 'GET', maxItems: 100 },
-          Crossref: { host: 'api.crossref.org', path: '/works', method: 'GET', maxItems: 1 }
-        }[providerRun.provider]
-        if (endpoint && (descriptor.host !== endpoint.host || descriptor.path !== endpoint.path || descriptor.method !== endpoint.method)) errors.push('requestDescriptor endpoint must match provider')
-        if (endpoint && receipt.itemCount > endpoint.maxItems) errors.push('chunk receipt itemCount exceeds provider batch limit')
+        if (providerRule && (descriptor.host !== providerRule.host || descriptor.path !== providerRule.path || descriptor.method !== providerRule.method)) errors.push('requestDescriptor endpoint must match provider')
+        if (providerRule && receipt.itemCount > providerRule.maxItems) errors.push('chunk receipt itemCount exceeds provider batch limit')
+        if (Number.isInteger(providerRun.chunkSize) && receipt.itemCount > providerRun.chunkSize) errors.push('chunk receipt itemCount exceeds providerRun chunkSize')
+        if (providerRule && Array.isArray(descriptor.fieldNames) && !sameArray(descriptor.fieldNames, providerRule.fieldNames)) errors.push('requestDescriptor fieldNames must exactly match provider fields')
       }
 
       const identityReceipts = receipt.identityResolutionReceipts
@@ -1089,8 +1128,14 @@
           if (identityReceipt.httpStatus !== undefined && identityReceipt.httpStatus !== null && (!Number.isInteger(identityReceipt.httpStatus) || identityReceipt.httpStatus < 100 || identityReceipt.httpStatus > 599)) errors.push('identity resolution receipt httpStatus must be an HTTP status integer or null')
           if (['succeeded', 'partial'].includes(identityReceipt.status) && !(Number.isInteger(identityReceipt.httpStatus) && identityReceipt.httpStatus >= 200 && identityReceipt.httpStatus <= 299)) errors.push('succeeded or partial identity resolution receipts require HTTP 2xx')
           if (identityReceipt.retryAfterMs !== undefined && identityReceipt.retryAfterMs !== null && (!Number.isInteger(identityReceipt.retryAfterMs) || identityReceipt.retryAfterMs < 0)) errors.push('identity resolution receipt retryAfterMs must be a non-negative integer or null')
-          if (identityReceipt.finalRequestUrlLength !== undefined && identityReceipt.finalRequestUrlLength !== null && (!Number.isInteger(identityReceipt.finalRequestUrlLength) || identityReceipt.finalRequestUrlLength < 0)) errors.push('identity resolution receipt finalRequestUrlLength must be a non-negative integer or null')
-          if (['succeeded', 'partial'].includes(identityReceipt.status) && identityReceipt.finalRequestUrlLength > 7500) errors.push('successful identity resolution receipt exceeds the URL length limit')
+          if (!Number.isInteger(identityReceipt.resolvedCount) || identityReceipt.resolvedCount < 0) errors.push('identity resolution receipt resolvedCount must be a non-negative integer')
+          if (!Number.isInteger(identityReceipt.notFoundCount) || identityReceipt.notFoundCount < 0) errors.push('identity resolution receipt notFoundCount must be a non-negative integer')
+          if (Number.isInteger(identityReceipt.resolvedCount) && Number.isInteger(identityReceipt.notFoundCount) && identityReceipt.resolvedCount + identityReceipt.notFoundCount > 1) errors.push('identity resolution receipt result counts cannot exceed one')
+          if (!Array.isArray(identityReceipt.warningCodes) || identityReceipt.warningCodes.some(function (warningCode) { return typeof warningCode !== 'string' || !warningCode })) errors.push('identity resolution receipt warningCodes must be an array of non-empty strings')
+          else if (new Set(identityReceipt.warningCodes).size !== identityReceipt.warningCodes.length) errors.push('identity resolution receipt warningCodes must be unique')
+          if (identityReceipt.splitReason !== undefined && identityReceipt.splitReason !== null) errors.push('identity resolution receipt splitReason must be null')
+          if (!Number.isInteger(identityReceipt.finalRequestUrlLength) || identityReceipt.finalRequestUrlLength < 0) errors.push('identity resolution receipt finalRequestUrlLength must be a non-negative integer')
+          if (identityReceipt.attemptCount > 0 && identityReceipt.finalRequestUrlLength > 7500) errors.push('attempted identity resolution receipt exceeds the URL length limit')
           if (identityReceipt.nextEligibleAt !== undefined && identityReceipt.nextEligibleAt !== null) {
             const eligibleAt = typeof identityReceipt.nextEligibleAt === 'string' ? Date.parse(identityReceipt.nextEligibleAt) : NaN
             if (Number.isNaN(eligibleAt) || new Date(eligibleAt).toISOString() !== identityReceipt.nextEligibleAt) errors.push('identity resolution receipt nextEligibleAt must be a canonical ISO timestamp or null')
@@ -1111,6 +1156,7 @@
             if (identityDescriptor.host !== 'api.openalex.org' || identityDescriptor.method !== 'GET' || identityDescriptor.path !== expectedPath) errors.push('identity resolution requestDescriptor must match the exact OpenAlex DOI endpoint')
             if (!Array.isArray(identityDescriptor.fieldNames) || identityDescriptor.fieldNames.some(function (fieldName) { return typeof fieldName !== 'string' })) errors.push('identity resolution requestDescriptor fieldNames must be a string array')
             else if (!sameArray(identityDescriptor.fieldNames, descriptor?.fieldNames)) errors.push('identity resolution requestDescriptor fieldNames must match the parent')
+            else if (!sameArray(identityDescriptor.fieldNames, PROVIDER_REQUEST_RULES.OpenAlex.fieldNames)) errors.push('identity resolution requestDescriptor fieldNames must exactly match OpenAlex fields')
             if (identityDescriptor.itemCount !== 1) errors.push('identity resolution requestDescriptor itemCount must be one')
           }
         })
@@ -1122,6 +1168,55 @@
           else if (identityReceipts.some(function (child) { return child && child.status === 'partial' })) expectedParentStatus = 'partial'
           if (receipt.status !== expectedParentStatus) errors.push('primary chunk status must reflect identity resolution receipts')
         }
+      }
+    })
+
+    const receiptById = new Map(chunks.filter(function (receipt) {
+      return receipt && typeof receipt.chunkId === 'string'
+    }).map(function (receipt) {
+      return [receipt.chunkId, receipt]
+    }))
+    const truncationChildrenByParent = new Map()
+    chunks.forEach(function (receipt) {
+      if (!receipt || receipt.splitReason !== 'openalex_results_truncated') return
+      if (providerRun.provider !== 'OpenAlex') errors.push('response-truncation splits are only valid for OpenAlex')
+      if (!Array.isArray(receipt.resumedFromChunkIds) || receipt.resumedFromChunkIds.length !== 1) {
+        errors.push('response-truncation split receipt must reference exactly one parent')
+        return
+      }
+      const parentId = receipt.resumedFromChunkIds[0]
+      const parent = receiptById.get(parentId)
+      if (!parent) return
+      if (parent.status !== 'partial' || !(Number.isInteger(parent.httpStatus) && parent.httpStatus >= 200 && parent.httpStatus <= 299) || !Array.isArray(parent.warningCodes) || !parent.warningCodes.includes('openalex_results_truncated')) {
+        errors.push('response-truncation split parent must be an HTTP 2xx partial receipt with the truncation warning')
+      }
+      if (parent.resolvedCount !== 0 || parent.notFoundCount !== 0) errors.push('response-truncation split parent must not claim resolved or not-found results')
+      const parentPositions = Array.isArray(parent.inputPositions) ? parent.inputPositions : []
+      const childPositions = Array.isArray(receipt.inputPositions) ? receipt.inputPositions : []
+      if (!childPositions.length || childPositions.length >= parentPositions.length || childPositions.some(function (position) { return !parentPositions.includes(position) })) {
+        errors.push('response-truncation split positions must be a strict subset of the parent')
+      }
+      if (!sameArray(receipt.requestDescriptor?.fieldNames, parent.requestDescriptor?.fieldNames) || receipt.requestDescriptor?.host !== parent.requestDescriptor?.host || receipt.requestDescriptor?.path !== parent.requestDescriptor?.path || receipt.requestDescriptor?.method !== parent.requestDescriptor?.method) {
+        errors.push('response-truncation split requestDescriptor must match the parent')
+      }
+      if (!truncationChildrenByParent.has(parentId)) truncationChildrenByParent.set(parentId, [])
+      truncationChildrenByParent.get(parentId).push(receipt)
+    })
+    chunks.forEach(function (receipt) {
+      if (!receipt || !Array.isArray(receipt.warningCodes) || !receipt.warningCodes.includes('openalex_results_truncated')) return
+      const children = truncationChildrenByParent.get(receipt.chunkId) || []
+      if (Array.isArray(receipt.identityResolutionReceipts) && receipt.identityResolutionReceipts.length) {
+        errors.push('OpenAlex truncation parent cannot contain identity resolution receipts')
+      }
+      if (providerRun.provider !== 'OpenAlex' || receipt.status !== 'partial' || children.length !== 2) {
+        errors.push('OpenAlex truncation warning requires exactly two direct split receipts')
+        return
+      }
+      const parentPositions = (receipt.inputPositions || []).slice()
+      const middle = Math.floor(parentPositions.length / 2)
+      const expectedHalves = [parentPositions.slice(0, middle), parentPositions.slice(middle)]
+      if (!sameArray(children[0].inputPositions || [], expectedHalves[0]) || !sameArray(children[1].inputPositions || [], expectedHalves[1])) {
+        errors.push('response-truncation split receipts must be the exact ordered halves of the parent positions')
       }
     })
 

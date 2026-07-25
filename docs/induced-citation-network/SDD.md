@@ -815,6 +815,7 @@ ChunkReceipt {
   chunkId
   inputStart
   inputEnd
+  inputPositions: integer[]
   itemCount
   attemptCount
   status:
@@ -840,7 +841,9 @@ ChunkReceipt {
 
 `requestDescriptor` contains host, path, method, field names and item count；it excludes API keys, personal email values and full query/body payload.
 
-`identityResolutionReceipts` is an OpenAlex-only, bounded child-receipt list. Primary chunk receipts alone must cover every input position exactly once. A child receipt may map to exactly one position already covered by its parent and records a collision-only exact-DOI request. Child receipts cannot nest again or supersede primary receipts. `ProviderRun.requestCount` is the recursive sum of primary and child `attemptCount` values. A child failure/cancellation is reflected in the parent status so the existing chunk-level resume contract remains deterministic.
+`identityResolutionReceipts` is an OpenAlex-only, bounded child-receipt list. Active top-level leaf receipts must cover every input position exactly once；superseded truncation parents remain immutable provenance and therefore overlap their descendants by design. A child receipt may map to exactly one position already covered by its parent and records a collision-only exact-DOI request. Child receipts cannot nest again or supersede top-level receipts. `ProviderRun.requestCount` is the recursive sum of top-level and child `attemptCount` values. A child failure/cancellation is reflected in the parent status so the existing chunk-level resume contract remains deterministic.
+
+Validation is strict for both primary and identity receipts：counts are non-negative integers；`warningCodes` is an array of unique non-empty strings；successful HTTP receipts are 2xx；OpenAlex request URLs are bounded at 7500 characters；and `requestDescriptor.fieldNames` exactly matches the selected provider contract. `resolvedCount + notFoundCount` cannot exceed `itemCount`. A non-cancelled zero-attempt receipt is valid only for a preflight-blocked overlong URL.
 
 ---
 
@@ -923,7 +926,7 @@ This confirms that `referenceCount` and usable `paperId` count can differ. Such 
 - Filter：DOI OR batch
 - Count ceiling：`100`
 - `maxRequestUrlLength=7500` characters after final encoding。
-- Canonical 804 nominal plan for short DOI values：eight chunks of `100` and one chunk of `4`；actual chunks may be smaller after URL-length preflight。
+- Canonical 804 nominal plan for short DOI values：eight chunks of `100` and one chunk of `4`；actual chunks may be smaller after URL-length preflight or a response-truncation split。
 - `per-page=100`
 - Default scheduler concurrency：`1`
 - Every DOI must be encoded via `URLSearchParams` or equivalent；never concatenate the legacy SICI DOI unescaped。
@@ -935,7 +938,7 @@ Chunk preflight is deterministic：
 3. if URL length is `<=7500`, send that chunk；
 4. if longer, split at `floor(itemCount/2)` into left/right ordered halves and recurse；
 5. record `splitReason=encoded_url_length`、pre-split length、actual chunk size and final URL length；
-6. if a single encoded DOI still exceeds 7500, send nothing and mark that item `retry_exhausted` with `lookupFailureReason=request_url_too_long`。
+6. if a single encoded DOI still exceeds 7500, send nothing；persist a zero-attempt `failed_terminal` receipt with `warningCodes=["request_url_too_long"]`, while the corresponding node is marked `retry_exhausted` with `lookupFailureReason=request_url_too_long`。
 
 Required fields：
 
@@ -978,7 +981,9 @@ When `scopeMode === "input-induced"`：
 - never call Top/All Cited/Citing lookup；
 - do not issue a second request for an ordinarily unique or missing input DOI。
 
-One narrowly scoped same-provider exception is allowed after a successful DOI OR batch returns more than one OpenAlex Work for the same requested DOI：
+Two narrowly scoped same-provider follow-up phases are allowed；neither may introduce a DOI outside the input set.
+
+First, after a successful DOI OR batch returns more than one OpenAlex Work for the same requested DOI：
 
 1. schedule one exact-DOI `GET /works/https%3A%2F%2Fdoi.org%2F<encoded-doi>` child request for that collided DOI only；
 2. use the same OpenAlex API key、selected fields、AbortSignal、one-second lane pacing and retry policy；
@@ -988,13 +993,25 @@ One narrowly scoped same-provider exception is allowed after a successful DOI OR
 6. store the singleton attempts in `identityResolutionReceipts` under the parent chunk；never hide them in the parent `attemptCount`；
 7. never use this route to fetch external references、citations or any DOI that was not already in the input set。
 
+Second, when a list response reports finite `meta.count > results.length`：
+
+1. retain the HTTP-2xx parent receipt as `partial` with `warningCodes=["openalex_results_truncated"]` and zero resolved/not-found claims；
+2. do not use the truncated records、do not attach any `identityResolutionReceipts` to that parent and do not classify any missing input as `not_found`；
+3. create two ordered half-chunks whose `resumedFromChunkIds` contains only that parent and whose `splitReason="openalex_results_truncated"`；
+4. send those two batches through the same adapter、key、AbortSignal、one-second lane pacing and retry policy；
+5. recursively bisect only a child that is itself truncated；
+6. fail terminally if a one-DOI child is still truncated；
+7. persist every original and split HTTP attempt as a separate top-level receipt；never hide a page or split request in the parent `attemptCount`。
+
+Direct split children must be strict subsets whose ordered union exactly partitions the parent positions. The parent is superseded only after both child receipts exist. A new split scheduler waits one full lane interval before its first request because scheduler-local pacing state starts empty.
+
 #### Reconciliation
 
 OpenAlex results may be reordered.
 
 1. Normalize returned `doi` after removing `https://doi.org/`。
 2. Match by normalized DOI。
-3. Before assigning `not_found`, require that a finite `meta.count` does not exceed `results.length`；otherwise fail the chunk closed as `openalex_results_truncated` because a duplicate may have pushed a requested result onto another page。
+3. Before assigning `not_found`, require that a finite `meta.count` does not exceed `results.length`；otherwise discard that page for reconciliation and enter the bounded adaptive split phase because a duplicate may have pushed a requested result onto another page。
 4. Unmatched input DOI becomes `not_found` only after the no-truncation check。
 5. Duplicate returned DOI enters the bounded exact-DOI resolution gate above；it is not silently selected by list order。Repeated rows with the same Work ID count as one candidate。
 6. A singleton mismatch、zero/multiple distinct candidate match, or reused OpenAlex Work ID becomes `identity_collision`。
@@ -1014,7 +1031,15 @@ The small live probe resolved all three inputs and returned `14 + 69 + 42 = 125`
 
 The probe validates only the three-item response shape. It does not validate 100 items。`100` is a client count ceiling, not a claimed provider guarantee；the 7500-character final-URL guard is independently mandatory.
 
-The canonical live run later exposed one provider-side duplicate identity in the third 100-DOI batch：DOI `10.3233/ssw200037` returned both `W3158794813` and `W3014089773`. That response reported `meta.count=99` and returned 99 works, so this observed chunk was not page-truncated. A guarded exact-DOI singleton returned `W3014089773`；an attempted `openalex_id` OR filter with DOI URLs was rejected as invalid, so it is not a batch replacement. This observation justifies the collision-only exact-DOI gate；it does not permit arbitrary singleton fallback.
+The canonical live run later exposed three provider-side duplicate identities：
+
+- `10.3233/ssw200037` → `W3158794813`、`W3014089773`；
+- `10.18653/v1/2023.acl-short.119` → `W39629494`、`W4385571667`；
+- `10.1108/jd-07-2025-0207` → `W4417287242`、`W7128430305`。
+
+The first observed 100-DOI collision batch reported `meta.count=99` and returned 99 works, so it was not page-truncated. The sixth 100-DOI batch instead reported `meta.count=101` with only 100 returned rows：one duplicate displaced one requested DOI onto page 2. A bounded probe confirmed that the same inputs split into `50 + 50` produced complete `50/50` and `51/51` responses. This evidence selects response-triggered adaptive bisection rather than global 50-item batches or an unreceipted page-2 call.
+
+Guarded exact-DOI singletons selected one of the parent candidates. An attempted `openalex_id` OR filter with DOI URLs was rejected as invalid, so it is not a batch replacement. These observations justify only the collision and truncation follow-up gates above；they do not permit arbitrary singleton fallback.
 
 ### 11.3 Crossref
 
@@ -1211,7 +1236,7 @@ HTTP `429` never becomes `retry_exhausted` merely because the general retry-atte
 
 Deadlines larger than the browser's native timer limit are awaited as sequential abortable timer slices. The scheduler must not pass an overflowing delay directly to `setTimeout`, retry early, or hot-loop.
 
-An OpenAlex identity-resolution child phase waits at least one lane interval before its first request. A child `429` retries only that singleton；it must not replay the already successful parent batch. Child attempts follow the same Retry-After and cancellation rules.
+An OpenAlex response-truncation split phase and identity-resolution child phase each wait at least one lane interval before their first request. A split-child `429` retries only that child batch；an identity-child `429` retries only that singleton. Neither may replay an already successful, unsuperseded primary batch. Follow-up attempts use the same Retry-After and cancellation rules.
 
 ### 12.4 Chunk lifecycle
 
@@ -1223,7 +1248,7 @@ pending
   -> succeeded | partial | failed_terminal | retry_exhausted | cancelled
 ```
 
-No transition returns to `pending`. Resume creates a new attempt receipt linked to the failed chunk.
+No transition returns to `pending`. Resume creates a new attempt receipt linked to the failed chunk. An OpenAlex truncation parent is a special HTTP-2xx `partial` receipt that contributes no records and is superseded by exactly two ordered split receipts. Recursive splits use the same lineage rule.
 
 ### 12.5 Run terminal state
 
@@ -1262,6 +1287,8 @@ After all scheduled chunks are terminal：
 - appends receipts instead of erasing prior attempts。
 
 If an OpenAlex identity-resolution child exhausts a finite non-429 retry, the parent chunk becomes `retry_exhausted`. Resume supersedes and reruns that whole primary chunk, then deterministically rebuilds any required child receipts. This preserves exact primary coverage and avoids depending on unexported raw collision candidates.
+
+If an active OpenAlex truncation-split leaf exhausts a finite non-429 retry, resume retries only that leaf's exact input positions under a new top-level receipt. Earlier truncated parents and successful sibling leaves remain immutable；active receipt lineage still covers each input position exactly once.
 
 For `blocked_authorization`, `Retry exhausted requests` is unavailable because there are no request receipts. The user must first grant a new explicit approval；then the app starts a new authorized run with the same provider and input ledger.
 
@@ -1771,6 +1798,8 @@ Use Node built-in `node:test` or an equally dependency-free runner.
 - expected nominal 804 boundaries with short synthetic DOI values：
   - S2 `500,304`；
   - OpenAlex `100,100,100,100,100,100,100,100,4`；
+- OpenAlex `meta.count > results.length` produces two ordered split descendants that exactly partition the parent positions；
+- recursively truncated descendants split again；a one-item truncation terminates；
 - OpenAlex final encoded URL is always `<=7500` characters；
 - deterministic URL-length bisection preserves input order；
 - legacy SICI DOI is encoded and remains intact after decode；
@@ -1863,6 +1892,16 @@ OpenAlex fixture：
 - missing DOI；
 - full URL DOI prefix；
 - 100-item chunk boundary；
+- duplicate DOI resolved only by a matching exact-DOI child；
+- repeated rows with one Work ID do not invent multiple candidates；
+- `meta.count=101` with 100 rows triggers ordered `50 + 50` response-truncation receipts；
+- recursive response-truncation bisection；
+- one-DOI truncation fails terminally；
+- split-child and identity-child 429 retry beyond the general finite cap；
+- cancellation during split and identity pre-request pacing；
+- finite child 5xx exhaustion and deterministic resume；
+- nested identity-receipt and top-level split-lineage tamper rejection；
+- strict receipt counts、warning arrays、provider fields and URL bounds；
 - final encoded URL length bisection at 7500 characters；
 - legacy SICI and long-DOI URL vectors；
 - assertion that no request contains `cites:`。
@@ -2007,7 +2046,7 @@ Operational gate；every full 804 live provider run requires separate explicit u
 Run provider lanes separately, never merged：
 
 - S2 expected chunk plan：`500 + 304`；
-- OpenAlex nominal count plan：`8 × 100 + 4`，with additional deterministic splits whenever final encoded URL exceeds 7500 characters；
+- OpenAlex nominal count plan：`8 × 100 + 4`，with additional deterministic splits whenever the final encoded URL exceeds 7500 characters or a finite `meta.count` proves the first page was truncated；
 - Crossref：first obtain session-mailto approval and pass a three-DOI smoke；then obtain another explicit approval for the 804 singleton run。
 
 Exit criteria per provider：
@@ -2015,7 +2054,7 @@ Exit criteria per provider：
 - exactly 804 nodes；
 - `providerRun.status === complete`；
 - every planned request completed with HTTP 2xx；
-- zero `partial`、`failed_terminal`、`retry_exhausted`、`cancelled` or `blocked_authorization` chunks；
+- zero active `partial`、`failed_terminal`、`retry_exhausted`、`cancelled` or `blocked_authorization` chunks；a superseded HTTP-2xx truncation parent remains immutable evidence and is not an active chunk；
 - `statusSummary.identityCollision === 0`；
 - provider `not_found` and missing-reference results remain valid data outcomes and do not count as transport failures；
 - no external nodes/edges；
@@ -2024,7 +2063,7 @@ Exit criteria per provider：
 - status/count totals reconcile；
 - run receipt exported。
 
-An OpenAlex run may add one exact-DOI child request per provider-returned duplicate DOI. These requests are part of the same provider lane and must satisfy the same HTTP、receipt、pacing、zero-collision and no-mixing exit criteria；they do not change the nominal primary batch plan.
+An OpenAlex run may add two top-level response-truncation split requests for a truncated parent and one nested exact-DOI child request per provider-returned duplicate DOI. These requests are part of the same provider lane and must satisfy the same HTTP、receipt、pacing、zero-collision and no-mixing exit criteria；they do not change the nominal primary batch plan.
 
 ### Stage 4 — default enablement
 
@@ -2301,7 +2340,7 @@ The checked items in this section are code implementation acceptance and must be
 
 - [ ] S2 uses `/paper/batch` in `500 + 304` chunks for 804 inputs。
 - [ ] S2 reconciliation does not depend on response order。
-- [ ] OpenAlex uses DOI OR batches with design limit 100。
+- [ ] OpenAlex uses DOI OR batches with nominal design limit 100 and response-triggered adaptive bisection when `meta.count` proves truncation。
 - [ ] Every OpenAlex final encoded request URL is at most 7500 characters；long chunks split deterministically。
 - [ ] OpenAlex performs no cited/citing expansion。
 - [ ] Induced `referencesLink`/`citationsLink` actions are hidden/disabled；canonical `doi:` node IDs never build S2/OA URLs。

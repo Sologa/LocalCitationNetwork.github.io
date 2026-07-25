@@ -684,7 +684,7 @@ function openAlexInducedAdapter (runtime) {
     name: 'OpenAlex',
     maxChunkSize: 100,
     minIntervalMs: 1000,
-    adapterVersion: 'input-induced-v2',
+    adapterVersion: 'input-induced-v3',
     buildChunks: function (nodes) {
       const chunks = []
       InducedNetwork.chunkByLimit(nodes, 100).forEach(function (nominalChunk) {
@@ -716,7 +716,18 @@ function openAlexInducedAdapter (runtime) {
       if (!response.ok) throw inducedHttpError(response, 'http_' + response.status)
       const data = await response.json()
       if (!Array.isArray(data?.results)) throw inducedProtocolError('openalex_results_not_array', response.status)
-      if (Number.isFinite(data.meta?.count) && data.meta.count > data.results.length) throw inducedProtocolError('openalex_results_truncated', response.status)
+      if (Number.isFinite(data.meta?.count) && data.meta.count > data.results.length) {
+        if (chunk.items.length < 2) throw inducedProtocolError('openalex_singleton_results_truncated', response.status)
+        return {
+          httpStatus: response.status,
+          records: [],
+          duplicateDois: [],
+          resolvedCount: 0,
+          notFoundCount: 0,
+          partial: true,
+          splitRequired: true
+        }
+      }
       if (Number.isFinite(data.meta?.count) && data.meta.count < data.results.length) throw inducedProtocolError('openalex_meta_count_mismatch', response.status)
       if (data.results.some(article => !article?.doi)) throw inducedProtocolError('openalex_returned_record_without_doi', response.status)
       const records = data.results.map(inducedOpenAlexRecord).filter(Boolean)
@@ -731,6 +742,62 @@ function openAlexInducedAdapter (runtime) {
         resolvedCount: returnedDois.size - duplicateDois.length,
         notFoundCount: chunk.items.filter(doi => !returnedDois.has(InducedNetwork.normalizeDoi(doi))).length
       }
+    },
+    resolveResponseTruncations: async function (scheduler) {
+      let pending = scheduler.results.filter(result => result.result?.splitRequired)
+      while (pending.length) {
+        const splitChunks = []
+        pending.forEach(function (parentResult) {
+          const parentReceipt = parentResult.receipt
+          if (!parentReceipt.warningCodes.includes('openalex_results_truncated')) parentReceipt.warningCodes.push('openalex_results_truncated')
+          const middle = Math.floor(parentResult.item.items.length / 2)
+          ;[[0, middle], [middle, parentResult.item.items.length]].forEach(function (bounds, index) {
+            const items = parentResult.item.items.slice(bounds[0], bounds[1])
+            const inputPositions = parentResult.item.inputPositions.slice(bounds[0], bounds[1])
+            const built = openAlexInducedUrl(items)
+            const finalRequestUrlLength = built.url.href.length
+            splitChunks.push({
+              chunkId: parentReceipt.chunkId + '-truncation-' + (index + 1),
+              items,
+              inputPositions,
+              inputStart: inputPositions[0],
+              inputEnd: inputPositions[inputPositions.length - 1],
+              requestDescriptor: {
+                host: built.url.host,
+                path: built.url.pathname,
+                method: 'GET',
+                fieldNames: built.fields,
+                itemCount: items.length
+              },
+              url: built.url.href,
+              splitReason: 'openalex_results_truncated',
+              finalRequestUrlLength,
+              blocked: finalRequestUrlLength > 7500,
+              warningCodes: finalRequestUrlLength > 7500 ? ['request_url_too_long'] : [],
+              resumedFromChunkIds: [parentReceipt.chunkId]
+            })
+          })
+        })
+        const splitScheduler = await InducedNetwork.runBoundedScheduler(
+          splitChunks,
+          this.execute,
+          Object.assign({
+            maxAttempts: 5,
+            baseDelayMs: 1000,
+            maxComputedBackoffMs: 60000,
+            jitterRatio: 0.20,
+            minIntervalMs: 1000,
+            signal: runtime.signal
+          }, runtime.schedulerOptions || {}, {
+            initialDelayMs: 1000,
+            minIntervalMs: Math.max(1000, Number(runtime.schedulerOptions?.minIntervalMs) || 0)
+          })
+        )
+        scheduler.receipts.push(...splitScheduler.receipts)
+        scheduler.results.push(...splitScheduler.results)
+        pending = splitScheduler.results.filter(result => result.result?.splitRequired)
+      }
+      return scheduler
     },
     resolveIdentityCollisions: async function (scheduler, baseRecords) {
       const collisions = []
@@ -911,6 +978,7 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
     minIntervalMs: adapter.minIntervalMs || 0,
     signal: runtime.signal
   }, runtime.schedulerOptions || {}))
+  if (typeof adapter.resolveResponseTruncations === 'function') await adapter.resolveResponseTruncations(scheduler)
   let records = []
   scheduler.results.forEach(function (result) {
     if (result.result?.records) {
@@ -925,10 +993,10 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
   if (typeof adapter.resolveIdentityCollisions === 'function') {
     const identityResolution = await adapter.resolveIdentityCollisions(scheduler, records)
     records = identityResolution.records
-    scheduler.failedChunkIds = InducedNetwork.activeChunkIdsForStatuses(scheduler.receipts, new Set(['failed_terminal', 'retry_exhausted']))
-    scheduler.cancelledChunkIds = InducedNetwork.activeChunkIdsForStatuses(scheduler.receipts, new Set(['cancelled']))
-    scheduler.status = InducedNetwork.deriveProviderRunStatus(scheduler.receipts)
   }
+  scheduler.failedChunkIds = InducedNetwork.activeChunkIdsForStatuses(scheduler.receipts, new Set(['failed_terminal', 'retry_exhausted']))
+  scheduler.cancelledChunkIds = InducedNetwork.activeChunkIdsForStatuses(scheduler.receipts, new Set(['cancelled']))
+  scheduler.status = InducedNetwork.deriveProviderRunStatus(scheduler.receipts)
   return {
     records,
     providerRun: {

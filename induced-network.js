@@ -16,6 +16,8 @@
   const CHUNK_RECEIPT_KEYS = new Set(['chunkId', 'inputStart', 'inputEnd', 'inputPositions', 'itemCount', 'attemptCount', 'status', 'httpStatus', 'retryAfterMs', 'nextEligibleAt', 'splitReason', 'finalRequestUrlLength', 'resumedFromChunkIds', 'resolvedCount', 'notFoundCount', 'warningCodes', 'requestDescriptor'])
   const REQUEST_DESCRIPTOR_KEYS = new Set(['host', 'path', 'method', 'fieldNames', 'itemCount'])
   const EMAIL_VALUE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  const MAX_DATE_MS = 8640000000000000
+  const MAX_TIMER_DELAY_MS = 2147483647
 
   function own (object, key) {
     return Object.prototype.hasOwnProperty.call(object || {}, key)
@@ -600,8 +602,12 @@
 
   function parseRetryAfter (value, now) {
     if (value === undefined || value === null || value === '') return null
+    const maxDelayMs = Math.max(0, MAX_DATE_MS - now)
     const seconds = Number(value)
-    if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000)
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      const milliseconds = seconds * 1000
+      return Math.min(maxDelayMs, Number.isFinite(milliseconds) ? Math.round(milliseconds) : maxDelayMs)
+    }
     const date = Date.parse(value)
     if (!Number.isNaN(date)) return Math.max(0, date - now)
     return null
@@ -614,20 +620,35 @@
     const baseDelayMs = settings.baseDelayMs === undefined ? 1000 : settings.baseDelayMs
     const maxComputedBackoffMs = settings.maxComputedBackoffMs === undefined ? 60000 : settings.maxComputedBackoffMs
     const jitterRatio = settings.jitterRatio === undefined ? 0.20 : settings.jitterRatio
+    const minDelayMs = settings.minDelayMs === undefined ? 0 : Math.max(0, settings.minDelayMs)
     const random = settings.random || Math.random
-    const computed = Math.min(maxComputedBackoffMs, baseDelayMs * Math.pow(2, Math.max(0, attempt - 1)))
-    const required = retryAfterMs === null ? computed : retryAfterMs
+    const maxDelayMs = Math.max(0, MAX_DATE_MS - now)
+    const computed = Math.min(maxDelayMs, maxComputedBackoffMs, baseDelayMs * Math.pow(2, Math.max(0, attempt - 1)))
+    const required = Math.min(maxDelayMs, Math.max(minDelayMs, retryAfterMs === null ? computed : retryAfterMs))
     const jitterMs = Math.max(0, Math.floor(required * jitterRatio * random()))
+    const delayMs = Math.min(maxDelayMs, required + jitterMs)
     return {
-      delayMs: required + jitterMs,
+      delayMs,
       retryAfterMs,
-      nextEligibleAt: new Date(now + required + jitterMs).toISOString()
+      nextEligibleAt: new Date(Math.min(MAX_DATE_MS, now + delayMs)).toISOString()
     }
   }
 
+  function retryEligibilityDelay (receipts, now) {
+    const currentTime = now === undefined ? Date.now() : now
+    return (Array.isArray(receipts) ? receipts : []).reduce(function (longestDelay, receipt) {
+      const nextEligibleAt = receipt && receipt.nextEligibleAt
+      if (nextEligibleAt === undefined || nextEligibleAt === null) return longestDelay
+      const eligibleAt = Date.parse(nextEligibleAt)
+      if (Number.isNaN(eligibleAt)) return Infinity
+      return Math.max(longestDelay, eligibleAt - currentTime)
+    }, 0)
+  }
+
   function retryableError (error) {
-    if (error && error.retryable === false) return false
     const status = Number(error && (error.status || error.httpStatus))
+    if (status === 429) return true
+    if (error && error.retryable === false) return false
     return !status || status === 408 || status === 425 || status === 429 || (status >= 500 && status <= 599)
   }
 
@@ -658,7 +679,9 @@
   async function runBoundedScheduler (items, execute, options) {
     const settings = options || {}
     const maxAttempts = settings.maxAttempts === undefined ? 5 : settings.maxAttempts
-    const sleep = settings.sleep || function (milliseconds) { return new Promise(function (resolve) { setTimeout(resolve, milliseconds) }) }
+    const sleep = typeof settings.sleep === 'function' ? settings.sleep : null
+    const setTimer = settings.setTimeout || setTimeout
+    const clearTimer = settings.clearTimeout || clearTimeout
     const now = settings.now || Date.now
     const signal = settings.signal || null
     const minIntervalMs = settings.minIntervalMs || 0
@@ -666,9 +689,31 @@
     const results = []
     let lastStartedAt = null
 
-    function waitWithAbort (milliseconds) {
-      if (!signal) return sleep(milliseconds).then(function () { return true })
+    function waitSliceWithAbort (milliseconds) {
+      if (!signal) {
+        if (sleep) return Promise.resolve(sleep(milliseconds)).then(function () { return true })
+        return new Promise(function (resolve) { setTimer(resolve, milliseconds) }).then(function () { return true })
+      }
       if (signal.aborted) return Promise.resolve(false)
+      if (!sleep) {
+        return new Promise(function (resolve) {
+          let settled = false
+          let timerId = null
+          const finish = function (completed) {
+            if (settled) return
+            settled = true
+            signal.removeEventListener('abort', onAbort)
+            resolve(completed)
+          }
+          const onAbort = function () {
+            if (timerId !== null) clearTimer(timerId)
+            finish(false)
+          }
+          signal.addEventListener('abort', onAbort, { once: true })
+          timerId = setTimer(function () { finish(true) }, milliseconds)
+          if (settled && timerId !== null) clearTimer(timerId)
+        })
+      }
       return new Promise(function (resolve, reject) {
         let settled = false
         const finish = function (completed) {
@@ -686,6 +731,17 @@
           reject(error)
         })
       })
+    }
+
+    async function waitWithAbort (milliseconds) {
+      let remaining = Math.min(MAX_DATE_MS, Math.max(0, Number(milliseconds) || 0))
+      while (remaining > 0) {
+        const slice = Math.min(remaining, MAX_TIMER_DELAY_MS)
+        const completed = await waitSliceWithAbort(slice)
+        if (!completed || (signal && signal.aborted)) return false
+        remaining -= slice
+      }
+      return !(signal && signal.aborted)
     }
 
     for (let index = 0; index < items.length; index++) {
@@ -731,31 +787,40 @@
             results.push({ item, receipt, error })
             break
           }
-          if (retryableError(error) && receipt.attemptCount < maxAttempts) {
+          const retryable = retryableError(error)
+          const rateLimited = Number(error && (error.status || error.httpStatus)) === 429
+          if (retryable) {
             const delay = computeRetryDelay(receipt.attemptCount, {
               now: now(),
               retryAfter: error && error.retryAfter,
               baseDelayMs: settings.baseDelayMs,
               maxComputedBackoffMs: settings.maxComputedBackoffMs,
+              minDelayMs: Math.max(1000, minIntervalMs),
               jitterRatio: settings.jitterRatio,
               random: settings.random
             })
             receipt.retryAfterMs = delay.retryAfterMs
             receipt.nextEligibleAt = delay.nextEligibleAt
-            const completed = await waitWithAbort(delay.delayMs)
-            if (!completed || (signal && signal.aborted)) {
-              receipt.status = 'cancelled'
-              results.push({ item, receipt, error: { code: 'cancelled' } })
+            if (rateLimited || receipt.attemptCount < maxAttempts) {
+              const completed = await waitWithAbort(delay.delayMs)
+              if (!completed || (signal && signal.aborted)) {
+                receipt.status = 'cancelled'
+                results.push({ item, receipt, error: { code: 'cancelled' } })
+              }
+              continue
             }
+          }
+          if (retryable) {
+            receipt.status = 'retry_exhausted'
+            results.push({ item, receipt, error })
           } else {
-            receipt.status = retryableError(error) ? 'retry_exhausted' : 'failed_terminal'
+            receipt.status = 'failed_terminal'
             results.push({ item, receipt, error })
           }
         }
       }
     }
     const terminal = receipts.every(function (receipt) { return TERMINAL_CHUNK_STATUSES.has(receipt.status) })
-    const succeeded = receipts.filter(function (receipt) { return receipt.status === 'succeeded' || receipt.status === 'partial' }).length
     const failedChunkIds = receipts.filter(function (receipt) { return ['failed_terminal', 'retry_exhausted'].includes(receipt.status) }).map(function (receipt) { return receipt.chunkId })
     const cancelledChunkIds = receipts.filter(function (receipt) { return receipt.status === 'cancelled' }).map(function (receipt) { return receipt.chunkId })
     return {
@@ -764,7 +829,7 @@
       failedChunkIds,
       cancelledChunkIds,
       terminal,
-      status: receipts.some(function (receipt) { return receipt.status === 'cancelled' }) ? 'cancelled' : (failedChunkIds.length ? (succeeded ? 'partial' : 'failed') : 'complete')
+      status: deriveProviderRunStatus(receipts)
     }
   }
 
@@ -859,14 +924,30 @@
     return false
   }
 
-  function activeChunkIdsForStatuses (chunks, statuses) {
+  function activeChunkReceipts (chunks) {
     const superseded = new Set()
     chunks.forEach(function (chunk) {
       if (Array.isArray(chunk && chunk.resumedFromChunkIds)) chunk.resumedFromChunkIds.forEach(function (chunkId) { superseded.add(chunkId) })
     })
-    return chunks.filter(function (chunk) {
-      return chunk && statuses.has(chunk.status) && !superseded.has(chunk.chunkId)
+    return chunks.filter(function (chunk) { return chunk && !superseded.has(chunk.chunkId) })
+  }
+
+  function activeChunkIdsForStatuses (chunks, statuses) {
+    return activeChunkReceipts(chunks).filter(function (chunk) {
+      return statuses.has(chunk.status)
     }).map(function (chunk) { return chunk.chunkId })
+  }
+
+  function deriveProviderRunStatus (chunks) {
+    const active = activeChunkReceipts(Array.isArray(chunks) ? chunks : [])
+    if (!active.length) return 'idle'
+    if (active.some(function (receipt) { return ['pending', 'in_flight'].includes(receipt.status) })) return 'running'
+    if (active.some(function (receipt) { return receipt.status === 'cancelled' })) return 'cancelled'
+    const failed = active.some(function (receipt) { return ['failed_terminal', 'retry_exhausted'].includes(receipt.status) })
+    const usable = active.some(function (receipt) { return ['succeeded', 'partial'].includes(receipt.status) })
+    if (failed) return usable ? 'partial' : 'failed'
+    if (active.some(function (receipt) { return receipt.status === 'partial' })) return 'partial'
+    return 'complete'
   }
 
   function validateProviderRun (providerRun, model, errors) {
@@ -900,9 +981,19 @@
       else chunkIds.add(receipt.chunkId)
       if (!CHUNK_STATUSES.has(receipt.status)) errors.push('chunk receipt status is invalid')
       if (terminalRun && !TERMINAL_CHUNK_STATUSES.has(receipt.status)) errors.push('terminal providerRun cannot contain pending or in-flight chunks')
+      if (receipt.httpStatus !== undefined && receipt.httpStatus !== null && (!Number.isInteger(receipt.httpStatus) || receipt.httpStatus < 100 || receipt.httpStatus > 599)) errors.push('chunk receipt httpStatus must be an HTTP status integer or null')
+      if (['succeeded', 'partial'].includes(receipt.status) && !(Number.isInteger(receipt.httpStatus) && receipt.httpStatus >= 200 && receipt.httpStatus <= 299)) errors.push('succeeded or partial chunk receipts require HTTP 2xx')
       if (!Number.isInteger(receipt.attemptCount) || receipt.attemptCount < 0) {
         allAttemptCountsValid = false
         errors.push('chunk receipt attemptCount must be a non-negative integer')
+      }
+      if (['succeeded', 'partial'].includes(receipt.status) && receipt.attemptCount < 1) errors.push('succeeded or partial chunk receipts require at least one attempt')
+      if (receipt.retryAfterMs !== undefined && receipt.retryAfterMs !== null && (!Number.isInteger(receipt.retryAfterMs) || receipt.retryAfterMs < 0)) {
+        errors.push('chunk receipt retryAfterMs must be a non-negative integer or null')
+      }
+      if (receipt.nextEligibleAt !== undefined && receipt.nextEligibleAt !== null) {
+        const eligibleAt = typeof receipt.nextEligibleAt === 'string' ? Date.parse(receipt.nextEligibleAt) : NaN
+        if (Number.isNaN(eligibleAt) || new Date(eligibleAt).toISOString() !== receipt.nextEligibleAt) errors.push('chunk receipt nextEligibleAt must be a canonical ISO timestamp or null')
       }
 
       const inputPositions = receipt.inputPositions
@@ -933,6 +1024,13 @@
         if (typeof descriptor.host !== 'string' || typeof descriptor.path !== 'string' || typeof descriptor.method !== 'string') errors.push('requestDescriptor host, path, and method are required')
         if (!Array.isArray(descriptor.fieldNames) || descriptor.fieldNames.some(function (fieldName) { return typeof fieldName !== 'string' })) errors.push('requestDescriptor fieldNames must be a string array')
         if (descriptor.itemCount !== receipt.itemCount) errors.push('requestDescriptor itemCount must match chunk receipt')
+        const endpoint = {
+          'Semantic Scholar': { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', maxItems: 500 },
+          OpenAlex: { host: 'api.openalex.org', path: '/works', method: 'GET', maxItems: 100 },
+          Crossref: { host: 'api.crossref.org', path: '/works', method: 'GET', maxItems: 1 }
+        }[providerRun.provider]
+        if (endpoint && (descriptor.host !== endpoint.host || descriptor.path !== endpoint.path || descriptor.method !== endpoint.method)) errors.push('requestDescriptor endpoint must match provider')
+        if (endpoint && receipt.itemCount > endpoint.maxItems) errors.push('chunk receipt itemCount exceeds provider batch limit')
       }
     })
 
@@ -941,6 +1039,19 @@
       const expectedCancelledChunkIds = activeChunkIdsForStatuses(chunks, new Set(['cancelled']))
       if (!sameArray(providerRun.failedChunkIds, expectedFailedChunkIds)) errors.push('providerRun failedChunkIds must match active failed terminal receipts')
       if (!sameArray(providerRun.cancelledChunkIds, expectedCancelledChunkIds)) errors.push('providerRun cancelledChunkIds must match active cancelled receipts')
+    }
+    if (chunks.length || ['idle', 'running'].includes(providerRun.status)) {
+      const expectedStatus = deriveProviderRunStatus(chunks)
+      if (providerRun.status !== expectedStatus) errors.push('providerRun status must match active chunk receipts')
+    }
+    if (terminalRun && providerRun.status !== 'blocked_authorization') {
+      if (!chunks.length) {
+        if (providerRun.status !== 'failed') errors.push('terminal providerRun without receipts must be a run-level failure')
+      } else {
+        const activePositions = activeChunkReceipts(chunks).flatMap(function (receipt) { return receipt.inputPositions || [] }).sort(function (left, right) { return left - right })
+        const expectedPositions = Array.from(allowedPositions).sort(function (left, right) { return left - right })
+        if (!sameArray(activePositions, expectedPositions)) errors.push('active chunk receipts must cover every input position exactly once')
+      }
     }
     if (allAttemptCountsValid && Number.isInteger(providerRun.requestCount) && providerRun.requestCount !== chunks.reduce(function (sum, receipt) { return sum + receipt.attemptCount }, 0)) errors.push('providerRun requestCount must equal chunk attempt counts')
     if (providerRun.status === 'blocked_authorization' && (chunks.length || providerRun.requestCount || (providerRun.failedChunkIds || []).length || (providerRun.cancelledChunkIds || []).length)) errors.push('blocked authorization runs must have zero requests and chunks')
@@ -968,6 +1079,8 @@
     if (!Array.isArray(graph.citedArticles) || graph.citedArticles.length) errors.push('citedArticles must be an empty array')
     if (!Array.isArray(graph.citingArticles) || graph.citingArticles.length) errors.push('citingArticles must be an empty array')
     if (!graph.providerRun || typeof graph.providerRun !== 'object') errors.push('providerRun must be an object')
+    if (!['Semantic Scholar', 'OpenAlex', 'Crossref'].includes(graph.API)) errors.push('graph API is invalid')
+    if (graph.providerRun && graph.API !== graph.providerRun.provider) errors.push('graph API must match providerRun provider')
     if (!graph.statusSummary || typeof graph.statusSummary !== 'object') errors.push('statusSummary must be an object')
     if (hasUndefinedLiteral(graph)) errors.push('graph must not contain the literal string undefined')
     if (hasSensitiveIdentityField(graph)) errors.push('input-induced graph must not persist identity or API key fields')
@@ -1023,6 +1136,7 @@
       if (terminalRun && lookupKeys.every(function (key) { return Number.isInteger(graph.statusSummary[key]) }) && lookupKeys.reduce(function (sum, key) { return sum + graph.statusSummary[key] }, 0) !== nodes.length) errors.push('terminal lookup status totals must equal node count')
       if (terminalRun && referenceKeys.every(function (key) { return Number.isInteger(graph.statusSummary[key]) }) && referenceKeys.reduce(function (sum, key) { return sum + graph.statusSummary[key] }, 0) !== nodes.length) errors.push('terminal references status totals must equal node count')
       if (derivedSummary && Object.keys(derivedSummary).some(function (key) { return graph.statusSummary[key] !== derivedSummary[key] })) errors.push('statusSummary must match canonical node state')
+      if (graph.providerRun && graph.providerRun.status === 'complete' && (graph.statusSummary.retryExhausted || graph.statusSummary.identityCollision || graph.statusSummary.authorizationBlocked)) errors.push('complete providerRun requires zero terminal lookup failures or collisions')
     }
     return { valid: errors.length === 0, errors: Array.from(new Set(errors)) }
   }
@@ -1071,6 +1185,9 @@
     buildProviderIdMap,
     buildInputInducedGraph,
     computeRetryDelay,
+    retryEligibilityDelay,
+    activeChunkIdsForStatuses,
+    deriveProviderRunStatus,
     runBoundedScheduler,
     migrateGraph,
     validateInputInducedGraph,

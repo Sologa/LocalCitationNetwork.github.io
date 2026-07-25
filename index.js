@@ -614,6 +614,7 @@ function semanticScholarInducedAdapter (runtime) {
   return {
     name: 'Semantic Scholar',
     maxChunkSize: 500,
+    minIntervalMs: 1000,
     adapterVersion: 'input-induced-v1',
     buildChunks: function (nodes) {
       return InducedNetwork.chunkByLimit(nodes, 500).map((chunk, index) => {
@@ -654,6 +655,7 @@ function openAlexInducedAdapter (runtime) {
   return {
     name: 'OpenAlex',
     maxChunkSize: 100,
+    minIntervalMs: 1000,
     adapterVersion: 'input-induced-v1',
     buildChunks: function (nodes) {
       const chunks = []
@@ -748,14 +750,14 @@ async function runInputInducedAdapter (adapter, model, runtime, onlyDois = undef
       chunk.resumedFromChunkIds = resumeContext.resumedFromChunkIds.slice()
     })
   }
-  const scheduler = await InducedNetwork.runBoundedScheduler(chunks, adapter.execute, {
+  const scheduler = await InducedNetwork.runBoundedScheduler(chunks, adapter.execute, Object.assign({
     maxAttempts: 5,
     baseDelayMs: 1000,
     maxComputedBackoffMs: 60000,
     jitterRatio: 0.20,
     minIntervalMs: adapter.minIntervalMs || 0,
     signal: runtime.signal
-  })
+  }, runtime.schedulerOptions || {}))
   const records = []
   scheduler.results.forEach(function (result) {
     if (result.result?.records) {
@@ -791,6 +793,22 @@ function inducedStatusSummary (built, providerRun) {
     requestAttempts: providerRun?.requestCount || 0,
     requestCount: providerRun?.requestCount || 0
   })
+}
+
+function applyInducedReconciliationOutcome (providerRun, built) {
+  const identityCollision = built.statusSummary?.identityCollision || 0
+  const reconciliationWarnings = built.reconciliationWarnings || []
+  if (!identityCollision && !reconciliationWarnings.length) return providerRun
+  const warningCode = identityCollision ? 'reconciliation_identity_collision' : 'reconciliation_warning'
+  const activeUsableChunkIds = new Set(InducedNetwork.activeChunkIdsForStatuses(providerRun.chunks || [], new Set(['succeeded', 'partial'])))
+  ;(providerRun.chunks || []).forEach(function (chunk) {
+    if (!activeUsableChunkIds.has(chunk.chunkId)) return
+    if (chunk.status === 'succeeded') chunk.status = 'partial'
+    if (!Array.isArray(chunk.warningCodes)) chunk.warningCodes = []
+    if (!chunk.warningCodes.includes(warningCode)) chunk.warningCodes.push(warningCode)
+  })
+  providerRun.status = InducedNetwork.deriveProviderRunStatus(providerRun.chunks || [])
+  return providerRun
 }
 
 /* OpenCitations API */
@@ -1526,6 +1544,13 @@ const vm = new Vue({
     isInputInducedGraph: function () {
       return this.currentGraph.scopeMode === 'input-induced'
     },
+    hasActiveInputInducedRequest: function () {
+      return this.isLoading && !!this.inputInducedAbortController
+    },
+    hasRetryableInputInducedChunks: function () {
+      const chunks = this.currentGraph.providerRun?.chunks || []
+      return InducedNetwork.activeChunkIdsForStatuses(chunks, new Set(['retry_exhausted'])).length > 0
+    },
     showNumberInSourceReferences: function () {
       return this.currentGraph.API === 'Crossref' || (this.currentGraph.source.customListOfReferences !== undefined) || !this.currentGraph.source.id
     },
@@ -1884,8 +1909,14 @@ const vm = new Vue({
     },
     createInputInducedNetwork: async function (listOfDois, API = this.API) {
       const model = InducedNetwork.buildInputLedger(listOfDois)
-      if (!model.nodes.length) return this.errorMessage('Input-induced mode requires at least one valid DOI.')
-      if (!['Semantic Scholar', 'OpenAlex', 'Crossref'].includes(API)) return this.errorMessage('Input-induced mode supports Semantic Scholar, OpenAlex, or Crossref only.')
+      if (!model.nodes.length) {
+        this.errorMessage('Input-induced mode requires at least one valid DOI.')
+        return false
+      }
+      if (!['Semantic Scholar', 'OpenAlex', 'Crossref'].includes(API)) {
+        this.errorMessage('Input-induced mode supports Semantic Scholar, OpenAlex, or Crossref only.')
+        return false
+      }
 
       const runId = (globalThis.crypto?.randomUUID) ? globalThis.crypto.randomUUID() : 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
       const initial = InducedNetwork.buildInputInducedGraph(model, [])
@@ -1949,6 +1980,7 @@ const vm = new Vue({
 
       const abortController = new AbortController()
       this.inputInducedAbortController = abortController
+      let completed = false
       try {
         const runtime = {
           fetchImpl: fetch,
@@ -1967,10 +1999,12 @@ const vm = new Vue({
           finishedAt: new Date().toISOString(),
           crossrefIdentityApproval: API === 'Crossref' ? true : null
         })
+        applyInducedReconciliationOutcome(providerRun, built)
         // Keep only normalized session data in memory for retry; it is non-enumerable and never exported.
         Object.defineProperty(graph, '_inducedRecords', { value: adapterRun.records, configurable: true, writable: true, enumerable: false })
         this.applyInputInducedBuild(graph, built, providerRun)
         this.saveState(true, false)
+        completed = providerRun.status === 'complete'
       } catch (error) {
         const failures = model.includedDois.map(doi => ({ doi, terminalStatus: 'retry_exhausted', lookupFailureReason: 'input_induced_runtime_error' }))
         const failed = InducedNetwork.buildInputInducedGraph(model, failures)
@@ -1983,7 +2017,7 @@ const vm = new Vue({
         this.isLoading = false
         this.isLoadingTotal = 0
       }
-      return true
+      return completed
     },
     cancelInputInducedRun: function () {
       if (this.inputInducedAbortController) this.inputInducedAbortController.abort()
@@ -1991,18 +2025,29 @@ const vm = new Vue({
     retryFailedInputInducedChunks: async function () {
       const graph = this.currentGraph
       if (graph.scopeMode !== 'input-induced' || graph.providerRun?.status === 'blocked_authorization') return false
-      const retryableChunkIds = new Set([...(graph.providerRun?.failedChunkIds || []), ...(graph.providerRun?.cancelledChunkIds || [])])
+      const provider = graph.providerRun?.provider
+      if (!['Semantic Scholar', 'OpenAlex', 'Crossref'].includes(provider) || graph.API !== provider) {
+        this.errorMessage('Saved run provider metadata is inconsistent. Start a new run instead of retrying.')
+        return false
+      }
+      const chunks = graph.providerRun?.chunks || []
+      const retryableChunkIds = new Set(InducedNetwork.activeChunkIdsForStatuses(chunks, new Set(['retry_exhausted'])))
       const latestRetryableChunks = new Map()
-      ;(graph.providerRun?.chunks || []).forEach(chunk => {
+      chunks.forEach(chunk => {
         if (retryableChunkIds.has(chunk.chunkId)) latestRetryableChunks.set(chunk.chunkId, chunk)
       })
       const retryableChunks = Array.from(latestRetryableChunks.values())
       if (!retryableChunks.length) return false
+      const eligibilityDelayMs = InducedNetwork.retryEligibilityDelay(retryableChunks)
+      if (eligibilityDelayMs > 0) {
+        this.errorMessage('Failed chunks are rate-limited until their recorded next eligible time. Retry after that time.')
+        return false
+      }
       if (!graph._inducedRecords) {
         this.errorMessage('This saved run can be inspected and exported, but retry requires an in-session run receipt. Start a new run to retry.')
         return false
       }
-      if (this.inputInducedPreflightReason(graph.API)) {
+      if (this.inputInducedPreflightReason(provider)) {
         this.errorMessage('A current session API authorization is required before retrying failed chunks.')
         return false
       }
@@ -2017,15 +2062,16 @@ const vm = new Vue({
       const abortController = new AbortController()
       this.inputInducedAbortController = abortController
       this.isLoading = true
+      let completed = false
       try {
         const runtime = {
           fetchImpl: fetch,
-          semanticScholarAPIKey: graph.API === 'Semantic Scholar' ? String(this.inputInducedSemanticScholarAPIKey || '').trim() : null,
-          openAlexAPIKey: graph.API === 'OpenAlex' ? this.openAlexAPIKey.trim() : null,
-          crossrefMailto: graph.API === 'Crossref' ? this.crossrefMailto.trim() : null,
+          semanticScholarAPIKey: provider === 'Semantic Scholar' ? String(this.inputInducedSemanticScholarAPIKey || '').trim() : null,
+          openAlexAPIKey: provider === 'OpenAlex' ? this.openAlexAPIKey.trim() : null,
+          crossrefMailto: provider === 'Crossref' ? this.crossrefMailto.trim() : null,
           signal: abortController.signal
         }
-        const adapter = getInputInducedAdapter(graph.API, runtime)
+        const adapter = getInputInducedAdapter(provider, runtime)
         const resumeAttemptCount = (graph.providerRun.resumeAttemptCount || 0) + 1
         const retry = await runInputInducedAdapter(adapter, model, runtime, retryDois, {
           receiptSuffix: 'retry-' + resumeAttemptCount,
@@ -2036,23 +2082,32 @@ const vm = new Vue({
         const built = InducedNetwork.buildInputInducedGraph(model, records)
         graph._inducedRecords = records
         const priorChunks = graph.providerRun.chunks.slice()
+        const mergedChunks = priorChunks.concat(retry.providerRun.chunks)
+        const failedChunkIds = InducedNetwork.activeChunkIdsForStatuses(mergedChunks, new Set(['failed_terminal', 'retry_exhausted']))
+        const cancelledChunkIds = InducedNetwork.activeChunkIdsForStatuses(mergedChunks, new Set(['cancelled']))
+        const status = InducedNetwork.deriveProviderRunStatus(mergedChunks)
         const providerRun = Object.assign({}, graph.providerRun, retry.providerRun, {
           requestCount: graph.providerRun.requestCount + retry.providerRun.requestCount,
-          chunks: priorChunks.concat(retry.providerRun.chunks),
-          failedChunkIds: retry.providerRun.failedChunkIds,
-          cancelledChunkIds: retry.providerRun.cancelledChunkIds,
+          chunks: mergedChunks,
+          failedChunkIds,
+          cancelledChunkIds,
+          status,
           resumeAttemptCount,
           finishedAt: new Date().toISOString(),
-          crossrefIdentityApproval: graph.API === 'Crossref' ? true : null
+          crossrefIdentityApproval: provider === 'Crossref' ? true : null
         })
+        applyInducedReconciliationOutcome(providerRun, built)
         this.applyInputInducedBuild(graph, built, providerRun)
         this.saveState(true, false)
+        completed = providerRun.status === 'complete'
+      } catch (error) {
+        this.errorMessage('Retry ended before provider results could be processed.')
       } finally {
         this.inputInducedAbortController = undefined
         this.isLoading = false
         this.isLoadingTotal = 0
       }
-      return true
+      return completed
     },
     retrievedSeedArticles: function (data, source, API, retrieveCitedArticles, retrieveCitingArticles) {
       let seedArticles = this.responseToArray(data, API)

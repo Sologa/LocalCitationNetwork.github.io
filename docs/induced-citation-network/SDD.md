@@ -1190,7 +1190,9 @@ If `Retry-After` is valid：
 4. do not send before `nextEligibleAt`；
 5. store `retryAfterMs` and `nextEligibleAt` in the chunk receipt。
 
-If a header asks for a delay too long for an active browser run, the scheduler may stop the chunk as `retry_exhausted`/deferred and record `nextEligibleAt`; it must not violate the header by sending early. The user may resume later.
+HTTP `429` never becomes `retry_exhausted` merely because the general retry-attempt cap was reached. The scheduler remains active, obeys `Retry-After` or bounded computed backoff, and retries until the request succeeds or the user explicitly cancels. A zero or sub-lane `Retry-After` still observes the one-second provider-lane pacing floor, preventing a hot loop. Other retryable failures retain the finite attempt cap and record `nextEligibleAt` before becoming `retry_exhausted`.
+
+Deadlines larger than the browser's native timer limit are awaited as sequential abortable timer slices. The scheduler must not pass an overflowing delay directly to `setTimeout`, retry early, or hot-loop.
 
 ### 12.4 Chunk lifecycle
 
@@ -1210,13 +1212,13 @@ No transition returns to `pending`. Resume creates a new attempt receipt linked 
 : All chunks succeeded and every input node has a terminal lookup status.
 
 `partial`
-: At least one chunk succeeded and at least one item/chunk failed or exhausted.
+: At least one chunk returned a partial/collision result, or at least one chunk succeeded while another item/chunk failed or exhausted.
 
 `failed`
 : No chunk produced usable normalized records, or a run-level configuration failure occurred.
 
 `cancelled`
-: User cancelled；completed chunk results remain usable and resumable.
+: User explicitly cancelled；completed chunk results remain usable, but cancelled chunks are not silently restarted. Starting a new run requires current authorization.
 
 `blocked_authorization`
 : Preflight is terminal before scheduler startup；zero requests/chunks, all input nodes remain with non-pending blocked/unavailable statuses, and loading is false.
@@ -1228,18 +1230,19 @@ After all scheduled chunks are terminal：
 - graph/table loading indicators stop
 - status banner remains visible
 
-### 12.6 Resume
+### 12.6 Retry exhausted requests
 
-`Retry failed chunks`：
+`Retry exhausted requests`：
 
 - uses the same provider；
-- retries only `failed_terminal`/`retry_exhausted` items that are eligible；
+- retries only active, unsuperseded `retry_exhausted` items that are eligible；
+- never resends `failed_terminal` items；a corrected new run is required for non-retryable HTTP/protocol failures；
 - does not overwrite resolved records；
 - does not mix in another provider；
 - reruns graph induction deterministically after reconciliation；
 - appends receipts instead of erasing prior attempts。
 
-For `blocked_authorization`, `Retry failed chunks` is unavailable because there are no failed chunks. The user must first grant a new explicit approval；then the app starts a new authorized attempt receipt with the same provider and input ledger.
+For `blocked_authorization`, `Retry exhausted requests` is unavailable because there are no request receipts. The user must first grant a new explicit approval；then the app starts a new authorized run with the same provider and input ledger.
 
 ---
 
@@ -1987,7 +1990,11 @@ Run provider lanes separately, never merged：
 Exit criteria per provider：
 
 - exactly 804 nodes；
-- all statuses terminal；
+- `providerRun.status === complete`；
+- every planned request completed with HTTP 2xx；
+- zero `partial`、`failed_terminal`、`retry_exhausted`、`cancelled` or `blocked_authorization` chunks；
+- `statusSummary.identityCollision === 0`；
+- provider `not_found` and missing-reference results remain valid data outcomes and do not count as transport failures；
 - no external nodes/edges；
 - input order traceable；
 - JSON roundtrip passes；

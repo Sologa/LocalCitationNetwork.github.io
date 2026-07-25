@@ -10,6 +10,23 @@ function fakeDois (count) {
   return Array.from({ length: count }, (_, index) => `10.1234/item-${String(index + 1).padStart(4, '0')}`)
 }
 
+function completeS2ProviderRun () {
+  return {
+    provider: 'Semantic Scholar',
+    scopeMode: 'input-induced',
+    status: 'complete',
+    requestCount: 1,
+    chunks: [{
+      chunkId: 's2-1', inputStart: 1, inputEnd: 1, inputPositions: [1], itemCount: 1, attemptCount: 1,
+      status: 'succeeded', httpStatus: 200, retryAfterMs: null, nextEligibleAt: null, splitReason: null,
+      finalRequestUrlLength: 120, resumedFromChunkIds: [], resolvedCount: 1, notFoundCount: 0, warningCodes: [],
+      requestDescriptor: { host: 'api.semanticscholar.org', path: '/graph/v1/paper/batch', method: 'POST', fieldNames: ['paperId'], itemCount: 1 }
+    }],
+    failedChunkIds: [],
+    cancelledChunkIds: []
+  }
+}
+
 test('normalizes DOI storage values without escaping the legacy SICI DOI', () => {
   assert.equal(induced.normalizeDoi(' DOI:10.1000/ABC '), '10.1000/abc')
   assert.equal(induced.normalizeDoi('https://doi.org/10.1000/ABC'), '10.1000/abc')
@@ -178,29 +195,45 @@ test('distinguishes explicit empty and missing reference fields without coercing
   assert.equal(graph.nodes[1].referencesCount, null)
 })
 
-test('bounded scheduler retries 429 then succeeds and exhausts finite retries without recursion', async () => {
+test('bounded scheduler keeps retrying 429 beyond the general attempt cap until success', async () => {
   let calls = 0
   let clock = 0
   const success = await induced.runBoundedScheduler([{ chunkId: 'one', items: ['a'] }], async () => {
     calls++
-    if (calls < 3) throw { status: 429, retryAfter: '1' }
+    if (calls < 6) throw { status: 429, retryAfter: '1', retryable: false }
     return { httpStatus: 200, resolvedCount: 1 }
   }, {
     now: () => clock,
     random: () => 0,
     sleep: async ms => { clock += ms },
-    maxAttempts: 5
+    maxAttempts: 2
   })
-  assert.equal(calls, 3)
+  assert.equal(calls, 6)
+  assert.equal(clock, 5000)
   assert.equal(success.receipts[0].status, 'succeeded')
-  assert.equal(success.receipts[0].attemptCount, 3)
+  assert.equal(success.receipts[0].attemptCount, 6)
   assert.equal(success.terminal, true)
+})
 
+test('bounded scheduler exhausts finite non-429 retries without recursion', async () => {
   const exhausted = await induced.runBoundedScheduler([{ chunkId: 'two', items: ['b'] }], async () => {
-    throw { status: 429 }
+    throw { status: 503, retryAfter: '10' }
   }, { now: () => 0, random: () => 0, sleep: async () => {}, maxAttempts: 2 })
   assert.equal(exhausted.receipts[0].status, 'retry_exhausted')
+  assert.equal(exhausted.receipts[0].retryAfterMs, 10000)
+  assert.equal(exhausted.receipts[0].nextEligibleAt, '1970-01-01T00:00:10.000Z')
   assert.deepEqual(exhausted.failedChunkIds, ['two'])
+})
+
+test('scheduler marks a provider partial result as a partial run', async () => {
+  const run = await induced.runBoundedScheduler([{ chunkId: 'partial', items: ['a'] }], async () => {
+    return { httpStatus: 200, partial: true, resolvedCount: 0 }
+  })
+  assert.equal(run.receipts[0].status, 'partial')
+  assert.equal(run.status, 'partial')
+  assert.equal(induced.deriveProviderRunStatus([]), 'idle')
+  assert.equal(induced.deriveProviderRunStatus([{ chunkId: 'pending', status: 'pending' }]), 'running')
+  assert.equal(induced.deriveProviderRunStatus([{ chunkId: 'in-flight', status: 'in_flight' }]), 'running')
 })
 
 test('scheduler honors retry-after HTTP dates and Crossref-style start pacing', async () => {
@@ -224,9 +257,72 @@ test('scheduler honors retry-after HTTP dates and Crossref-style start pacing', 
     minIntervalMs: 1000
   })
   assert.deepEqual(starts, [0, 1000])
+  assert.equal(induced.retryEligibilityDelay([{ nextEligibleAt: new Date(start + 5000).toISOString() }], start), 5000)
+  assert.equal(induced.retryEligibilityDelay([{ nextEligibleAt: new Date(start - 1).toISOString() }], start), 0)
 })
 
-test('scheduler cancels promptly during retry backoff without a recursive retry', async () => {
+test('scheduler slices Retry-After values beyond the native timer limit', async () => {
+  const sleeps = []
+  let attempts = 0
+  const result = await induced.runBoundedScheduler([{ chunkId: 'long-wait', items: ['a'] }], async () => {
+    attempts++
+    if (attempts === 1) throw { status: 429, retryAfter: '3000000' }
+    return { httpStatus: 200, resolvedCount: 1 }
+  }, {
+    now: () => 0,
+    random: () => 0,
+    minIntervalMs: 0,
+    sleep: async milliseconds => { sleeps.push(milliseconds) }
+  })
+  assert.deepEqual(sleeps, [2147483647, 852516353])
+  assert.equal(result.status, 'complete')
+  assert.equal(attempts, 2)
+})
+
+test('scheduler applies a pacing floor to Retry-After zero', async () => {
+  const sleeps = []
+  let attempts = 0
+  const result = await induced.runBoundedScheduler([{ chunkId: 'zero-wait', items: ['a'] }], async () => {
+    attempts++
+    if (attempts === 1) throw { status: 429, retryAfter: '0' }
+    return { httpStatus: 200, resolvedCount: 1 }
+  }, {
+    now: () => 0,
+    random: () => 0,
+    minIntervalMs: 0,
+    sleep: async milliseconds => { sleeps.push(milliseconds) }
+  })
+  assert.deepEqual(sleeps, [1000])
+  assert.equal(result.receipts[0].nextEligibleAt, '1970-01-01T00:00:01.000Z')
+  assert.equal(result.status, 'complete')
+})
+
+test('aborting a long native timer slice clears the scheduled timer', async () => {
+  const controller = new AbortController()
+  let scheduled = null
+  let cleared = null
+  const pending = induced.runBoundedScheduler([{ chunkId: 'clear-long-wait', items: ['a'] }], async () => {
+    throw { status: 429, retryAfter: '3000000' }
+  }, {
+    signal: controller.signal,
+    now: () => 0,
+    random: () => 0,
+    setTimeout: (callback, milliseconds) => {
+      scheduled = { callback, milliseconds, id: 'fixture-timer' }
+      return scheduled.id
+    },
+    clearTimeout: timerId => { cleared = timerId }
+  })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(scheduled.milliseconds, 2147483647)
+  controller.abort()
+  const result = await pending
+  assert.equal(cleared, 'fixture-timer')
+  assert.equal(result.status, 'cancelled')
+  assert.equal(result.receipts[0].attemptCount, 1)
+})
+
+test('scheduler cancels promptly after 429 retries exceed the general attempt cap', async () => {
   const controller = new AbortController()
   let attempts = 0
   const pending = induced.runBoundedScheduler([{ chunkId: 'cancelled', items: ['a'] }], async () => {
@@ -236,12 +332,13 @@ test('scheduler cancels promptly during retry backoff without a recursive retry'
     signal: controller.signal,
     now: () => 0,
     random: () => 0,
-    sleep: () => new Promise(() => {})
+    maxAttempts: 2,
+    sleep: async () => {
+      if (attempts === 6) controller.abort()
+    }
   })
-  await new Promise(resolve => setImmediate(resolve))
-  controller.abort()
   const result = await pending
-  assert.equal(attempts, 1)
+  assert.equal(attempts, 6)
   assert.equal(result.status, 'cancelled')
   assert.equal(result.receipts[0].status, 'cancelled')
   assert.equal(result.results.length, 1)
@@ -279,6 +376,7 @@ test('migrates schema-less graphs to legacy and validates lossless induced schem
   const graph = {
     schemaVersion: 2,
     scopeMode: 'input-induced',
+    API: 'Semantic Scholar',
     source: { id: null, references: ['10.1000/a'], citations: [] },
     inputLedger: built.inputLedger,
     seedArticles: built.nodes,
@@ -286,15 +384,7 @@ test('migrates schema-less graphs to legacy and validates lossless induced schem
     citingArticles: [],
     edges: built.edges,
     statusSummary: built.statusSummary,
-    providerRun: {
-      provider: 'Semantic Scholar',
-      scopeMode: 'input-induced',
-      status: 'complete',
-      requestCount: 0,
-      chunks: [],
-      failedChunkIds: [],
-      cancelledChunkIds: []
-    }
+    providerRun: completeS2ProviderRun()
   }
   const migrated = induced.migrateGraph(graph)
   assert.equal(migrated.scopeMode, 'input-induced')
@@ -311,6 +401,7 @@ test('rejects imported v2 graphs that escape the ledger universe or carry expans
   const base = {
     schemaVersion: 2,
     scopeMode: 'input-induced',
+    API: 'Semantic Scholar',
     source: { id: null, references: ['10.1000/a'], citations: [] },
     inputLedger: built.inputLedger,
     seedArticles: built.nodes,
@@ -318,9 +409,7 @@ test('rejects imported v2 graphs that escape the ledger universe or carry expans
     citingArticles: [],
     edges: built.edges,
     statusSummary: built.statusSummary,
-    providerRun: {
-      provider: 'Semantic Scholar', scopeMode: 'input-induced', status: 'complete', requestCount: 0, chunks: [], failedChunkIds: [], cancelledChunkIds: []
-    }
+    providerRun: completeS2ProviderRun()
   }
   const escaped = structuredClone(base)
   escaped.seedArticles[0].doi = '10.1000/external'
@@ -339,6 +428,7 @@ test('validates terminal receipts and sanitizes leaked receipt identity fields b
   const graph = {
     schemaVersion: 2,
     scopeMode: 'input-induced',
+    API: 'Semantic Scholar',
     source: { id: null, references: ['10.1000/a'], citations: [] },
     inputLedger: built.inputLedger,
     seedArticles: built.nodes,
@@ -399,4 +489,100 @@ test('validates terminal receipts and sanitizes leaked receipt identity fields b
   }))
   futureResumed.providerRun.chunks[0].resumedFromChunkIds = ['s2-2']
   assert.throws(() => induced.migrateGraph(futureResumed), /resumedFromChunkIds must reference unique earlier receipts/)
+
+  const invalidEligibility = structuredClone(graph)
+  invalidEligibility.providerRun.chunks[0].nextEligibleAt = 'not-a-date'
+  assert.throws(() => induced.migrateGraph(invalidEligibility), /nextEligibleAt must be a canonical ISO timestamp or null/)
+  assert.equal(induced.retryEligibilityDelay([{ nextEligibleAt: 'not-a-date' }]), Infinity)
+
+  const invalidRetryAfter = structuredClone(graph)
+  invalidRetryAfter.providerRun.chunks[0].retryAfterMs = -1
+  assert.throws(() => induced.migrateGraph(invalidRetryAfter), /retryAfterMs must be a non-negative integer or null/)
+
+  const inconsistentStatus = structuredClone(graph)
+  inconsistentStatus.providerRun.chunks[0].status = 'partial'
+  assert.throws(() => induced.migrateGraph(inconsistentStatus), /providerRun status must match active chunk receipts/)
+
+  const non2xxSuccess = structuredClone(graph)
+  non2xxSuccess.providerRun.chunks[0].httpStatus = 429
+  assert.throws(() => induced.migrateGraph(non2xxSuccess), /succeeded or partial chunk receipts require HTTP 2xx/)
+
+  const zeroAttemptSuccess = structuredClone(graph)
+  zeroAttemptSuccess.providerRun.chunks[0].attemptCount = 0
+  zeroAttemptSuccess.providerRun.requestCount = 0
+  assert.throws(() => induced.migrateGraph(zeroAttemptSuccess), /succeeded or partial chunk receipts require at least one attempt/)
+
+  for (const staleStatus of ['idle', 'running']) {
+    const staleRun = structuredClone(graph)
+    staleRun.providerRun.status = staleStatus
+    assert.throws(() => induced.migrateGraph(staleRun), /providerRun status must match active chunk receipts/)
+  }
+
+  const emptyRunning = structuredClone(graph)
+  emptyRunning.providerRun.status = 'running'
+  emptyRunning.providerRun.requestCount = 0
+  emptyRunning.providerRun.chunks = []
+  assert.throws(() => induced.migrateGraph(emptyRunning), /providerRun status must match active chunk receipts/)
+
+  const emptyIdle = structuredClone(emptyRunning)
+  emptyIdle.providerRun.status = 'idle'
+  assert.doesNotThrow(() => induced.migrateGraph(emptyIdle))
+
+  for (const terminalStatus of ['identity_collision', 'retry_exhausted']) {
+    const terminalBuilt = induced.buildInputInducedGraph(['10.1000/a'], [{
+      doi: '10.1000/a',
+      terminalStatus,
+      lookupFailureReason: 'fixture_terminal_state'
+    }])
+    const falseComplete = structuredClone(graph)
+    falseComplete.seedArticles = terminalBuilt.nodes
+    falseComplete.edges = terminalBuilt.edges
+    falseComplete.statusSummary = terminalBuilt.statusSummary
+    assert.throws(() => induced.migrateGraph(falseComplete), /complete providerRun requires zero terminal lookup failures or collisions/)
+  }
+  const blockedBuilt = induced.buildInputInducedGraph(['10.1000/a'], [], { blockedAuthorizationReason: 'fixture_blocked' })
+  const falseCompleteBlocked = structuredClone(graph)
+  falseCompleteBlocked.seedArticles = blockedBuilt.nodes
+  falseCompleteBlocked.edges = blockedBuilt.edges
+  falseCompleteBlocked.statusSummary = blockedBuilt.statusSummary
+  assert.throws(() => induced.migrateGraph(falseCompleteBlocked), /complete providerRun requires zero terminal lookup failures or collisions/)
+
+  const mismatchedProvider = structuredClone(graph)
+  mismatchedProvider.API = 'OpenAlex'
+  assert.throws(() => induced.migrateGraph(mismatchedProvider), /graph API must match providerRun provider/)
+
+  const mismatchedEndpoint = structuredClone(graph)
+  mismatchedEndpoint.providerRun.chunks[0].requestDescriptor.host = 'api.openalex.org'
+  assert.throws(() => induced.migrateGraph(mismatchedEndpoint), /requestDescriptor endpoint must match provider/)
+
+  const resumed = structuredClone(graph)
+  const succeededReceipt = structuredClone(resumed.providerRun.chunks[0])
+  resumed.providerRun.chunks[0].status = 'retry_exhausted'
+  resumed.providerRun.chunks[0].httpStatus = 503
+  succeededReceipt.chunkId = 's2-1-retry-1'
+  succeededReceipt.resumedFromChunkIds = ['s2-1']
+  resumed.providerRun.chunks.push(succeededReceipt)
+  resumed.providerRun.requestCount = 2
+  resumed.providerRun.failedChunkIds = []
+  const resumedRoundtrip = induced.migrateGraph(resumed)
+  assert.deepEqual(induced.activeChunkIdsForStatuses(resumedRoundtrip.providerRun.chunks, new Set(['retry_exhausted'])), [])
+
+  const coverageBuilt = induced.buildInputInducedGraph(['10.1000/a', '10.1000/b'], [
+    { doi: '10.1000/a', providerId: 'A', referenceFieldPresent: true, outboundReferences: [], referenceCounts: { providerReported: 0 } },
+    { doi: '10.1000/b', providerId: 'B', referenceFieldPresent: true, outboundReferences: [], referenceCounts: { providerReported: 0 } }
+  ])
+  const partialCoverage = {
+    schemaVersion: 2,
+    scopeMode: 'input-induced',
+    API: 'Semantic Scholar',
+    source: { id: null, references: ['10.1000/a', '10.1000/b'], citations: [] },
+    inputLedger: coverageBuilt.inputLedger,
+    seedArticles: coverageBuilt.nodes,
+    citedArticles: [],
+    citingArticles: [],
+    edges: coverageBuilt.edges,
+    statusSummary: coverageBuilt.statusSummary,
+    providerRun: completeS2ProviderRun()
+  }
+  assert.throws(() => induced.migrateGraph(partialCoverage), /active chunk receipts must cover every input position exactly once/)
 })

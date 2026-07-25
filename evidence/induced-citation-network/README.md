@@ -2,6 +2,12 @@
 
 此 package 驗證固定 canonical DOI set 的 induced citation graph。Graph node universe 必須完整保留本次 requested canonical nodes；edges 只能連接 canonical input set 內的 nodes，不做 Top/All Cited/Citing expansion。
 
+## Evidence index
+
+- `full-live-validation/`：canonical 804 DOI 的完整 guarded `Semantic Scholar` live run、closed-set graph validation、redacted receipts 與 local-only raw artifact checksums。
+- `implementation-smoke/`：implementation smoke evidence。
+- `normalized/`、`requests/`、`raw/`：三筆 bounded provider probes。
+
 ## Index conventions
 
 - `canonical_input_index`: 1-based，指向完整 804 筆 canonical set `data/induced-citation-network/input/doi_set.json`。

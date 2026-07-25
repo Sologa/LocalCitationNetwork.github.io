@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "scopeMode": "input-induced",
+  "provider": "Semantic Scholar",
+  "repository": {
+    "remote": "https://github.com/Sologa/LocalCitationNetwork.github.io.git",
+    "branch": "codex/controller-live-validation",
+    "codeCommit": "65a62ffc4c1f6f40e0193ac47dcd006371e85872"
+  },
+  "input": {
+    "path": "data/induced-citation-network/input/doi_set.txt",
+    "count": 804,
+    "sha256": "d5f79be44575a7f32bf25b0f58dededbcfd489388e7e3ed69fd3096e99d70954",
+    "sourceOrderPreserved": true
+  },
+  "runtime": {
+    "skills": [
+      "scholarly-api-runtime",
+      "semantic-scholar-api-wrapper"
+    ],
+    "credentialFile": "/Users/xjp/Desktop/Paper_DB/API/.env",
+    "credentialLoader": "S2_KEY then SEMANTIC_SCHOLAR_API_KEY",
+    "apiKeyLoaded": true,
+    "apiKeyPersisted": false,
+    "guard": "api_guard",
+    "providerConcurrency": 1,
+    "minimumIntervalSeconds": 1,
+    "pythonVersion": "3.13.7",
+    "semanticscholarVersion": "0.12.0",
+    "httpxVersion": "0.28.1",
+    "nodeVersion": "v26.3.0"
+  },
+  "smokeGate": {
+    "canonicalInputPositions": [
+      1,
+      2,
+      3
+    ],
+    "chunkSizes": [
+      3
+    ],
+    "attemptCounts": [
+      1
+    ],
+    "httpStatuses": [
+      200
+    ],
+    "resolvedCount": 3,
+    "notFoundCount": 0,
+    "status": "complete"
+  },
+  "fullRun": {
+    "startedAt": "2026-07-25T08:35:38.146632Z",
+    "finishedAt": "2026-07-25T08:36:01.114890Z",
+    "endpoint": {
+      "host": "api.semanticscholar.org",
+      "path": "/graph/v1/paper/batch",
+      "method": "POST"
+    },
+    "fieldNames": [
+      "paperId",
+      "externalIds",
+      "title",
+      "year",
+      "authors",
+      "referenceCount",
+      "references.paperId"
+    ],
+    "chunkSizes": [
+      500,
+      304
+    ],
+    "attemptCounts": [
+      1,
+      1
+    ],
+    "httpStatuses": [
+      200,
+      200
+    ],
+    "rateLimitedCounts": [
+      0,
+      0
+    ],
+    "retryWaitCount": 0,
+    "resolvedCount": 724,
+    "notFoundCount": 80,
+    "coverageCount": 804,
+    "status": "complete"
+  },
+  "graph": {
+    "nodes": 804,
+    "internalEdges": 586,
+    "externalDropped": 12333,
+    "nullOrUnusableDropped": 1491,
+    "duplicateDropped": 0,
+    "selfLoopDropped": 0,
+    "statusSummary": {
+      "inputRows": 804,
+      "uniqueIncludedDoi": 804,
+      "excludedNoDoi": 0,
+      "resolved": 724,
+      "notFound": 80,
+      "retryExhausted": 0,
+      "identityCollision": 0,
+      "authorizationBlocked": 0,
+      "referencesAvailable": 28,
+      "referencesEmpty": 453,
+      "referencesPartial": 243,
+      "referencesMissing": 0,
+      "referencesUnavailable": 80,
+      "internalEdges": 586,
+      "externalDropped": 12333,
+      "nullOrUnusableDropped": 1491,
+      "duplicateDropped": 0,
+      "selfLoopDropped": 0
+    },
+    "reconciliationWarningCount": 0
+  },
+  "validation": {
+    "allPlannedRequestsHttp2xx": true,
+    "providerRunComplete": true,
+    "terminalChunkFailureCount": 0,
+    "nodeCountPassed": true,
+    "closedSetPassed": true,
+    "schemaPassed": true,
+    "jsonRoundtripPassed": true,
+    "sourceOrderPreserved": true,
+    "nodeIdentityPreserved": true,
+    "edgesPreserved": true,
+    "secretMarkerScanPassed": true
+  },
+  "independentReadback": {
+    "reviewer": "gpt-5.6-terra",
+    "safeToPublish": true,
+    "findings": [],
+    "liveApiCallsPerformedByReviewer": 0,
+    "editsPerformedByReviewer": 0
+  },
+  "artifactBoundary": {
+    "rawRoot": "/private/tmp/lcn_full_live/s2",
+    "rawPayloadTrackedInGit": false,
+    "rawPayloadEnteredControllerContext": false,
+    "checksumsFile": "artifact-checksums.sha256"
+  }
+}

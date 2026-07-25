@@ -1,0 +1,3 @@
+{"action":"sent","elapsed_ms":933,"host":"api.semanticscholar.org","method":"POST","path":"/graph/v1/paper/batch","provider":"s2","retry_count":0,"status":200,"transport":"httpx_async","ts":"2026-07-25T08:35:04.846554Z"}
+{"action":"sent","elapsed_ms":11588,"host":"api.semanticscholar.org","method":"POST","path":"/graph/v1/paper/batch","provider":"s2","retry_count":0,"status":200,"transport":"httpx_async","ts":"2026-07-25T08:35:49.787975Z"}
+{"action":"sent","elapsed_ms":11176,"host":"api.semanticscholar.org","method":"POST","path":"/graph/v1/paper/batch","provider":"s2","retry_count":0,"status":200,"transport":"httpx_async","ts":"2026-07-25T08:36:01.053064Z"}

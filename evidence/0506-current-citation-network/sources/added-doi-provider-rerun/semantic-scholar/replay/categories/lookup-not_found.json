@@ -1,0 +1,42 @@
+[
+  {
+    "doi": "10.48550/arxiv.2607.00597",
+    "input_index": 1,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.48550/arxiv.2607.09806",
+    "input_index": 5,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.18653/v1/2026.acl-long.29",
+    "input_index": 9,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.18653/v1/2024.emnlp-main.840",
+    "input_index": 39,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.18653/v1/2025.acl-long.572",
+    "input_index": 40,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.52202/079017-4037",
+    "input_index": 43,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.18653/v1/2023.acl-demo.22",
+    "input_index": 64,
+    "reason": "batch_null"
+  },
+  {
+    "doi": "10.48550/arxiv.2608.03860",
+    "input_index": 69,
+    "reason": "batch_null"
+  }
+]

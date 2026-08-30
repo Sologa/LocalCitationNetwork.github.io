@@ -1,0 +1,194 @@
+{
+  "byte_for_byte_match": true,
+  "canonical_normalized_created_this_pass": true,
+  "files": [
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/had-requeue.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/lookup-authorization_blocked.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/lookup-identity_collision.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/lookup-invalid_input.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "de809d2b84f1c0e37a12b817086ea10edff80d06e4a320b21b8971163071e764",
+      "path": "categories/lookup-not_found.json",
+      "replay_sha256": "de809d2b84f1c0e37a12b817086ea10edff80d06e4a320b21b8971163071e764"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "45b865f6e52f9c63d974db322f1bac49d1efbc62f51547f103537efa8cc771e8",
+      "path": "categories/lookup-resolved.json",
+      "replay_sha256": "45b865f6e52f9c63d974db322f1bac49d1efbc62f51547f103537efa8cc771e8"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/lookup-retry_exhausted.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/lookup-terminal_failure.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "231041aae99fb5bda51f710ae7f58a2ea18a00afa53f0219db5f7f67a2ca15f9",
+      "path": "categories/records-with-reference-field.json",
+      "replay_sha256": "231041aae99fb5bda51f710ae7f58a2ea18a00afa53f0219db5f7f67a2ca15f9"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/records-without-reference-field.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "43d80d34d16f8f9fff6011b3e6d84a562fa055eb6ecee6942cd7a3efae6d7aff",
+      "path": "categories/references-available.json",
+      "replay_sha256": "43d80d34d16f8f9fff6011b3e6d84a562fa055eb6ecee6942cd7a3efae6d7aff"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "6f17852cbc32a8000730f98d22a89351de73ba37448d605bdcf5c6300c002606",
+      "path": "categories/references-empty.json",
+      "replay_sha256": "6f17852cbc32a8000730f98d22a89351de73ba37448d605bdcf5c6300c002606"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/references-missing.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/references-partial.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "8bb4016392d43bdc887c875b26bf731d1880e5d91128984ea4a884a49cb7808e",
+      "path": "categories/references-unavailable.json",
+      "replay_sha256": "8bb4016392d43bdc887c875b26bf731d1880e5d91128984ea4a884a49cb7808e"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "f24cec11351e67b46a7cf4b086917fd61080cac006d721ced78a507d11bd09d9",
+      "path": "categories/references-with-work-id.json",
+      "replay_sha256": "f24cec11351e67b46a7cf4b086917fd61080cac006d721ced78a507d11bd09d9"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "categories/references-without-work-id.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "eec1d16497e09c541d5ade3e991fc29be95168846dd76715e7cbefe5a9016c2e",
+      "path": "dropped-references.jsonl",
+      "replay_sha256": "eec1d16497e09c541d5ade3e991fc29be95168846dd76715e7cbefe5a9016c2e"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "ab26b1c9c40eb43755dff25ace8ee0f064d9ad5e9f2f3e8d4d95ca382c9cb733",
+      "path": "edges.jsonl",
+      "replay_sha256": "ab26b1c9c40eb43755dff25ace8ee0f064d9ad5e9f2f3e8d4d95ca382c9cb733"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "identity-aliases.jsonl",
+      "replay_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "path": "identity-collisions.json",
+      "replay_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "591fc86dffd7f94296fd6e8c7bdb09f19119215f941d53b6a6e772a89a936e76",
+      "path": "identity-resolution-ledger.jsonl",
+      "replay_sha256": "591fc86dffd7f94296fd6e8c7bdb09f19119215f941d53b6a6e772a89a936e76"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "3d2b3eb1dd5ffbdedcb7895c7038f3ef752b1a06afae05e38f3b8593afee7308",
+      "path": "induced-graph-js.json",
+      "replay_sha256": "3d2b3eb1dd5ffbdedcb7895c7038f3ef752b1a06afae05e38f3b8593afee7308"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "bdeb3ab2cbe574a94af691dc1223881c0d7941ad6016600173a59d228f8339e6",
+      "path": "nodes.jsonl",
+      "replay_sha256": "bdeb3ab2cbe574a94af691dc1223881c0d7941ad6016600173a59d228f8339e6"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "b3199b1b95b1e1b7cd45c49ee049a6021a935e7c127761ac181973e9c24081d6",
+      "path": "per-doi-status.csv",
+      "replay_sha256": "b3199b1b95b1e1b7cd45c49ee049a6021a935e7c127761ac181973e9c24081d6"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "6443ec6f1dbdcacb44b49743ee30d6971345437f13b93849426158fece9842cb",
+      "path": "per-doi-status.jsonl",
+      "replay_sha256": "6443ec6f1dbdcacb44b49743ee30d6971345437f13b93849426158fece9842cb"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "876f401923b6f47ad51e80e26f051ac8a7ba98d68e10cbd3f2329b5d1df6c46d",
+      "path": "provider-records.jsonl",
+      "replay_sha256": "876f401923b6f47ad51e80e26f051ac8a7ba98d68e10cbd3f2329b5d1df6c46d"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "c46ffc4934ce50604f2091f8eb8e60e7a8c1f66b9187f319ce62c75851d3fd87",
+      "path": "reference-entries.jsonl",
+      "replay_sha256": "c46ffc4934ce50604f2091f8eb8e60e7a8c1f66b9187f319ce62c75851d3fd87"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "78535807e582007535ca8dd9ef0b35911a2a499395ca1679ae4db00f8e1f3a60",
+      "path": "replay-input.json",
+      "replay_sha256": "78535807e582007535ca8dd9ef0b35911a2a499395ca1679ae4db00f8e1f3a60"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "3b087e0ff85028b78e7f3dc7b677875c214d4b5084620c18079ec4a207604499",
+      "path": "summary.json",
+      "replay_sha256": "3b087e0ff85028b78e7f3dc7b677875c214d4b5084620c18079ec4a207604499"
+    },
+    {
+      "match": true,
+      "normalized_sha256": "357b70ac1c3aef431a65dee1e6c287b025ba1f4ef0248c7b844c69c68f9020f3",
+      "path": "usable-target-identifiers.jsonl",
+      "replay_sha256": "357b70ac1c3aef431a65dee1e6c287b025ba1f4ef0248c7b844c69c68f9020f3"
+    }
+  ],
+  "network_calls": 0,
+  "provider": "openalex"
+}

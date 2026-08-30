@@ -1,0 +1,59 @@
+{
+  "checks": {
+    "added_capture_secret_scan_zero_hits": true,
+    "graph_edges_closed": true,
+    "graph_edges_unique": true,
+    "graph_has_no_self_loops": true,
+    "graph_node_set_matches_manifest": true,
+    "graph_nodes_911": true,
+    "manifest_rows_911": true,
+    "manifest_work_ids_unique": true,
+    "offline_replay_byte_identical": true,
+    "provider_status_keys_unique": true,
+    "provider_status_rows_2733": true,
+    "source_sheet_matches": true,
+    "summary_edge_count_matches": true,
+    "viewer_files_present": true,
+    "viewer_has_no_external_script": true,
+    "viewer_uses_local_vis_network": true
+  },
+  "failed_checks": [],
+  "input": {
+    "manifest_sha256": "9f9abe28a16457cbfd596915e04bc7091e2bc6e8e71d4841187e2a2e0c5bd1e0",
+    "population": 911,
+    "sheet": "Work_Canonical",
+    "snapshot_sha256": "b4c615da4f76d8497d97d2f6ac88329b86161c650c2d1a7fdf424e13e4a91038",
+    "spreadsheet_id": "1G3qmp99EG49DiX4XBFyAfsZ3x3H55l-aroLxvf2nuNg"
+  },
+  "output": {
+    "edge_count": 1641,
+    "isolated_node_count": 284,
+    "node_count": 911,
+    "normalized_hashes": {
+      "dropped-references.jsonl": "ded61da8b73bf141b8ee713cb46e5ff1776104564d17da967779bb2d1d467878",
+      "edges.csv": "0afcc0f330b9107cf4eaf151b96f5efed102deacabeb44dba27b2bc6c0c50a2a",
+      "edges.jsonl": "20573f59210f82fcfdd7d94b4f44785d45e2f0f2aa8bcacff3cd168326ca193f",
+      "graph.json": "aef27545f7fc7204d16fa20d97538232a2cd5732096cfefe09c64684fdabc7da",
+      "nodes.csv": "92f2c060fd26f4ad0e8e655d784f75057b56db8a00f49bfa8ee9c1c8643df7ee",
+      "nodes.jsonl": "4b4c2c410af3782437a94e28832ac52a019e27562acba340bca4d948cc34d8ab",
+      "provider-edge-ledger.jsonl": "143149beb8df914215fd24141f7acc59e2d00b3a4e96fe7ab631940d547d445a",
+      "provider_status.csv": "cec38cdf4f3967f6e84de9e8f9adf90829a12d02f160ec29b913252f0b788729",
+      "summary.json": "6aa98e524ec30446ad384d9d046400232eda81caa8f23500f4f6c738a4171a8e"
+    },
+    "provider_edge_evidence_count": 3175,
+    "replay_hashes": {
+      "dropped-references.jsonl": "ded61da8b73bf141b8ee713cb46e5ff1776104564d17da967779bb2d1d467878",
+      "edges.csv": "0afcc0f330b9107cf4eaf151b96f5efed102deacabeb44dba27b2bc6c0c50a2a",
+      "edges.jsonl": "20573f59210f82fcfdd7d94b4f44785d45e2f0f2aa8bcacff3cd168326ca193f",
+      "graph.json": "aef27545f7fc7204d16fa20d97538232a2cd5732096cfefe09c64684fdabc7da",
+      "nodes.csv": "92f2c060fd26f4ad0e8e655d784f75057b56db8a00f49bfa8ee9c1c8643df7ee",
+      "nodes.jsonl": "4b4c2c410af3782437a94e28832ac52a019e27562acba340bca4d948cc34d8ab",
+      "provider-edge-ledger.jsonl": "143149beb8df914215fd24141f7acc59e2d00b3a4e96fe7ab631940d547d445a",
+      "provider_status.csv": "cec38cdf4f3967f6e84de9e8f9adf90829a12d02f160ec29b913252f0b788729",
+      "summary.json": "6aa98e524ec30446ad384d9d046400232eda81caa8f23500f4f6c738a4171a8e"
+    },
+    "secret_scan_hit_count": 0
+  },
+  "schema_version": 1,
+  "status": "PASS"
+}

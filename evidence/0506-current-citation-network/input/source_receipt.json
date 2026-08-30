@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-08-30T15:44:19Z",
+  "source": {
+    "spreadsheet_id": "1G3qmp99EG49DiX4XBFyAfsZ3x3H55l-aroLxvf2nuNg",
+    "spreadsheet_title": "0506 - Merged Canonical",
+    "sheet_name": "Work_Canonical",
+    "sheet_id": 910000004,
+    "range": "A4:AP915",
+    "value_render_option": "UNFORMATTED_VALUE"
+  },
+  "captured_population": {
+    "header_row": 4,
+    "data_row_start": 5,
+    "data_row_end": 915,
+    "row_count": 911,
+    "unique_work_id_count": 911,
+    "column_count": 42
+  },
+  "identity": {
+    "node_key": "work_id",
+    "representative_candidate_alias": "canonical_candidate_id",
+    "provider_aliases": [
+      "canonical_doi",
+      "alternate_dois",
+      "arxiv_ids",
+      "s2_paper_ids",
+      "openalex_ids"
+    ]
+  },
+  "sheet_statement": "911 canonical works",
+  "final_live_readback": {
+    "read_at": "2026-08-30T16:25:59Z",
+    "first_work_id": "WK000113",
+    "penultimate_work_id": "WK000910",
+    "last_work_id": "WK000911",
+    "last_canonical_candidate_id": "scinet_rel_0086"
+  },
+  "read_only_source": true
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "doi": "10.48550/arxiv.2606.13669",
+    "input_index": 7,
+    "reason": "provider_reported_zero_and_returned_zero"
+  },
+  {
+    "doi": "10.48550/arxiv.2606.11337",
+    "input_index": 38,
+    "reason": "provider_reported_zero_and_returned_zero"
+  }
+]

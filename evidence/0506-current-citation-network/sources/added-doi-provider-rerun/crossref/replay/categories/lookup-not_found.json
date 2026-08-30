@@ -1,0 +1,127 @@
+[
+  {
+    "doi": "10.48550/arxiv.2607.00597",
+    "input_index": 1,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2601.12369",
+    "input_index": 2,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2606.17041",
+    "input_index": 4,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2607.09806",
+    "input_index": 5,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2603.00084",
+    "input_index": 6,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2606.13669",
+    "input_index": 7,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2603.14629",
+    "input_index": 8,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2601.21654",
+    "input_index": 11,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2604.01452",
+    "input_index": 12,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2512.06879",
+    "input_index": 16,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2512.12760",
+    "input_index": 17,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2604.22864",
+    "input_index": 29,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2402.16009",
+    "input_index": 31,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2508.20033",
+    "input_index": 32,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2408.13450",
+    "input_index": 35,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2606.11337",
+    "input_index": 38,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2601.10029",
+    "input_index": 45,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2602.05975",
+    "input_index": 46,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2604.25256",
+    "input_index": 47,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2605.29234",
+    "input_index": 48,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2507.15245",
+    "input_index": 49,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2602.23665",
+    "input_index": 51,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2601.16993",
+    "input_index": 61,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2605.27700",
+    "input_index": 62,
+    "reason": "crossref_http_404"
+  },
+  {
+    "doi": "10.48550/arxiv.2608.03860",
+    "input_index": 69,
+    "reason": "crossref_http_404"
+  }
+]

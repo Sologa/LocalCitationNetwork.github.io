@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "exactly_804_final_rows": true,
+    "no_terminal_lookup_failure_or_collision": true,
+    "offline_replay_byte_for_byte": true,
+    "resolved_reference_transport_complete": true,
+    "retry_exhausted_empty": true
+  },
+  "lookup_status_counts": {
+    "not_found": 2,
+    "resolved": 67
+  },
+  "passed": true,
+  "provider": "openalex",
+  "reference_status_counts": {
+    "available": 37,
+    "empty": 30,
+    "unavailable": 2
+  },
+  "resolved_reference_availability_limit_count": 0,
+  "resolved_reference_transport_failure_count": 0
+}

@@ -1,0 +1,5385 @@
+{
+  "schema_version": 1,
+  "scope_mode": "input-induced",
+  "input_ledger": [
+    {
+      "inputPosition": 1,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2607.00597",
+      "normalizedDoi": "10.48550/arxiv.2607.00597",
+      "canonicalNodeId": "doi:10.48550/arxiv.2607.00597",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 2,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2601.12369",
+      "normalizedDoi": "10.48550/arxiv.2601.12369",
+      "canonicalNodeId": "doi:10.48550/arxiv.2601.12369",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 3,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2026.findings-acl.1117",
+      "normalizedDoi": "10.18653/v1/2026.findings-acl.1117",
+      "canonicalNodeId": "doi:10.18653/v1/2026.findings-acl.1117",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 4,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2606.17041",
+      "normalizedDoi": "10.48550/arxiv.2606.17041",
+      "canonicalNodeId": "doi:10.48550/arxiv.2606.17041",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 5,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2607.09806",
+      "normalizedDoi": "10.48550/arxiv.2607.09806",
+      "canonicalNodeId": "doi:10.48550/arxiv.2607.09806",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 6,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2603.00084",
+      "normalizedDoi": "10.48550/arxiv.2603.00084",
+      "canonicalNodeId": "doi:10.48550/arxiv.2603.00084",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 7,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2606.13669",
+      "normalizedDoi": "10.48550/arxiv.2606.13669",
+      "canonicalNodeId": "doi:10.48550/arxiv.2606.13669",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 8,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2603.14629",
+      "normalizedDoi": "10.48550/arxiv.2603.14629",
+      "canonicalNodeId": "doi:10.48550/arxiv.2603.14629",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 9,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2026.acl-long.29",
+      "normalizedDoi": "10.18653/v1/2026.acl-long.29",
+      "canonicalNodeId": "doi:10.18653/v1/2026.acl-long.29",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 10,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1016/j.compbiomed.2025.110363",
+      "normalizedDoi": "10.1016/j.compbiomed.2025.110363",
+      "canonicalNodeId": "doi:10.1016/j.compbiomed.2025.110363",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 11,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2601.21654",
+      "normalizedDoi": "10.48550/arxiv.2601.21654",
+      "canonicalNodeId": "doi:10.48550/arxiv.2601.21654",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 12,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2604.01452",
+      "normalizedDoi": "10.48550/arxiv.2604.01452",
+      "canonicalNodeId": "doi:10.48550/arxiv.2604.01452",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 13,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/mlise70044.2026.11607586",
+      "normalizedDoi": "10.1109/mlise70044.2026.11607586",
+      "canonicalNodeId": "doi:10.1109/mlise70044.2026.11607586",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 14,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1631/fitee.1700105",
+      "normalizedDoi": "10.1631/fitee.1700105",
+      "canonicalNodeId": "doi:10.1631/fitee.1700105",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 15,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/tvcg.2024.3456199",
+      "normalizedDoi": "10.1109/tvcg.2024.3456199",
+      "canonicalNodeId": "doi:10.1109/tvcg.2024.3456199",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 16,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2512.06879",
+      "normalizedDoi": "10.48550/arxiv.2512.06879",
+      "canonicalNodeId": "doi:10.48550/arxiv.2512.06879",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 17,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2512.12760",
+      "normalizedDoi": "10.48550/arxiv.2512.12760",
+      "canonicalNodeId": "doi:10.48550/arxiv.2512.12760",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 18,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1002/asi.24171",
+      "normalizedDoi": "10.1002/asi.24171",
+      "canonicalNodeId": "doi:10.1002/asi.24171",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 19,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1002/asi.23605",
+      "normalizedDoi": "10.1002/asi.23605",
+      "canonicalNodeId": "doi:10.1002/asi.23605",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 20,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1007/s11192-023-04681-x",
+      "normalizedDoi": "10.1007/s11192-023-04681-x",
+      "canonicalNodeId": "doi:10.1007/s11192-023-04681-x",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 21,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1002/asi.24951",
+      "normalizedDoi": "10.1002/asi.24951",
+      "canonicalNodeId": "doi:10.1002/asi.24951",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 22,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1186/s12874-015-0077-z",
+      "normalizedDoi": "10.1186/s12874-015-0077-z",
+      "canonicalNodeId": "doi:10.1186/s12874-015-0077-z",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 23,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.2196/jmir.3369",
+      "normalizedDoi": "10.2196/jmir.3369",
+      "canonicalNodeId": "doi:10.2196/jmir.3369",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 24,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1017/rsm.2024.15",
+      "normalizedDoi": "10.1017/rsm.2024.15",
+      "canonicalNodeId": "doi:10.1017/rsm.2024.15",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 25,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/access.2024.3405529",
+      "normalizedDoi": "10.1109/access.2024.3405529",
+      "canonicalNodeId": "doi:10.1109/access.2024.3405529",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 26,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1007/978-3-319-91800-6_12",
+      "normalizedDoi": "10.1007/978-3-319-91800-6_12",
+      "canonicalNodeId": "doi:10.1007/978-3-319-91800-6_12",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 27,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1007/s10791-025-09675-2",
+      "normalizedDoi": "10.1007/s10791-025-09675-2",
+      "canonicalNodeId": "doi:10.1007/s10791-025-09675-2",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 28,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.3844/jcssp.2026.2082.2091",
+      "normalizedDoi": "10.3844/jcssp.2026.2082.2091",
+      "canonicalNodeId": "doi:10.3844/jcssp.2026.2082.2091",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 29,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2604.22864",
+      "normalizedDoi": "10.48550/arxiv.2604.22864",
+      "canonicalNodeId": "doi:10.48550/arxiv.2604.22864",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 30,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/3774904.3792075",
+      "normalizedDoi": "10.1145/3774904.3792075",
+      "canonicalNodeId": "doi:10.1145/3774904.3792075",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 31,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2402.16009",
+      "normalizedDoi": "10.48550/arxiv.2402.16009",
+      "canonicalNodeId": "doi:10.48550/arxiv.2402.16009",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 32,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2508.20033",
+      "normalizedDoi": "10.48550/arxiv.2508.20033",
+      "canonicalNodeId": "doi:10.48550/arxiv.2508.20033",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 33,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1111/j.1467-8659.2011.01921.x",
+      "normalizedDoi": "10.1111/j.1467-8659.2011.01921.x",
+      "canonicalNodeId": "doi:10.1111/j.1467-8659.2011.01921.x",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 34,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/tvcg.2021.3114820",
+      "normalizedDoi": "10.1109/tvcg.2021.3114820",
+      "canonicalNodeId": "doi:10.1109/tvcg.2021.3114820",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 35,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2408.13450",
+      "normalizedDoi": "10.48550/arxiv.2408.13450",
+      "canonicalNodeId": "doi:10.48550/arxiv.2408.13450",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 36,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/3544548.3580841",
+      "normalizedDoi": "10.1145/3544548.3580841",
+      "canonicalNodeId": "doi:10.1145/3544548.3580841",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 37,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/3399715.3399830",
+      "normalizedDoi": "10.1145/3399715.3399830",
+      "canonicalNodeId": "doi:10.1145/3399715.3399830",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 38,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2606.11337",
+      "normalizedDoi": "10.48550/arxiv.2606.11337",
+      "canonicalNodeId": "doi:10.48550/arxiv.2606.11337",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 39,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2024.emnlp-main.840",
+      "normalizedDoi": "10.18653/v1/2024.emnlp-main.840",
+      "canonicalNodeId": "doi:10.18653/v1/2024.emnlp-main.840",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 40,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2025.acl-long.572",
+      "normalizedDoi": "10.18653/v1/2025.acl-long.572",
+      "canonicalNodeId": "doi:10.18653/v1/2025.acl-long.572",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 41,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1038/s41597-023-02134-x",
+      "normalizedDoi": "10.1038/s41597-023-02134-x",
+      "canonicalNodeId": "doi:10.1038/s41597-023-02134-x",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 42,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/1458082.1458113",
+      "normalizedDoi": "10.1145/1458082.1458113",
+      "canonicalNodeId": "doi:10.1145/1458082.1458113",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 43,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.52202/079017-4037",
+      "normalizedDoi": "10.52202/079017-4037",
+      "canonicalNodeId": "doi:10.52202/079017-4037",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 44,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1002/asi.23814",
+      "normalizedDoi": "10.1002/asi.23814",
+      "canonicalNodeId": "doi:10.1002/asi.23814",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 45,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2601.10029",
+      "normalizedDoi": "10.48550/arxiv.2601.10029",
+      "canonicalNodeId": "doi:10.48550/arxiv.2601.10029",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 46,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2602.05975",
+      "normalizedDoi": "10.48550/arxiv.2602.05975",
+      "canonicalNodeId": "doi:10.48550/arxiv.2602.05975",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 47,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2604.25256",
+      "normalizedDoi": "10.48550/arxiv.2604.25256",
+      "canonicalNodeId": "doi:10.48550/arxiv.2604.25256",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 48,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2605.29234",
+      "normalizedDoi": "10.48550/arxiv.2605.29234",
+      "canonicalNodeId": "doi:10.48550/arxiv.2605.29234",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 49,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2507.15245",
+      "normalizedDoi": "10.48550/arxiv.2507.15245",
+      "canonicalNodeId": "doi:10.48550/arxiv.2507.15245",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 50,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/3637528.3672354",
+      "normalizedDoi": "10.1145/3637528.3672354",
+      "canonicalNodeId": "doi:10.1145/3637528.3672354",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 51,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2602.23665",
+      "normalizedDoi": "10.48550/arxiv.2602.23665",
+      "canonicalNodeId": "doi:10.48550/arxiv.2602.23665",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 52,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1007/s11192-025-05420-0",
+      "normalizedDoi": "10.1007/s11192-025-05420-0",
+      "canonicalNodeId": "doi:10.1007/s11192-025-05420-0",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 53,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/1871437.1871517",
+      "normalizedDoi": "10.1145/1871437.1871517",
+      "canonicalNodeId": "doi:10.1145/1871437.1871517",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 54,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/2020408.2020479",
+      "normalizedDoi": "10.1145/2020408.2020479",
+      "canonicalNodeId": "doi:10.1145/2020408.2020479",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 55,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1177/0165551519863346",
+      "normalizedDoi": "10.1177/0165551519863346",
+      "canonicalNodeId": "doi:10.1177/0165551519863346",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 56,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48084/etasr.3655",
+      "normalizedDoi": "10.48084/etasr.3655",
+      "canonicalNodeId": "doi:10.48084/etasr.3655",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 57,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/access.2021.3107939",
+      "normalizedDoi": "10.1109/access.2021.3107939",
+      "canonicalNodeId": "doi:10.1109/access.2021.3107939",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 58,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/access.2021.3137960",
+      "normalizedDoi": "10.1109/access.2021.3137960",
+      "canonicalNodeId": "doi:10.1109/access.2021.3137960",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 59,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1016/j.is.2025.102574",
+      "normalizedDoi": "10.1016/j.is.2025.102574",
+      "canonicalNodeId": "doi:10.1016/j.is.2025.102574",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 60,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/3773966.3779405",
+      "normalizedDoi": "10.1145/3773966.3779405",
+      "canonicalNodeId": "doi:10.1145/3773966.3779405",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 61,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2601.16993",
+      "normalizedDoi": "10.48550/arxiv.2601.16993",
+      "canonicalNodeId": "doi:10.48550/arxiv.2601.16993",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 62,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2605.27700",
+      "normalizedDoi": "10.48550/arxiv.2605.27700",
+      "canonicalNodeId": "doi:10.48550/arxiv.2605.27700",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 63,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/2063576.2063913",
+      "normalizedDoi": "10.1145/2063576.2063913",
+      "canonicalNodeId": "doi:10.1145/2063576.2063913",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 64,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2023.acl-demo.22",
+      "normalizedDoi": "10.18653/v1/2023.acl-demo.22",
+      "canonicalNodeId": "doi:10.18653/v1/2023.acl-demo.22",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 65,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2020.sdp-1.23",
+      "normalizedDoi": "10.18653/v1/2020.sdp-1.23",
+      "canonicalNodeId": "doi:10.18653/v1/2020.sdp-1.23",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 66,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.18653/v1/2021.acl-demo.14",
+      "normalizedDoi": "10.18653/v1/2021.acl-demo.14",
+      "canonicalNodeId": "doi:10.18653/v1/2021.acl-demo.14",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 67,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1145/3459637.3482007",
+      "normalizedDoi": "10.1145/3459637.3482007",
+      "canonicalNodeId": "doi:10.1145/3459637.3482007",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 68,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.1109/iscslp63861.2024.10800417",
+      "normalizedDoi": "10.1109/iscslp63861.2024.10800417",
+      "canonicalNodeId": "doi:10.1109/iscslp63861.2024.10800417",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    },
+    {
+      "inputPosition": 69,
+      "sourceRow": null,
+      "workId": null,
+      "rawDoi": "10.48550/arxiv.2608.03860",
+      "normalizedDoi": "10.48550/arxiv.2608.03860",
+      "canonicalNodeId": "doi:10.48550/arxiv.2608.03860",
+      "syntaxStatus": "valid_standard",
+      "include": true,
+      "duplicateOfPosition": null,
+      "exclusionReason": null
+    }
+  ],
+  "nodes": [
+    {
+      "id": "doi:10.48550/arxiv.2607.00597",
+      "doi": "10.48550/arxiv.2607.00597",
+      "providerId": null,
+      "inputOrder": 1,
+      "numberInSourceReferences": 1,
+      "inputPositions": [
+        1
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2607.00597",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2601.12369",
+      "doi": "10.48550/arxiv.2601.12369",
+      "providerId": null,
+      "inputOrder": 2,
+      "numberInSourceReferences": 2,
+      "inputPositions": [
+        2
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2601.12369",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.18653/v1/2026.findings-acl.1117",
+      "doi": "10.18653/v1/2026.findings-acl.1117",
+      "providerId": "10.18653/v1/2026.findings-acl.1117",
+      "inputOrder": 3,
+      "numberInSourceReferences": 3,
+      "inputPositions": [
+        3
+      ],
+      "sourceRows": [],
+      "title": "SciExplore: Evaluating Autonomous Agents from Scientific Navigation to Information Integration",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Yinhao",
+          "LN": "Tang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Youqing",
+          "LN": "Fang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yanan",
+          "LN": "Sun",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Wenran",
+          "LN": "Liu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Weiming",
+          "LN": "Zhang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Bin",
+          "LN": "Liu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Kuikun",
+          "LN": "Liu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Wenwei",
+          "LN": "Zhang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Kai",
+          "LN": "Chen",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2026,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0003:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2606.17041",
+      "doi": "10.48550/arxiv.2606.17041",
+      "providerId": null,
+      "inputOrder": 4,
+      "numberInSourceReferences": 4,
+      "inputPositions": [
+        4
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2606.17041",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2607.09806",
+      "doi": "10.48550/arxiv.2607.09806",
+      "providerId": null,
+      "inputOrder": 5,
+      "numberInSourceReferences": 5,
+      "inputPositions": [
+        5
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2607.09806",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2603.00084",
+      "doi": "10.48550/arxiv.2603.00084",
+      "providerId": null,
+      "inputOrder": 6,
+      "numberInSourceReferences": 6,
+      "inputPositions": [
+        6
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2603.00084",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2606.13669",
+      "doi": "10.48550/arxiv.2606.13669",
+      "providerId": null,
+      "inputOrder": 7,
+      "numberInSourceReferences": 7,
+      "inputPositions": [
+        7
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2606.13669",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2603.14629",
+      "doi": "10.48550/arxiv.2603.14629",
+      "providerId": null,
+      "inputOrder": 8,
+      "numberInSourceReferences": 8,
+      "inputPositions": [
+        8
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2603.14629",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.18653/v1/2026.acl-long.29",
+      "doi": "10.18653/v1/2026.acl-long.29",
+      "providerId": "10.18653/v1/2026.acl-long.29",
+      "inputOrder": 9,
+      "numberInSourceReferences": 9,
+      "inputPositions": [
+        9
+      ],
+      "sourceRows": [],
+      "title": "IntrAgent: An LLM Agent for Content-Grounded Information Retrieval through Literature Review",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Fengbo",
+          "LN": "Ma",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Zixin",
+          "LN": "Rao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Xiaoting",
+          "LN": "Li",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Zhetao",
+          "LN": "Chen",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Hongyue",
+          "LN": "Sun",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yiping",
+          "LN": "Zhao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Xianyan",
+          "LN": "Chen",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Zhen",
+          "LN": "Xiang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2026,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0009:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1016/j.compbiomed.2025.110363",
+      "doi": "10.1016/j.compbiomed.2025.110363",
+      "providerId": "10.1016/j.compbiomed.2025.110363",
+      "inputOrder": 10,
+      "numberInSourceReferences": 10,
+      "inputPositions": [
+        10
+      ],
+      "sourceRows": [],
+      "title": "LITERAS: Biomedical literature review and citation retrieval agents",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Alon",
+          "LN": "Gorenshtein",
+          "orcid": "0009-0000-7542-8608",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Kamel",
+          "LN": "Shihada",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Moran",
+          "LN": "Sorka",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Dvir",
+          "LN": "Aran",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Shahar",
+          "LN": "Shelly",
+          "orcid": "0000-0002-3585-1687",
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 21,
+        "entriesReturned": 21,
+        "usable": 10,
+        "internal": 0,
+        "externalDropped": 10,
+        "nullOrUnusableDropped": 11,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 21,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0010:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2601.21654",
+      "doi": "10.48550/arxiv.2601.21654",
+      "providerId": null,
+      "inputOrder": 11,
+      "numberInSourceReferences": 11,
+      "inputPositions": [
+        11
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2601.21654",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2604.01452",
+      "doi": "10.48550/arxiv.2604.01452",
+      "providerId": null,
+      "inputOrder": 12,
+      "numberInSourceReferences": 12,
+      "inputPositions": [
+        12
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2604.01452",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1109/mlise70044.2026.11607586",
+      "doi": "10.1109/mlise70044.2026.11607586",
+      "providerId": "10.1109/mlise70044.2026.11607586",
+      "inputOrder": 13,
+      "numberInSourceReferences": 13,
+      "inputPositions": [
+        13
+      ],
+      "sourceRows": [],
+      "title": "LOGOS: Logic-Oriented Graph Ontology Synthesis for Interactive Literature Navigation",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Pi-Wei",
+          "LN": "Chen",
+          "orcid": null,
+          "url": null,
+          "affil": "Silesian University of Technology"
+        },
+        {
+          "id": null,
+          "FN": "Zih-Ching",
+          "LN": "Chen",
+          "orcid": null,
+          "url": null,
+          "affil": "NVIDIA"
+        },
+        {
+          "id": null,
+          "FN": "Rafał",
+          "LN": "Cupek",
+          "orcid": null,
+          "url": null,
+          "affil": "Silesian University of Technology"
+        },
+        {
+          "id": null,
+          "FN": "Jerry Chun-Wei",
+          "LN": "Lin",
+          "orcid": null,
+          "url": null,
+          "affil": "Silesian University of Technology"
+        }
+      ],
+      "type": null,
+      "year": 2026,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 7,
+        "entriesReturned": 7,
+        "usable": 4,
+        "internal": 0,
+        "externalDropped": 4,
+        "nullOrUnusableDropped": 3,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 7,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0013:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1631/fitee.1700105",
+      "doi": "10.1631/fitee.1700105",
+      "providerId": "10.1631/fitee.1700105",
+      "inputOrder": 14,
+      "numberInSourceReferences": 14,
+      "inputPositions": [
+        14
+      ],
+      "sourceRows": [],
+      "title": "Paper evolution graph: multi-view structural retrieval for academic literature",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Dan-ping",
+          "LN": "Liao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yun-tao",
+          "LN": "Qian",
+          "orcid": "0000-0002-7418-5891",
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2019,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 46,
+        "entriesReturned": 46,
+        "usable": 41,
+        "internal": 0,
+        "externalDropped": 41,
+        "nullOrUnusableDropped": 5,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 46,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0014:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1109/tvcg.2024.3456199",
+      "doi": "10.1109/tvcg.2024.3456199",
+      "providerId": "10.1109/tvcg.2024.3456199",
+      "inputOrder": 15,
+      "numberInSourceReferences": 15,
+      "inputPositions": [
+        15
+      ],
+      "sourceRows": [],
+      "title": "PUREsuggest: Citation-Based Literature Search and Visual Exploration with Keyword-Controlled Rankings",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Fabian",
+          "LN": "Beck",
+          "orcid": "0000-0003-4042-3043",
+          "url": null,
+          "affil": "University of Bamberg, Germany"
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 62,
+        "entriesReturned": 62,
+        "usable": 51,
+        "internal": 3,
+        "externalDropped": 48,
+        "nullOrUnusableDropped": 11,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 62,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1002/asi.24171",
+        "doi:10.1111/j.1467-8659.2011.01921.x",
+        "doi:10.1145/3399715.3399830"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0015:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2512.06879",
+      "doi": "10.48550/arxiv.2512.06879",
+      "providerId": null,
+      "inputOrder": 16,
+      "numberInSourceReferences": 16,
+      "inputPositions": [
+        16
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2512.06879",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2512.12760",
+      "doi": "10.48550/arxiv.2512.12760",
+      "providerId": null,
+      "inputOrder": 17,
+      "numberInSourceReferences": 17,
+      "inputPositions": [
+        17
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2512.12760",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1002/asi.24171",
+      "doi": "10.1002/asi.24171",
+      "providerId": "10.1002/asi.24171",
+      "inputOrder": 18,
+      "numberInSourceReferences": 18,
+      "inputPositions": [
+        18
+      ],
+      "sourceRows": [],
+      "title": "PaperPoles: Facilitating adaptive visual exploration of scientific publications by citation links",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Jiangen",
+          "LN": "He",
+          "orcid": "0000-0002-3950-6098",
+          "url": null,
+          "affil": "Department of Information Science College of Computing and Informatics, Drexel University  Philadelphia PA"
+        },
+        {
+          "id": null,
+          "FN": "Qing",
+          "LN": "Ping",
+          "orcid": "0000-0002-8919-9364",
+          "url": null,
+          "affil": "Department of Information Science College of Computing and Informatics, Drexel University  Philadelphia PA"
+        },
+        {
+          "id": null,
+          "FN": "Wen",
+          "LN": "Lou",
+          "orcid": "0000-0002-1770-6734",
+          "url": null,
+          "affil": "Department of Information Management, Faculty of Economics and Management East China Normal University  Shanghai China"
+        },
+        {
+          "id": null,
+          "FN": "Chaomei",
+          "LN": "Chen",
+          "orcid": "0000-0001-8584-1041",
+          "url": null,
+          "affil": "Department of Information Science College of Computing and Informatics, Drexel University  Philadelphia PA"
+        }
+      ],
+      "type": null,
+      "year": 2019,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 65,
+        "entriesReturned": 65,
+        "usable": 60,
+        "internal": 0,
+        "externalDropped": 60,
+        "nullOrUnusableDropped": 5,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 65,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0018:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1002/asi.23605",
+      "doi": "10.1002/asi.23605",
+      "providerId": "10.1002/asi.23605",
+      "inputOrder": 19,
+      "numberInSourceReferences": 19,
+      "inputPositions": [
+        19
+      ],
+      "sourceRows": [],
+      "title": "Citation analysis as a literature search method for systematic reviews",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Christopher W.",
+          "LN": "Belter",
+          "orcid": "0000-0001-5221-6880",
+          "url": null,
+          "affil": "NIH Library National Institutes of Health  Bethesda MD 20892"
+        }
+      ],
+      "type": null,
+      "year": 2015,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 87,
+        "entriesReturned": 87,
+        "usable": 77,
+        "internal": 0,
+        "externalDropped": 77,
+        "nullOrUnusableDropped": 10,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 87,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0019:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1007/s11192-023-04681-x",
+      "doi": "10.1007/s11192-023-04681-x",
+      "providerId": "10.1007/s11192-023-04681-x",
+      "inputOrder": 20,
+      "numberInSourceReferences": 20,
+      "inputPositions": [
+        20
+      ],
+      "sourceRows": [],
+      "title": "Academic information retrieval using citation clusters: in-depth evaluation based on systematic reviews",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Juan Pablo",
+          "LN": "Bascur",
+          "orcid": "0000-0002-4077-1024",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Suzan",
+          "LN": "Verberne",
+          "orcid": "0000-0002-9609-9505",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Nees Jan",
+          "LN": "van Eck",
+          "orcid": "0000-0001-8448-4521",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Ludo",
+          "LN": "Waltman",
+          "orcid": "0000-0001-8249-1752",
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2023,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 77,
+        "entriesReturned": 77,
+        "usable": 62,
+        "internal": 2,
+        "externalDropped": 60,
+        "nullOrUnusableDropped": 15,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 77,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1002/asi.24171",
+        "doi:10.1002/asi.23605"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0020:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1002/asi.24951",
+      "doi": "10.1002/asi.24951",
+      "providerId": "10.1002/asi.24951",
+      "inputOrder": 21,
+      "numberInSourceReferences": 21,
+      "inputPositions": [
+        21
+      ],
+      "sourceRows": [],
+      "title": "Seed‐based information retrieval in networks of research publications: Evaluation of direct citations, bibliographic coupling, co‐citations, and <scp>PubMed‐</scp>related article score",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Peter",
+          "LN": "Sjögårde",
+          "orcid": "0000-0003-4442-1360",
+          "url": null,
+          "affil": "Health Informatics Centre, Department of Learning, Informatics, Management and Ethics Karolinska Institutet  Stockholm Sweden, University Library Karolinska Institutet  Stockholm Sweden"
+        },
+        {
+          "id": null,
+          "FN": "Per",
+          "LN": "Ahlgren",
+          "orcid": "0000-0003-0229-3073",
+          "url": null,
+          "affil": "Department of Statistics Uppsala University  Uppsala Sweden"
+        }
+      ],
+      "type": null,
+      "year": 2024,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 38,
+        "entriesReturned": 38,
+        "usable": 32,
+        "internal": 3,
+        "externalDropped": 29,
+        "nullOrUnusableDropped": 6,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 38,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1002/asi.23605",
+        "doi:10.1007/s11192-023-04681-x",
+        "doi:10.1186/s12874-015-0077-z"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0021:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1186/s12874-015-0077-z",
+      "doi": "10.1186/s12874-015-0077-z",
+      "providerId": "10.1186/s12874-015-0077-z",
+      "inputOrder": 22,
+      "numberInSourceReferences": 22,
+      "inputPositions": [
+        22
+      ],
+      "sourceRows": [],
+      "title": "Novel citation-based search method for scientific literature: application to meta-analyses",
+      "authors": [
+        {
+          "id": null,
+          "FN": "A. Cecile J W",
+          "LN": "Janssens",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "M.",
+          "LN": "Gwinn",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2015,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 69,
+        "entriesReturned": 69,
+        "usable": 64,
+        "internal": 1,
+        "externalDropped": 63,
+        "nullOrUnusableDropped": 5,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 69,
+      "citationsCount": null,
+      "references": [
+        "doi:10.2196/jmir.3369"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0022:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.2196/jmir.3369",
+      "doi": "10.2196/jmir.3369",
+      "providerId": "10.2196/jmir.3369",
+      "inputOrder": 23,
+      "numberInSourceReferences": 23,
+      "inputPositions": [
+        23
+      ],
+      "sourceRows": [],
+      "title": "Automatic Evidence Retrieval for Systematic Reviews",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Miew Keen",
+          "LN": "Choong",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Filippo",
+          "LN": "Galgani",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Adam G",
+          "LN": "Dunn",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Guy",
+          "LN": "Tsafnat",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2014,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 17,
+        "entriesReturned": 17,
+        "usable": 9,
+        "internal": 0,
+        "externalDropped": 9,
+        "nullOrUnusableDropped": 8,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 17,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0023:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1017/rsm.2024.15",
+      "doi": "10.1017/rsm.2024.15",
+      "providerId": "10.1017/rsm.2024.15",
+      "inputOrder": 24,
+      "numberInSourceReferences": 24,
+      "inputPositions": [
+        24
+      ],
+      "sourceRows": [],
+      "title": "Automated citation searching in systematic review production: A simulation study",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Darren",
+          "LN": "Rajit",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Lan",
+          "LN": "Du",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Helena",
+          "LN": "Teede",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Joanne",
+          "LN": "Enticott",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 25,
+        "entriesReturned": 25,
+        "usable": 19,
+        "internal": 2,
+        "externalDropped": 17,
+        "nullOrUnusableDropped": 6,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 25,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1007/s11192-023-04681-x",
+        "doi:10.1186/s12874-015-0077-z"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0024:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1109/access.2024.3405529",
+      "doi": "10.1109/access.2024.3405529",
+      "providerId": "10.1109/access.2024.3405529",
+      "inputOrder": 25,
+      "numberInSourceReferences": 25,
+      "inputPositions": [
+        25
+      ],
+      "sourceRows": [],
+      "title": "Fully Automated Scholarly Search for Biomedical Systematic Literature Reviews",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Leandra",
+          "LN": "Budau",
+          "orcid": "0009-0008-6417-142X",
+          "url": null,
+          "affil": "Department of Electrical, Computer, and Biomedical Engineering, Toronto Metropolitan University, Toronto, ON, Canada"
+        },
+        {
+          "id": null,
+          "FN": "Faezeh",
+          "LN": "Ensan",
+          "orcid": "0000-0002-8891-0249",
+          "url": null,
+          "affil": "Department of Electrical, Computer, and Biomedical Engineering, Toronto Metropolitan University, Toronto, ON, Canada"
+        }
+      ],
+      "type": null,
+      "year": 2024,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 49,
+        "entriesReturned": 49,
+        "usable": 43,
+        "internal": 0,
+        "externalDropped": 43,
+        "nullOrUnusableDropped": 6,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 49,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0025:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1007/978-3-319-91800-6_12",
+      "doi": "10.1007/978-3-319-91800-6_12",
+      "providerId": "10.1007/978-3-319-91800-6_12",
+      "inputOrder": 26,
+      "numberInSourceReferences": 26,
+      "inputPositions": [
+        26
+      ],
+      "sourceRows": [],
+      "title": "Collaborative Literature Search System: An Intelligence Amplification Method for Systematic Literature Search",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Andrej",
+          "LN": "Dobrkovic",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Daniel A.",
+          "LN": "Döppner",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Maria-Eugenia",
+          "LN": "Iacob",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Jos",
+          "LN": "van Hillegersberg",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2018,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 32,
+        "entriesReturned": 32,
+        "usable": 26,
+        "internal": 0,
+        "externalDropped": 26,
+        "nullOrUnusableDropped": 6,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 32,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0026:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1007/s10791-025-09675-2",
+      "doi": "10.1007/s10791-025-09675-2",
+      "providerId": "10.1007/s10791-025-09675-2",
+      "inputOrder": 27,
+      "numberInSourceReferences": 27,
+      "inputPositions": [
+        27
+      ],
+      "sourceRows": [],
+      "title": "Research on the construction and application of problem-method-oriented academic graph empowered by LLM",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Qigang",
+          "LN": "Liu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yinfan",
+          "LN": "Wang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Lifeng",
+          "LN": "Mu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Jun",
+          "LN": "Li",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 41,
+        "entriesReturned": 41,
+        "usable": 37,
+        "internal": 0,
+        "externalDropped": 37,
+        "nullOrUnusableDropped": 4,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 41,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0027:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.3844/jcssp.2026.2082.2091",
+      "doi": "10.3844/jcssp.2026.2082.2091",
+      "providerId": "10.3844/jcssp.2026.2082.2091",
+      "inputOrder": 28,
+      "numberInSourceReferences": 28,
+      "inputPositions": [
+        28
+      ],
+      "sourceRows": [],
+      "title": "An AI-Assisted Research Automation System for Scholarly Paper Retrieval and Review With Workflow Orchestration",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Sompoch",
+          "LN": "Tongnamtiang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Manirath",
+          "LN": "Wongsim",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Natarpha",
+          "LN": "Satchawatee",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2026,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0028:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2604.22864",
+      "doi": "10.48550/arxiv.2604.22864",
+      "providerId": null,
+      "inputOrder": 29,
+      "numberInSourceReferences": 29,
+      "inputPositions": [
+        29
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2604.22864",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1145/3774904.3792075",
+      "doi": "10.1145/3774904.3792075",
+      "providerId": "10.1145/3774904.3792075",
+      "inputOrder": 30,
+      "numberInSourceReferences": 30,
+      "inputPositions": [
+        30
+      ],
+      "sourceRows": [],
+      "title": "What Should I Cite? A RAG Benchmark for Academic Citation Prediction",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Leqi",
+          "LN": "Zheng",
+          "orcid": "0009-0001-8012-100X",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Jiajun",
+          "LN": "Zhang",
+          "orcid": "0009-0005-1379-2005",
+          "url": null,
+          "affil": "University of Science and Technology of China, Hefei, China"
+        },
+        {
+          "id": null,
+          "FN": "Canzhi",
+          "LN": "Chen",
+          "orcid": "0009-0001-3888-5719",
+          "url": null,
+          "affil": "Beijing Institute of Technology, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Chaokun",
+          "LN": "Wang",
+          "orcid": "0000-0002-2986-2574",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Hongwei",
+          "LN": "Li",
+          "orcid": "0009-0008-8813-2433",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yuying",
+          "LN": "Li",
+          "orcid": "0009-0007-0817-4004",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yaoxin",
+          "LN": "Mao",
+          "orcid": "0009-0008-1386-7662",
+          "url": null,
+          "affil": "Beijing Institute of Technology, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Shannan",
+          "LN": "Yan",
+          "orcid": "0009-0008-2278-9977",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Zixin",
+          "LN": "Song",
+          "orcid": "0009-0008-9111-3866",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Zhiyuan",
+          "LN": "Feng",
+          "orcid": "0009-0002-4610-422X",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Zhaolu",
+          "LN": "Kang",
+          "orcid": "0009-0000-1163-1615",
+          "url": null,
+          "affil": "Peking University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Zirong",
+          "LN": "Chen",
+          "orcid": "0009-0006-6907-8289",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Hang",
+          "LN": "Zhang",
+          "orcid": "0009-0009-5918-3183",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Qiang",
+          "LN": "Liu",
+          "orcid": "0000-0002-9233-3827",
+          "url": null,
+          "affil": "Institute of Automation, Chinese Academy of Sciences, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Liang",
+          "LN": "Wang",
+          "orcid": "0000-0001-5224-8647",
+          "url": null,
+          "affil": "Institute of Automation, Chinese Academy of Sciences, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Ziyang",
+          "LN": "Liu",
+          "orcid": "0009-0007-4238-1533",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        }
+      ],
+      "type": null,
+      "year": 2026,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 45,
+        "entriesReturned": 45,
+        "usable": 15,
+        "internal": 1,
+        "externalDropped": 14,
+        "nullOrUnusableDropped": 30,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 45,
+      "citationsCount": null,
+      "references": [
+        "doi:10.18653/v1/2024.emnlp-main.840"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0030:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2402.16009",
+      "doi": "10.48550/arxiv.2402.16009",
+      "providerId": null,
+      "inputOrder": 31,
+      "numberInSourceReferences": 31,
+      "inputPositions": [
+        31
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2402.16009",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2508.20033",
+      "doi": "10.48550/arxiv.2508.20033",
+      "providerId": null,
+      "inputOrder": 32,
+      "numberInSourceReferences": 32,
+      "inputPositions": [
+        32
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2508.20033",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1111/j.1467-8659.2011.01921.x",
+      "doi": "10.1111/j.1467-8659.2011.01921.x",
+      "providerId": "10.1111/j.1467-8659.2011.01921.x",
+      "inputOrder": 33,
+      "numberInSourceReferences": 33,
+      "inputPositions": [
+        33
+      ],
+      "sourceRows": [],
+      "title": "PaperVis: Literature Review Made Easy",
+      "authors": [
+        {
+          "id": null,
+          "FN": "J. ‐K.",
+          "LN": "Chou",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "C. ‐K.",
+          "LN": "Yang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2011,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 23,
+        "entriesReturned": 23,
+        "usable": 13,
+        "internal": 0,
+        "externalDropped": 13,
+        "nullOrUnusableDropped": 10,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 23,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0033:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1109/tvcg.2021.3114820",
+      "doi": "10.1109/tvcg.2021.3114820",
+      "providerId": "10.1109/tvcg.2021.3114820",
+      "inputOrder": 34,
+      "numberInSourceReferences": 34,
+      "inputPositions": [
+        34
+      ],
+      "sourceRows": [],
+      "title": "VITALITY: Promoting Serendipitous Discovery of Academic Literature with Transformers &amp; Visual Analytics",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Arpit",
+          "LN": "Narechania",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Alireza",
+          "LN": "Karduni",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Ryan",
+          "LN": "Wesslen",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Emily",
+          "LN": "Wall",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2022,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 74,
+        "entriesReturned": 74,
+        "usable": 58,
+        "internal": 1,
+        "externalDropped": 57,
+        "nullOrUnusableDropped": 16,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 74,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1111/j.1467-8659.2011.01921.x"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0034:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2408.13450",
+      "doi": "10.48550/arxiv.2408.13450",
+      "providerId": null,
+      "inputOrder": 35,
+      "numberInSourceReferences": 35,
+      "inputPositions": [
+        35
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2408.13450",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1145/3544548.3580841",
+      "doi": "10.1145/3544548.3580841",
+      "providerId": "10.1145/3544548.3580841",
+      "inputOrder": 36,
+      "numberInSourceReferences": 36,
+      "inputPositions": [
+        36
+      ],
+      "sourceRows": [],
+      "title": "Relatedly: Scaffolding Literature Reviews with Existing Related Work Sections",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Srishti",
+          "LN": "Palani",
+          "orcid": "0000-0003-1805-7307",
+          "url": null,
+          "affil": "Design Lab, University of California, United States and Allen Institute for AI, United States"
+        },
+        {
+          "id": null,
+          "FN": "Aakanksha",
+          "LN": "Naik",
+          "orcid": "0000-0002-3673-0051",
+          "url": null,
+          "affil": "Allen Institute for Artificial Intelligence, United States"
+        },
+        {
+          "id": null,
+          "FN": "Doug",
+          "LN": "Downey",
+          "orcid": "0000-0002-4737-8444",
+          "url": null,
+          "affil": "Allen Institute for Artificial Intelligence, United States and Computer Science, Northwestern University, United States"
+        },
+        {
+          "id": null,
+          "FN": "Amy X.",
+          "LN": "Zhang",
+          "orcid": "0000-0001-9462-9835",
+          "url": null,
+          "affil": "CSE, University of Washington, United States"
+        },
+        {
+          "id": null,
+          "FN": "Jonathan",
+          "LN": "Bragg",
+          "orcid": "0000-0001-5460-9047",
+          "url": null,
+          "affil": "Allen Institute for Artificial Intelligence, United States"
+        },
+        {
+          "id": null,
+          "FN": "Joseph Chee",
+          "LN": "Chang",
+          "orcid": "0000-0002-0798-4351",
+          "url": null,
+          "affil": "AI2, Semantic Scholar, United States"
+        }
+      ],
+      "type": null,
+      "year": 2023,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 74,
+        "entriesReturned": 74,
+        "usable": 48,
+        "internal": 0,
+        "externalDropped": 48,
+        "nullOrUnusableDropped": 26,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 74,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0036:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1145/3399715.3399830",
+      "doi": "10.1145/3399715.3399830",
+      "providerId": "10.1145/3399715.3399830",
+      "inputOrder": 37,
+      "numberInSourceReferences": 37,
+      "inputPositions": [
+        37
+      ],
+      "sourceRows": [],
+      "title": "Understanding and Supporting Academic Literature Review Workflows with LitSense",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Nicole",
+          "LN": "Sultanum",
+          "orcid": null,
+          "url": null,
+          "affil": "University of Toronto, Toronto, Ontario, Canada"
+        },
+        {
+          "id": null,
+          "FN": "Christine",
+          "LN": "Murad",
+          "orcid": null,
+          "url": null,
+          "affil": "University of Toronto, Toronto, Ontario, Canada"
+        },
+        {
+          "id": null,
+          "FN": "Daniel",
+          "LN": "Wigdor",
+          "orcid": null,
+          "url": null,
+          "affil": "University of Toronto, Chatham Labs, Toronto, Ontario, Canada"
+        }
+      ],
+      "type": null,
+      "year": 2020,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 39,
+        "entriesReturned": 39,
+        "usable": 15,
+        "internal": 2,
+        "externalDropped": 13,
+        "nullOrUnusableDropped": 24,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 39,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1002/asi.24171",
+        "doi:10.1111/j.1467-8659.2011.01921.x"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0037:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2606.11337",
+      "doi": "10.48550/arxiv.2606.11337",
+      "providerId": null,
+      "inputOrder": 38,
+      "numberInSourceReferences": 38,
+      "inputPositions": [
+        38
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2606.11337",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.18653/v1/2024.emnlp-main.840",
+      "doi": "10.18653/v1/2024.emnlp-main.840",
+      "providerId": "10.18653/v1/2024.emnlp-main.840",
+      "inputOrder": 39,
+      "numberInSourceReferences": 39,
+      "inputPositions": [
+        39
+      ],
+      "sourceRows": [],
+      "title": "LitSearch: A Retrieval Benchmark for Scientific Literature Search",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Anirudh",
+          "LN": "Ajith",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Mengzhou",
+          "LN": "Xia",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Alexis",
+          "LN": "Chevalier",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Tanya",
+          "LN": "Goyal",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Danqi",
+          "LN": "Chen",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Tianyu",
+          "LN": "Gao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2024,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0039:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.18653/v1/2025.acl-long.572",
+      "doi": "10.18653/v1/2025.acl-long.572",
+      "providerId": "10.18653/v1/2025.acl-long.572",
+      "inputOrder": 40,
+      "numberInSourceReferences": 40,
+      "inputPositions": [
+        40
+      ],
+      "sourceRows": [],
+      "title": "PaSa: An LLM Agent for Comprehensive Academic Paper Search",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Yichen",
+          "LN": "He",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Guanhua",
+          "LN": "Huang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Peiyuan",
+          "LN": "Feng",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yuan",
+          "LN": "Lin",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yuchen",
+          "LN": "Zhang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Hang",
+          "LN": "Li",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Weinan",
+          "LN": "E",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0040:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1038/s41597-023-02134-x",
+      "doi": "10.1038/s41597-023-02134-x",
+      "providerId": "10.1038/s41597-023-02134-x",
+      "inputOrder": 41,
+      "numberInSourceReferences": 41,
+      "inputPositions": [
+        41
+      ],
+      "sourceRows": [],
+      "title": "OpCitance: Citation contexts identified from the PubMed Central open access articles",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Tzu-Kun",
+          "LN": "Hsiao",
+          "orcid": "0000-0002-2314-5777",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Vetle I.",
+          "LN": "Torvik",
+          "orcid": "0000-0002-0035-1850",
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2023,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 55,
+        "entriesReturned": 55,
+        "usable": 41,
+        "internal": 0,
+        "externalDropped": 41,
+        "nullOrUnusableDropped": 14,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 55,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0041:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1145/1458082.1458113",
+      "doi": "10.1145/1458082.1458113",
+      "providerId": "10.1145/1458082.1458113",
+      "inputOrder": 42,
+      "numberInSourceReferences": 42,
+      "inputPositions": [
+        42
+      ],
+      "sourceRows": [],
+      "title": "Comparing citation contexts for information retrieval",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Anna",
+          "LN": "Ritchie",
+          "orcid": null,
+          "url": null,
+          "affil": "University of Cambridge, Cambridge, United Kingdom"
+        },
+        {
+          "id": null,
+          "FN": "Stephen",
+          "LN": "Robertson",
+          "orcid": null,
+          "url": null,
+          "affil": "Microsoft Research Cambridge, Cambridge, United Kingdom"
+        },
+        {
+          "id": null,
+          "FN": "Simone",
+          "LN": "Teufel",
+          "orcid": null,
+          "url": null,
+          "affil": "University of Cambridge, Cambridge, United Kingdom"
+        }
+      ],
+      "type": null,
+      "year": 2008,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 30,
+        "entriesReturned": 30,
+        "usable": 16,
+        "internal": 0,
+        "externalDropped": 16,
+        "nullOrUnusableDropped": 14,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 30,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0042:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.52202/079017-4037",
+      "doi": "10.52202/079017-4037",
+      "providerId": "10.52202/079017-4037",
+      "inputOrder": 43,
+      "numberInSourceReferences": 43,
+      "inputPositions": [
+        43
+      ],
+      "sourceRows": [],
+      "title": "STaRK: Benchmarking LLM Retrieval on Textual and Relational Knowledge Bases",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Shirley",
+          "LN": "Wu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Shiyu",
+          "LN": "Zhao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Michihiro",
+          "LN": "Yasunaga",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Kexin",
+          "LN": "Huang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Kaidi",
+          "LN": "Cao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Qian",
+          "LN": "Huang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Vassilis",
+          "LN": "Ioannidis",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Karthik",
+          "LN": "Subbian",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "James",
+          "LN": "Zou",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Jure",
+          "LN": "Leskovec",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2024,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0043:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1002/asi.23814",
+      "doi": "10.1002/asi.23814",
+      "providerId": "10.1002/asi.23814",
+      "inputOrder": 44,
+      "numberInSourceReferences": 44,
+      "inputPositions": [
+        44
+      ],
+      "sourceRows": [],
+      "title": "Scientific evolutionary pathways: Identifying and visualizing relationships for scientific topics",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Yi",
+          "LN": "Zhang",
+          "orcid": null,
+          "url": null,
+          "affil": "Decision Systems &amp; e‐Service Intelligence Research Lab Centre for Artificial Intelligence, Faculty of Engineering and Information Technology, University of Technology Sydney  Australia, School of Management and Economics Beijing Institute of Technology Beijing P. R. China"
+        },
+        {
+          "id": null,
+          "FN": "Guangquan",
+          "LN": "Zhang",
+          "orcid": null,
+          "url": null,
+          "affil": "Decision Systems &amp; e‐Service Intelligence Research Lab Centre for Artificial Intelligence, Faculty of Engineering and Information Technology, University of Technology Sydney  Australia"
+        },
+        {
+          "id": null,
+          "FN": "Donghua",
+          "LN": "Zhu",
+          "orcid": null,
+          "url": null,
+          "affil": "School of Management and Economics Beijing Institute of Technology Beijing P. R. China"
+        },
+        {
+          "id": null,
+          "FN": "Jie",
+          "LN": "Lu",
+          "orcid": null,
+          "url": null,
+          "affil": "Decision Systems &amp; e‐Service Intelligence Research Lab Centre for Artificial Intelligence, Faculty of Engineering and Information Technology, University of Technology Sydney  Australia"
+        }
+      ],
+      "type": null,
+      "year": 2017,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 55,
+        "entriesReturned": 55,
+        "usable": 46,
+        "internal": 0,
+        "externalDropped": 46,
+        "nullOrUnusableDropped": 9,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 55,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0044:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2601.10029",
+      "doi": "10.48550/arxiv.2601.10029",
+      "providerId": null,
+      "inputOrder": 45,
+      "numberInSourceReferences": 45,
+      "inputPositions": [
+        45
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2601.10029",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2602.05975",
+      "doi": "10.48550/arxiv.2602.05975",
+      "providerId": null,
+      "inputOrder": 46,
+      "numberInSourceReferences": 46,
+      "inputPositions": [
+        46
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2602.05975",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2604.25256",
+      "doi": "10.48550/arxiv.2604.25256",
+      "providerId": null,
+      "inputOrder": 47,
+      "numberInSourceReferences": 47,
+      "inputPositions": [
+        47
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2604.25256",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2605.29234",
+      "doi": "10.48550/arxiv.2605.29234",
+      "providerId": null,
+      "inputOrder": 48,
+      "numberInSourceReferences": 48,
+      "inputPositions": [
+        48
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2605.29234",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2507.15245",
+      "doi": "10.48550/arxiv.2507.15245",
+      "providerId": null,
+      "inputOrder": 49,
+      "numberInSourceReferences": 49,
+      "inputPositions": [
+        49
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2507.15245",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1145/3637528.3672354",
+      "doi": "10.1145/3637528.3672354",
+      "providerId": "10.1145/3637528.3672354",
+      "inputOrder": 50,
+      "numberInSourceReferences": 50,
+      "inputPositions": [
+        50
+      ],
+      "sourceRows": [],
+      "title": "OAG-Bench: A Human-Curated Benchmark for Academic Graph Mining",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Fanjin",
+          "LN": "Zhang",
+          "orcid": "0000-0001-8551-1966",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Shijie",
+          "LN": "Shi",
+          "orcid": "0009-0000-0597-7337",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yifan",
+          "LN": "Zhu",
+          "orcid": "0000-0002-7695-1633",
+          "url": null,
+          "affil": "Beijing University of Posts and Telecommunications, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Bo",
+          "LN": "Chen",
+          "orcid": "0000-0002-9629-5493",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yukuo",
+          "LN": "Cen",
+          "orcid": "0000-0001-5682-2810",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Jifan",
+          "LN": "Yu",
+          "orcid": "0000-0003-3430-4048",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yelin",
+          "LN": "Chen",
+          "orcid": "0000-0002-9461-2889",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Lulu",
+          "LN": "Wang",
+          "orcid": "0000-0001-5584-2908",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Qingfei",
+          "LN": "Zhao",
+          "orcid": "0009-0007-5962-2997",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yuqing",
+          "LN": "Cheng",
+          "orcid": "0009-0003-3634-1202",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Tianyi",
+          "LN": "Han",
+          "orcid": "0009-0001-5829-6030",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yuwei",
+          "LN": "An",
+          "orcid": "0009-0006-6866-9589",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Dan",
+          "LN": "Zhang",
+          "orcid": "0000-0003-1115-3945",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Weng Lam",
+          "LN": "Tam",
+          "orcid": "0009-0008-4517-3593",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Kun",
+          "LN": "Cao",
+          "orcid": "0009-0001-2004-4006",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yunhe",
+          "LN": "Pang",
+          "orcid": "0009-0005-2425-8836",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Xinyu",
+          "LN": "Guan",
+          "orcid": "0009-0000-6901-7925",
+          "url": null,
+          "affil": "Biendata, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Huihui",
+          "LN": "Yuan",
+          "orcid": "0009-0001-1936-6323",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Jian",
+          "LN": "Song",
+          "orcid": "0000-0001-9024-4954",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Xiaoyan",
+          "LN": "Li",
+          "orcid": "0009-0002-6124-4204",
+          "url": null,
+          "affil": "Zhipu AI, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Yuxiao",
+          "LN": "Dong",
+          "orcid": "0000-0002-6092-2002",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        },
+        {
+          "id": null,
+          "FN": "Jie",
+          "LN": "Tang",
+          "orcid": "0000-0003-3487-4593",
+          "url": null,
+          "affil": "Tsinghua University, Beijing, China"
+        }
+      ],
+      "type": null,
+      "year": 2024,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 58,
+        "entriesReturned": 58,
+        "usable": 35,
+        "internal": 0,
+        "externalDropped": 35,
+        "nullOrUnusableDropped": 23,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 58,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0050:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2602.23665",
+      "doi": "10.48550/arxiv.2602.23665",
+      "providerId": null,
+      "inputOrder": 51,
+      "numberInSourceReferences": 51,
+      "inputPositions": [
+        51
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2602.23665",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1007/s11192-025-05420-0",
+      "doi": "10.1007/s11192-025-05420-0",
+      "providerId": "10.1007/s11192-025-05420-0",
+      "inputOrder": 52,
+      "numberInSourceReferences": 52,
+      "inputPositions": [
+        52
+      ],
+      "sourceRows": [],
+      "title": "Academic literature recommendation in large-scale citation networks enhanced by large language models",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Kun",
+          "LN": "Liu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Yan",
+          "LN": "Zhang",
+          "orcid": "0000-0002-4081-5189",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Rui",
+          "LN": "Pan",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Tianchen",
+          "LN": "Gao",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Hansheng",
+          "LN": "Wang",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 59,
+        "entriesReturned": 59,
+        "usable": 53,
+        "internal": 1,
+        "externalDropped": 52,
+        "nullOrUnusableDropped": 6,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 59,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1109/access.2021.3137960"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0052:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1145/1871437.1871517",
+      "doi": "10.1145/1871437.1871517",
+      "providerId": "10.1145/1871437.1871517",
+      "inputOrder": 53,
+      "numberInSourceReferences": 53,
+      "inputPositions": [
+        53
+      ],
+      "sourceRows": [],
+      "title": "Who should I cite",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Steven",
+          "LN": "Bethard",
+          "orcid": null,
+          "url": null,
+          "affil": "Stanford University, Stanford, CA, USA"
+        },
+        {
+          "id": null,
+          "FN": "Dan",
+          "LN": "Jurafsky",
+          "orcid": null,
+          "url": null,
+          "affil": "Stanford University, Stanford, CA, USA"
+        }
+      ],
+      "type": null,
+      "year": 2010,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 29,
+        "entriesReturned": 29,
+        "usable": 25,
+        "internal": 1,
+        "externalDropped": 24,
+        "nullOrUnusableDropped": 4,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 29,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1145/1458082.1458113"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0053:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1145/2020408.2020479",
+      "doi": "10.1145/2020408.2020479",
+      "providerId": "10.1145/2020408.2020479",
+      "inputOrder": 54,
+      "numberInSourceReferences": 54,
+      "inputPositions": [
+        54
+      ],
+      "sourceRows": [],
+      "title": "Beyond keyword search",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Khalid",
+          "LN": "El-Arini",
+          "orcid": null,
+          "url": null,
+          "affil": "Carnegie Mellon University, Pittsburgh, PA, USA"
+        },
+        {
+          "id": null,
+          "FN": "Carlos",
+          "LN": "Guestrin",
+          "orcid": null,
+          "url": null,
+          "affil": "Carnegie Mellon University, Pittsburgh, PA, USA"
+        }
+      ],
+      "type": null,
+      "year": 2011,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 45,
+        "entriesReturned": 45,
+        "usable": 35,
+        "internal": 0,
+        "externalDropped": 35,
+        "nullOrUnusableDropped": 10,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 45,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0054:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1177/0165551519863346",
+      "doi": "10.1177/0165551519863346",
+      "providerId": "10.1177/0165551519863346",
+      "inputOrder": 55,
+      "numberInSourceReferences": 55,
+      "inputPositions": [
+        55
+      ],
+      "sourceRows": [],
+      "title": "Real-time feedback query expansion technique for supporting scholarly search using citation network analysis",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Shah",
+          "LN": "Khalid",
+          "orcid": "0000-0001-5735-5863",
+          "url": null,
+          "affil": "School of Computer Science and Communication Engineering, Jiangsu University, China; National University of Sciences and Technology (NUST), Pakistan"
+        },
+        {
+          "id": null,
+          "FN": "Shengli",
+          "LN": "Wu",
+          "orcid": null,
+          "url": null,
+          "affil": "School of Computer Science and Communication Engineering, Jiangsu University, China"
+        },
+        {
+          "id": null,
+          "FN": "Aftab",
+          "LN": "Alam",
+          "orcid": null,
+          "url": null,
+          "affil": "Department of Computer Science and Engineering, Kyung Hee University, South Korea"
+        },
+        {
+          "id": null,
+          "FN": "Irfan",
+          "LN": "Ullah",
+          "orcid": "0000-0003-0693-5467",
+          "url": null,
+          "affil": "Department of Computer Science, University of Peshawar, Pakistan"
+        }
+      ],
+      "type": null,
+      "year": 2019,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 51,
+        "entriesReturned": 51,
+        "usable": 23,
+        "internal": 0,
+        "externalDropped": 23,
+        "nullOrUnusableDropped": 28,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 51,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0055:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48084/etasr.3655",
+      "doi": "10.48084/etasr.3655",
+      "providerId": "10.48084/etasr.3655",
+      "inputOrder": 56,
+      "numberInSourceReferences": 56,
+      "inputPositions": [
+        56
+      ],
+      "sourceRows": [],
+      "title": "Supporting Scholarly Search by Query Expansion and Citation Analysis",
+      "authors": [
+        {
+          "id": null,
+          "FN": "S.",
+          "LN": "Khalid",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "S.",
+          "LN": "Wu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2020,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 37,
+        "entriesReturned": 37,
+        "usable": 26,
+        "internal": 1,
+        "externalDropped": 25,
+        "nullOrUnusableDropped": 11,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 37,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1177/0165551519863346"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0056:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1109/access.2021.3107939",
+      "doi": "10.1109/access.2021.3107939",
+      "providerId": "10.1109/access.2021.3107939",
+      "inputOrder": 57,
+      "numberInSourceReferences": 57,
+      "inputPositions": [
+        57
+      ],
+      "sourceRows": [],
+      "title": "An Effective Scholarly Search by Combining Inverted Indices and Structured Search With Citation Networks Analysis",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Shah",
+          "LN": "Khalid",
+          "orcid": "0000-0001-5735-5863",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Shengli",
+          "LN": "Wu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Abdul",
+          "LN": "Wahid",
+          "orcid": "0000-0002-8585-486X",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Aftab",
+          "LN": "Alam",
+          "orcid": "0000-0001-9222-2468",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Irfan",
+          "LN": "Ullah",
+          "orcid": "0000-0003-0693-5467",
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2021,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 71,
+        "entriesReturned": 71,
+        "usable": 48,
+        "internal": 2,
+        "externalDropped": 46,
+        "nullOrUnusableDropped": 23,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 71,
+      "citationsCount": null,
+      "references": [
+        "doi:10.1177/0165551519863346",
+        "doi:10.48084/etasr.3655"
+      ],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0057:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1109/access.2021.3137960",
+      "doi": "10.1109/access.2021.3137960",
+      "providerId": "10.1109/access.2021.3137960",
+      "inputOrder": 58,
+      "numberInSourceReferences": 58,
+      "inputPositions": [
+        58
+      ],
+      "sourceRows": [],
+      "title": "Combining Citation Network Information and Text Similarity for Research Article Recommender Systems",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Julia A.",
+          "LN": "Sterling",
+          "orcid": "0000-0002-4452-8240",
+          "url": null,
+          "affil": "Department of Mathematics, Tulane University, New Orleans, LA, USA"
+        },
+        {
+          "id": null,
+          "FN": "Matthew M.",
+          "LN": "Montemore",
+          "orcid": "0000-0002-4157-1745",
+          "url": null,
+          "affil": "Department of Chemical and Biomolecular Engineering, Tulane University, New Orleans, LA, USA"
+        }
+      ],
+      "type": null,
+      "year": 2022,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 53,
+        "entriesReturned": 53,
+        "usable": 45,
+        "internal": 0,
+        "externalDropped": 45,
+        "nullOrUnusableDropped": 8,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 53,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0058:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1016/j.is.2025.102574",
+      "doi": "10.1016/j.is.2025.102574",
+      "providerId": "10.1016/j.is.2025.102574",
+      "inputOrder": 59,
+      "numberInSourceReferences": 59,
+      "inputPositions": [
+        59
+      ],
+      "sourceRows": [],
+      "title": "PARK: Personalized academic retrieval with knowledge-graphs",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Pranav",
+          "LN": "Kasela",
+          "orcid": "0000-0003-0972-2424",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Gabriella",
+          "LN": "Pasi",
+          "orcid": "0000-0002-6080-8170",
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Raffaele",
+          "LN": "Perego",
+          "orcid": "0000-0001-7189-4724",
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2025,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 54,
+        "entriesReturned": 54,
+        "usable": 6,
+        "internal": 0,
+        "externalDropped": 6,
+        "nullOrUnusableDropped": 48,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 54,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0059:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1145/3773966.3779405",
+      "doi": "10.1145/3773966.3779405",
+      "providerId": "10.1145/3773966.3779405",
+      "inputOrder": 60,
+      "numberInSourceReferences": 60,
+      "inputPositions": [
+        60
+      ],
+      "sourceRows": [],
+      "title": "Scholar API: Search and Recommendations for Academic Search",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Kenneth",
+          "LN": "Church",
+          "orcid": "0000-0001-8378-6069",
+          "url": null,
+          "affil": "VecML, Bellevue, WA, USA"
+        },
+        {
+          "id": null,
+          "FN": "Omar",
+          "LN": "Alonso",
+          "orcid": "0009-0009-2515-4771",
+          "url": null,
+          "affil": "Amazon, Santa Clara, CA, USA"
+        }
+      ],
+      "type": null,
+      "year": 2026,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 13,
+        "entriesReturned": 13,
+        "usable": 5,
+        "internal": 0,
+        "externalDropped": 5,
+        "nullOrUnusableDropped": 8,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 13,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0060:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2601.16993",
+      "doi": "10.48550/arxiv.2601.16993",
+      "providerId": null,
+      "inputOrder": 61,
+      "numberInSourceReferences": 61,
+      "inputPositions": [
+        61
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2601.16993",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.48550/arxiv.2605.27700",
+      "doi": "10.48550/arxiv.2605.27700",
+      "providerId": null,
+      "inputOrder": 62,
+      "numberInSourceReferences": 62,
+      "inputPositions": [
+        62
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2605.27700",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    },
+    {
+      "id": "doi:10.1145/2063576.2063913",
+      "doi": "10.1145/2063576.2063913",
+      "providerId": "10.1145/2063576.2063913",
+      "inputOrder": 63,
+      "numberInSourceReferences": 63,
+      "inputPositions": [
+        63
+      ],
+      "sourceRows": [],
+      "title": "Citation chain aggregation",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Timothy F.",
+          "LN": "Cribbin",
+          "orcid": null,
+          "url": null,
+          "affil": "Brunel University, Uxbridge, United Kingdom"
+        }
+      ],
+      "type": null,
+      "year": 2011,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 12,
+        "entriesReturned": 12,
+        "usable": 9,
+        "internal": 0,
+        "externalDropped": 9,
+        "nullOrUnusableDropped": 3,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 12,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0063:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.18653/v1/2023.acl-demo.22",
+      "doi": "10.18653/v1/2023.acl-demo.22",
+      "providerId": "10.18653/v1/2023.acl-demo.22",
+      "inputOrder": 64,
+      "numberInSourceReferences": 64,
+      "inputPositions": [
+        64
+      ],
+      "sourceRows": [],
+      "title": "SciLit: A Platform for Joint Scientific Literature Discovery, Summarization and Citation Generation",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Nianlong",
+          "LN": "Gu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Richard H.R.",
+          "LN": "Hahnloser",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2023,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0064:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.18653/v1/2020.sdp-1.23",
+      "doi": "10.18653/v1/2020.sdp-1.23",
+      "providerId": "10.18653/v1/2020.sdp-1.23",
+      "inputOrder": 65,
+      "numberInSourceReferences": 65,
+      "inputPositions": [
+        65
+      ],
+      "sourceRows": [],
+      "title": "A New Neural Search and Insights Platform for Navigating and Organizing AI Research",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Marzieh",
+          "LN": "Fadaee",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Olga",
+          "LN": "Gureenkova",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Fernando",
+          "LN": "Rejon Barrera",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Carsten",
+          "LN": "Schnober",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Wouter",
+          "LN": "Weerkamp",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Jakub",
+          "LN": "Zavrel",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2020,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0065:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.18653/v1/2021.acl-demo.14",
+      "doi": "10.18653/v1/2021.acl-demo.14",
+      "providerId": "10.18653/v1/2021.acl-demo.14",
+      "inputOrder": 66,
+      "numberInSourceReferences": 66,
+      "inputPositions": [
+        66
+      ],
+      "sourceRows": [],
+      "title": "ESRA: Explainable Scientific Research Assistant",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Pollawat",
+          "LN": "Hongwimol",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Peeranuth",
+          "LN": "Kehasukcharoen",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Pasit",
+          "LN": "Laohawarutchai",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Piyawat",
+          "LN": "Lertvittayakumjorn",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Aik Beng",
+          "LN": "Ng",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Zhangsheng",
+          "LN": "Lai",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Timothy",
+          "LN": "Liu",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        },
+        {
+          "id": null,
+          "FN": "Peerapon",
+          "LN": "Vateekul",
+          "orcid": null,
+          "url": null,
+          "affil": null
+        }
+      ],
+      "type": null,
+      "year": 2021,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "empty",
+      "referenceCounts": {
+        "providerReported": 0,
+        "entriesReturned": 0,
+        "usable": 0,
+        "internal": 0,
+        "externalDropped": 0,
+        "nullOrUnusableDropped": 0,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 0,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0066:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1145/3459637.3482007",
+      "doi": "10.1145/3459637.3482007",
+      "providerId": "10.1145/3459637.3482007",
+      "inputOrder": 67,
+      "numberInSourceReferences": 67,
+      "inputPositions": [
+        67
+      ],
+      "sourceRows": [],
+      "title": "LiteratureQA: A Qestion Answering Corpus with Graph Knowledge on Academic Literature",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Haiwen",
+          "LN": "Wang",
+          "orcid": null,
+          "url": null,
+          "affil": "Shanghai Jiao Tong University, Shanghai, China"
+        },
+        {
+          "id": null,
+          "FN": "Le",
+          "LN": "Zhou",
+          "orcid": null,
+          "url": null,
+          "affil": "Shanghai Jiao Tong University, Shanghai, China"
+        },
+        {
+          "id": null,
+          "FN": "Weinan",
+          "LN": "Zhang",
+          "orcid": null,
+          "url": null,
+          "affil": "Shanghai Jiao Tong University, Shanghai, China"
+        },
+        {
+          "id": null,
+          "FN": "Xinbing",
+          "LN": "Wang",
+          "orcid": null,
+          "url": null,
+          "affil": "Shanghai Jiao Tong University, Shanghai, China"
+        }
+      ],
+      "type": null,
+      "year": 2021,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 30,
+        "entriesReturned": 30,
+        "usable": 11,
+        "internal": 0,
+        "externalDropped": 11,
+        "nullOrUnusableDropped": 19,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 30,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0067:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.1109/iscslp63861.2024.10800417",
+      "doi": "10.1109/iscslp63861.2024.10800417",
+      "providerId": "10.1109/iscslp63861.2024.10800417",
+      "inputOrder": 68,
+      "numberInSourceReferences": 68,
+      "inputPositions": [
+        68
+      ],
+      "sourceRows": [],
+      "title": "Semantic Search Using LLM-Aided Topic Generation on Knowledge Graphs for Paper Discovery",
+      "authors": [
+        {
+          "id": null,
+          "FN": "Sabrina",
+          "LN": "Chow",
+          "orcid": null,
+          "url": null,
+          "affil": "National University of Singapore"
+        },
+        {
+          "id": null,
+          "FN": "Lilian",
+          "LN": "Guo",
+          "orcid": null,
+          "url": null,
+          "affil": "National University of Singapore"
+        },
+        {
+          "id": null,
+          "FN": "Jonathan",
+          "LN": "Chow",
+          "orcid": null,
+          "url": null,
+          "affil": "National University of Singapore"
+        },
+        {
+          "id": null,
+          "FN": "Chelsea",
+          "LN": "Chia",
+          "orcid": null,
+          "url": null,
+          "affil": "National University of Singapore"
+        },
+        {
+          "id": null,
+          "FN": "Sarah",
+          "LN": "Li",
+          "orcid": null,
+          "url": null,
+          "affil": "National University of Singapore"
+        },
+        {
+          "id": null,
+          "FN": "Dong-Yan",
+          "LN": "Huang",
+          "orcid": null,
+          "url": null,
+          "affil": "UBTech Robotics Corp"
+        }
+      ],
+      "type": null,
+      "year": 2024,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "resolved",
+      "lookupFailureReason": null,
+      "referencesStatus": "partial",
+      "referenceCounts": {
+        "providerReported": 31,
+        "entriesReturned": 31,
+        "usable": 9,
+        "internal": 0,
+        "externalDropped": 9,
+        "nullOrUnusableDropped": 22,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": 31,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {
+        "metadataReceiptId": "crossref-work-0068:attempt-0001",
+        "redirectAlias": null
+      }
+    },
+    {
+      "id": "doi:10.48550/arxiv.2608.03860",
+      "doi": "10.48550/arxiv.2608.03860",
+      "providerId": null,
+      "inputOrder": 69,
+      "numberInSourceReferences": 69,
+      "inputPositions": [
+        69
+      ],
+      "sourceRows": [],
+      "title": "[Unresolved] 10.48550/arxiv.2608.03860",
+      "authors": [],
+      "type": null,
+      "year": null,
+      "date": null,
+      "journal": "",
+      "volume": null,
+      "issue": null,
+      "firstPage": null,
+      "lastPage": null,
+      "lookupStatus": "not_found",
+      "lookupFailureReason": "crossref_http_404",
+      "referencesStatus": "unavailable",
+      "referenceCounts": {
+        "providerReported": null,
+        "entriesReturned": null,
+        "usable": null,
+        "internal": null,
+        "externalDropped": null,
+        "nullOrUnusableDropped": null,
+        "duplicateDropped": 0,
+        "selfLoopDropped": 0
+      },
+      "referencesCount": null,
+      "citationsCount": null,
+      "references": [],
+      "providerMetadata": {}
+    }
+  ],
+  "edges": [
+    {
+      "source": "doi:10.1109/tvcg.2024.3456199",
+      "target": "doi:10.1002/asi.24171"
+    },
+    {
+      "source": "doi:10.1109/tvcg.2024.3456199",
+      "target": "doi:10.1111/j.1467-8659.2011.01921.x"
+    },
+    {
+      "source": "doi:10.1109/tvcg.2024.3456199",
+      "target": "doi:10.1145/3399715.3399830"
+    },
+    {
+      "source": "doi:10.1007/s11192-023-04681-x",
+      "target": "doi:10.1002/asi.24171"
+    },
+    {
+      "source": "doi:10.1007/s11192-023-04681-x",
+      "target": "doi:10.1002/asi.23605"
+    },
+    {
+      "source": "doi:10.1002/asi.24951",
+      "target": "doi:10.1002/asi.23605"
+    },
+    {
+      "source": "doi:10.1002/asi.24951",
+      "target": "doi:10.1007/s11192-023-04681-x"
+    },
+    {
+      "source": "doi:10.1002/asi.24951",
+      "target": "doi:10.1186/s12874-015-0077-z"
+    },
+    {
+      "source": "doi:10.1186/s12874-015-0077-z",
+      "target": "doi:10.2196/jmir.3369"
+    },
+    {
+      "source": "doi:10.1017/rsm.2024.15",
+      "target": "doi:10.1007/s11192-023-04681-x"
+    },
+    {
+      "source": "doi:10.1017/rsm.2024.15",
+      "target": "doi:10.1186/s12874-015-0077-z"
+    },
+    {
+      "source": "doi:10.1145/3774904.3792075",
+      "target": "doi:10.18653/v1/2024.emnlp-main.840"
+    },
+    {
+      "source": "doi:10.1109/tvcg.2021.3114820",
+      "target": "doi:10.1111/j.1467-8659.2011.01921.x"
+    },
+    {
+      "source": "doi:10.1145/3399715.3399830",
+      "target": "doi:10.1002/asi.24171"
+    },
+    {
+      "source": "doi:10.1145/3399715.3399830",
+      "target": "doi:10.1111/j.1467-8659.2011.01921.x"
+    },
+    {
+      "source": "doi:10.1007/s11192-025-05420-0",
+      "target": "doi:10.1109/access.2021.3137960"
+    },
+    {
+      "source": "doi:10.1145/1871437.1871517",
+      "target": "doi:10.1145/1458082.1458113"
+    },
+    {
+      "source": "doi:10.48084/etasr.3655",
+      "target": "doi:10.1177/0165551519863346"
+    },
+    {
+      "source": "doi:10.1109/access.2021.3107939",
+      "target": "doi:10.1177/0165551519863346"
+    },
+    {
+      "source": "doi:10.1109/access.2021.3107939",
+      "target": "doi:10.48084/etasr.3655"
+    }
+  ],
+  "status_summary": {
+    "inputRows": 69,
+    "uniqueIncludedDoi": 69,
+    "excludedNoDoi": 0,
+    "resolved": 44,
+    "notFound": 25,
+    "retryExhausted": 0,
+    "identityCollision": 0,
+    "authorizationBlocked": 0,
+    "referencesAvailable": 0,
+    "referencesEmpty": 9,
+    "referencesPartial": 35,
+    "referencesMissing": 0,
+    "referencesUnavailable": 25,
+    "internalEdges": 20,
+    "externalDropped": 1097,
+    "nullOrUnusableDropped": 457,
+    "duplicateDropped": 0,
+    "selfLoopDropped": 0
+  },
+  "reconciliation_warnings": []
+}

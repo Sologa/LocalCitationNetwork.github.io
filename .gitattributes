@@ -8,6 +8,7 @@ evidence/induced-citation-network/.archived-pre-final/** -text
 # The canonical-candidate collection carries byte-level receipt and inventory
 # checksums, so Git must not rewrite CSV/JSON line endings while staging it.
 evidence/canonical-candidate-network/** -text -whitespace
+evidence/0506-current-citation-network/** -text -whitespace
 evidence/induced-citation-network/.archived-pre-canonical-candidate-rerun/** -text -whitespace
 # These two immutable Sheet-source artifacts intentionally retain the exact
 # capture bytes, including their final blank line.  Do not flag that byte-level

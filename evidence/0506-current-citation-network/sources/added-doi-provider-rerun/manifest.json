@@ -1,0 +1,35 @@
+{
+  "acceptance": "acceptance.json",
+  "canonical_input": {
+    "count": 69,
+    "node_universe_expansion_allowed": false,
+    "path": "evidence/0506-current-citation-network/input/added_dois.txt",
+    "sha256": "7b0e00922bd7f9ac6db37d500f4af06673b3720ab98902db3fd4444cdde9649b",
+    "source_order_preserved": true
+  },
+  "capture_incidents": [],
+  "crossref": {
+    "effective_mailto": "syasyunjyo@gmail.com"
+  },
+  "inventory": "file-inventory.jsonl",
+  "kind": "full-provider-rerun",
+  "normalization_rebaseline": null,
+  "normalization_rebaselines": [],
+  "offline_replay_comparison": "replay-comparison.json",
+  "openalex_called": true,
+  "private_tmp_is_not_a_canonical_locator": true,
+  "provider_lanes": [
+    "semantic-scholar",
+    "crossref",
+    "openalex"
+  ],
+  "provider_run_manifests": [
+    "semantic-scholar/run-manifest.json",
+    "crossref/run-manifest.json",
+    "openalex/run-manifest.json"
+  ],
+  "root_checksums": "root-checksums.sha256",
+  "schema_version": 1,
+  "scope_mode": "input-induced",
+  "validation_report": "validation-report.json"
+}

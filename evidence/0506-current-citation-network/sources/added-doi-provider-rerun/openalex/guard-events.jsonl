@@ -1,0 +1,2 @@
+{"action":"config_warning","host":"api.openalex.org","method":"GET","missing_env":"OA_KEY","path":"/works","provider":"openalex","transport":"requests","ts":"2026-08-30T16:24:17.594088Z"}
+{"action":"sent","elapsed_ms":2463,"host":"api.openalex.org","method":"GET","path":"/works","provider":"openalex","retry_count":0,"status":200,"transport":"requests","ts":"2026-08-30T16:24:20.058145Z"}

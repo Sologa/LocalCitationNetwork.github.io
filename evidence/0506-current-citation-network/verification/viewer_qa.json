@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "source": "real 0506 normalized graph",
+  "stats": {
+    "node_count": 911,
+    "edge_count": 1641,
+    "isolated_node_count": 284
+  },
+  "checks": {
+    "console_error_count": 0,
+    "narrow_viewport_width": 390,
+    "narrow_document_scroll_width": 390,
+    "major_panels_within_viewport": true,
+    "lane_filter": true,
+    "fulltext_label_filter": true,
+    "provider_filter": true,
+    "search_focus": true,
+    "canvas_node_click_detail": true,
+    "tooltip_within_viewport": true,
+    "directed_arrowheads_enabled": true
+  },
+  "sample_node": {
+    "work_id": "WK000113",
+    "canonical_candidate_id": "cand_full_06848",
+    "detail_panel_rendered": true
+  },
+  "screenshots": [
+    "verification/screenshots/narrow.png",
+    "verification/screenshots/directed-filtered.png",
+    "verification/screenshots/node-detail.png"
+  ],
+  "test_script": "test/0506-current-citation-network/qa_viewer.cjs"
+}

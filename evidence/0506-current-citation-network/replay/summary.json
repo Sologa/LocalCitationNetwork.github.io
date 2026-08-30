@@ -1,0 +1,101 @@
+{
+  "canonical_identifier": "work_id",
+  "directed": true,
+  "drop_reason_counts": {
+    "duplicate_internal_target_within_provider": 6,
+    "missing_or_unusable_target_identifier": 11816,
+    "self_loop": 21,
+    "target_identifier_outside_current_population": 60987
+  },
+  "edge_count": 1641,
+  "isolated_node_count": 284,
+  "kind": "0506-live-work-canonical-directed-provider-union",
+  "node_count": 911,
+  "overlap_removed_count": 1534,
+  "provider_edge_evidence_count": 3175,
+  "provider_summaries": {
+    "crossref": {
+      "drop_reason_counts": {
+        "duplicate_internal_target_within_provider": 6,
+        "missing_or_unusable_target_identifier": 8313,
+        "self_loop": 3,
+        "target_identifier_outside_current_population": 15099
+      },
+      "identity_collision_count": 0,
+      "internal_edge_count": 889,
+      "lookup_status_counts": {
+        "not_found": 200,
+        "resolved": 673,
+        "unavailable_no_identifier": 38
+      },
+      "reference_entry_count": 24310,
+      "reference_status_counts": {
+        "available": 13,
+        "missing": 160,
+        "partial": 500,
+        "unavailable": 238
+      },
+      "resolved_provider_record_count": 673
+    },
+    "openalex": {
+      "drop_reason_counts": {
+        "self_loop": 18,
+        "target_identifier_outside_current_population": 24108
+      },
+      "identity_collision_count": 0,
+      "internal_edge_count": 1034,
+      "lookup_status_counts": {
+        "not_found": 33,
+        "resolved": 848,
+        "unavailable_no_identifier": 30
+      },
+      "reference_entry_count": 25160,
+      "reference_status_counts": {
+        "available": 591,
+        "empty": 257,
+        "unavailable": 63
+      },
+      "resolved_provider_record_count": 848
+    },
+    "semantic-scholar": {
+      "drop_reason_counts": {
+        "missing_or_unusable_target_identifier": 3503,
+        "target_identifier_outside_current_population": 21780
+      },
+      "identity_collision_count": 0,
+      "internal_edge_count": 1252,
+      "lookup_status_counts": {
+        "not_found": 88,
+        "resolved": 819,
+        "unavailable_no_identifier": 4
+      },
+      "reference_entry_count": 26535,
+      "reference_status_counts": {
+        "available": 52,
+        "empty": 50,
+        "partial": 462,
+        "unavailable": 347
+      },
+      "resolved_provider_record_count": 819
+    }
+  },
+  "schema_version": 1,
+  "source_artifacts": {
+    "crossref": [
+      "evidence/canonical-candidate-network/sources/crossref-doi-rerun/crossref/normalized",
+      "evidence/0506-current-citation-network/sources/added-doi-provider-rerun/crossref/normalized"
+    ],
+    "openalex": [
+      "evidence/canonical-candidate-network/sources/doi-s2-openalex-rerun/openalex/normalized",
+      "evidence/0506-current-citation-network/sources/added-doi-provider-rerun/openalex/normalized",
+      "evidence/canonical-candidate-network/sources/no-doi-provider-rerun/openalex/normalized"
+    ],
+    "semantic-scholar": [
+      "evidence/canonical-candidate-network/sources/doi-s2-openalex-rerun/semantic-scholar/normalized",
+      "evidence/0506-current-citation-network/sources/added-doi-provider-rerun/semantic-scholar/normalized",
+      "evidence/canonical-candidate-network/sources/no-doi-provider-rerun/semantic-scholar/normalized"
+    ]
+  },
+  "source_sheet": "Work_Canonical",
+  "source_spreadsheet_id": "1G3qmp99EG49DiX4XBFyAfsZ3x3H55l-aroLxvf2nuNg"
+}

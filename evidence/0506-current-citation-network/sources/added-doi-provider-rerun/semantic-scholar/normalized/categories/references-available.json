@@ -1,0 +1,17 @@
+[
+  {
+    "doi": "10.1186/s12874-015-0077-z",
+    "input_index": 22,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.1145/3773966.3779405",
+    "input_index": 60,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  },
+  {
+    "doi": "10.18653/v1/2021.acl-demo.14",
+    "input_index": 66,
+    "reason": "pages_exhausted_and_reference_count_reconciled"
+  }
+]
